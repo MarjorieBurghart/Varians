@@ -93,11 +93,12 @@ web_viewer/generator.py
 
 Le logiciel vise Windows en priorité, mais le code utilise autant que possible `pathlib`, Qt et Python standard pour rester portable.
 
-**macOS (V0.9.4.6).** La suite des tests passe sous macOS (workflow Tests : Ubuntu, Windows, macOS ; voir `docs/DEVELOPPEMENT.md`). Trois particularités de macOS y sont traitées :
+**macOS (V0.9.4.6).** La suite des tests passe sous macOS (workflow Tests : Ubuntu, Windows, macOS ; voir `docs/DEVELOPPEMENT.md`). Quatre particularités de macOS y sont traitées :
 
 - Qt n'affiche pas le titre d'une boîte de message (`QMessageBox.setWindowTitle` n'y fait rien, et les fonctions toutes faites `question`, `warning`, `information`, `critical` le perdent aussi). `mac_message_boxes.install()`, appelé au démarrage par `editeur_tei.py`, fait sous macOS seulement du titre le message principal (en gras) et passe le texte en dessous (texte informatif), comme une alerte du Mac. Le titre est gardé dans une propriété de la boîte (`mac_message_boxes.title_of`), que lit aussi le script des boîtes des tests (`tests/gui/conftest.py`).
 - Entrée dans la liste d'une `QListWidget` n'y émet pas `itemActivated` : `completion_ui.CompletionDialog.eventFilter` insère l'entrée sélectionnée sur Entrée dans la liste (Ctrl+E et Ctrl+Espace).
 - Qt y apprend la fin d'un `QProcess` par le signal SIGCHLD. Saxon (Java), chargé dans Varians quand Varians valide lui-même des règles Schematron (processus de validation indisponible), remet ce signal à son état par défaut : la fin des QProcess n'est plus annoncée. Varians n'emploie donc pas QProcess : les processus séparés (validation, transformation, aperçu Saxon) sont lancés par `subprocess` et attendus par des fils, qui rendent leurs résultats dans le fil principal par des signaux Qt.
+- Raccourcis (V0.9.4.8) : les touches de fonction demandent fn sur la plupart des Mac, et ⌘Espace, ⌘H, ⌥← sont pris par le système. Les actions prennent leurs séquences dans `shortcuts.sequences` (équivalent du Mac d'abord, touche de fonction ensuite), et les textes comme l'aide écrivent les raccourcis à la manière du Mac (`shortcuts.display`, appelé par `i18n.tr`). Un nouveau raccourci qui heurte macOS ou qui est une touche de fonction s'ajoute à `shortcuts.ACTIONS` ; voir `CODE_MAP.md`, « V0.9.4.8 — raccourcis du Mac ».
 
 ---
 

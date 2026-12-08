@@ -2,6 +2,8 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 from varians_source import application_source
 
+import shortcuts
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -22,7 +24,10 @@ def test_welcome_branding_assets_and_help_are_shipped():
     assert "win.showMaximized()" in source
     assert 'https://enigma.huma-num.fr' in source
     assert 'https://www.vocabula.lat/?q=' in source
-    assert 'QKeySequence("Ctrl+?")' in source
+    # Dictionnaire latin : Ctrl+? sous Windows et Linux, ⇧⌘D sous macOS, où
+    # ⌘? ouvre l'aide (module shortcuts, V0.9.4.8).
+    assert source.count('sequences("latin_dictionary")') >= 2
+    assert shortcuts.sequences("latin_dictionary", "linux") == ("Ctrl+?",)
 
 
 def test_i18n_catalogues_keep_same_keys_and_new_help_completion_keys():
