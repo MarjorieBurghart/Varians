@@ -8,11 +8,12 @@ from __future__ import annotations
 import bisect
 import re
 
-from PySide6.QtCore import QRegularExpression, Signal
+from PySide6.QtCore import QRegularExpression, Qt, Signal
 from PySide6.QtGui import QColor, QTextCursor
 from PySide6.QtWidgets import QTextBrowser, QTextEdit
 
 from selection_quote import plain_compact, quote as quote_selection, resolve as resolve_quote
+from text_direction import base_direction
 from text_search import Utf16Positions
 
 
@@ -167,6 +168,25 @@ class ClickablePreview(QTextBrowser):
     def _paragraph_from_href(href):
         m = re.match(r"tei-edit://p/(\d+)$", href or "", re.I)
         return int(m.group(1)) if m else None
+
+    def orient_paragraphs(self):
+        """Oriente de droite à gauche chaque paragraphe dont la première
+        lettre s'écrit dans ce sens (arabe, hébreu, syriaque… ;
+        ``text_direction.base_direction``), V0.9.4.8. Qt oriente de gauche à
+        droite tous les paragraphes d'une page HTML complète et ignore
+        ``dir="auto"`` : sans cela, un paragraphe arabe commencerait à gauche.
+        Seul le format des paragraphes change, ni leur texte ni ses
+        positions. À appeler après chaque ``setHtml``."""
+        cursor = QTextCursor(self.document())
+        block = self.document().begin()
+        while block.isValid():
+            if base_direction(block.text()) == "rtl":
+                fmt = block.blockFormat()
+                if fmt.layoutDirection() != Qt.LayoutDirection.RightToLeft:
+                    fmt.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+                    cursor.setPosition(block.position())
+                    cursor.setBlockFormat(fmt)
+            block = block.next()
 
     def rebuild_line_markers(self):
         """Relève les liens du document affiché : repères de ligne ``tei-line://base/N`` (place de

@@ -948,6 +948,7 @@ class FormattedEditionWidget(ViewsMixin, FragmentEditorMixin, PreviewFindMixin, 
         self._normalize_preview_zoom_before_reload()
         self.preview.document().setDefaultStyleSheet(css)
         self.preview.setHtml(html_text)
+        self.preview.orient_paragraphs()
         self.preview.rebuild_line_markers()
         self.unit_names = names
         self._preview_applied_zoom_steps = 0
