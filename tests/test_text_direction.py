@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
 """Sens d'écriture d'un texte (V0.9.4.8).
 
-``text_direction.base_direction`` donne le sens d'un paragraphe d'après son
-premier caractère « fort » au sens de l'algorithme bidirectionnel d'Unicode
-(une lettre), comme ``dir="auto"`` dans un navigateur : les chiffres, la
-ponctuation, les espaces et les symboles (le crayon ✎ de l'aperçu) ne
-décident rien. Le chinois et le japonais sont, pour Unicode, des écritures de
-gauche à droite (leur écriture verticale est une mise en page, pas un sens
-bidirectionnel)."""
+``text_direction.base_direction`` donne le sens d'un paragraphe d'après
+l'écriture de la plupart de ses lettres (classes bidirectionnelles fortes
+d'Unicode) ; à égalité, d'après la première. Les chiffres, la ponctuation,
+les espaces et les symboles (le crayon ✎ de l'aperçu) ne comptent pas. Un
+paragraphe arabe qui commence par un repère de page en lettres latines
+(« [12r] ») reste donc de droite à gauche. Le chinois et le japonais sont,
+pour Unicode, des écritures de gauche à droite (leur écriture verticale est
+une mise en page, pas un sens bidirectionnel)."""
 from __future__ import annotations
 
 import ast
@@ -30,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
     (samples.JAPANESE, "ltr"),
     ("Incipit liber primus", "ltr"),
 ])
-def test_the_first_letter_decides(text, expected):
+def test_the_script_of_the_letters_decides(text, expected):
     assert base_direction(text) == expected
 
 
@@ -40,9 +41,16 @@ def test_neutral_characters_do_not_decide(prefix):
     assert base_direction(prefix + "Incipit") == "ltr"
 
 
-def test_a_paragraph_starting_in_latin_stays_left_to_right():
-    assert base_direction("Avicenna: " + samples.ARABIC) == "ltr"
+def test_the_majority_of_letters_decides():
+    assert base_direction("[12r] " + samples.ARABIC) == "rtl"
+    assert base_direction("[f. 3v] " + samples.HEBREW) == "rtl"
+    assert base_direction("Avicenna dixit : الشيخ.") == "ltr"
     assert base_direction(samples.ARABIC + " Avicenna") == "rtl"
+
+
+def test_on_a_tie_the_first_letter_decides():
+    assert base_direction("ab אב") == "ltr"
+    assert base_direction("אב ab") == "rtl"
 
 
 @pytest.mark.parametrize("text", ["", "   ", "12, 13.", "✎ — !"])

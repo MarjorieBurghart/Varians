@@ -170,8 +170,8 @@ class ClickablePreview(QTextBrowser):
         return int(m.group(1)) if m else None
 
     def orient_paragraphs(self):
-        """Oriente de droite à gauche chaque paragraphe dont la première
-        lettre s'écrit dans ce sens (arabe, hébreu, syriaque… ;
+        """Oriente de droite à gauche chaque paragraphe dont la plupart des
+        lettres s'écrivent dans ce sens (arabe, hébreu, syriaque… ;
         ``text_direction.base_direction``), V0.9.4.8. Qt oriente de gauche à
         droite tous les paragraphes d'une page HTML complète et ignore
         ``dir="auto"`` : sans cela, un paragraphe arabe commencerait à gauche.

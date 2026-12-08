@@ -4,7 +4,7 @@
 Dans l'aperçu, Qt oriente tous les paragraphes de gauche à droite dès qu'on
 lui donne une page HTML complète, même en arabe ou en hébreu, et ignore
 ``dir="auto"``. Après chaque chargement, l'aperçu oriente donc de droite à
-gauche chaque paragraphe dont la première lettre s'écrit dans ce sens
+gauche chaque paragraphe dont la plupart des lettres s'écrivent dans ce sens
 (``text_direction.base_direction``) : le texte commence à droite, le point
 final est à sa place. Les autres paragraphes ne changent pas. Le texte et
 ses positions non plus : la recherche et le passage de la sélection entre
