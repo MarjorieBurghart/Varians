@@ -386,6 +386,10 @@ Sie wurde aus der Liste der zuletzt verwendeten Projekte entfernt.</string>
   <string key="project.witness.xml_id">XML-Kennung: {id}</string>
   <string key="project.witness.label">Anzeigename</string>
   <string key="project.witness.images">Bildquelle</string>
+  <string key="project.witness.page_order">Seitenfolge</string>
+  <string key="project.witness.page_order.ltr">Von links nach rechts (Latein, Griechisch, Kyrillisch …)</string>
+  <string key="project.witness.page_order.rtl">Von rechts nach links (Arabisch, Hebräisch, Japanisch, Chinesisch …)</string>
+  <string key="project.witness.page_order.tip">Leserichtung des Buches: In einem Doppelseitenbild kommt der rechte Teil zuerst, wenn das Buch von rechts nach links gelesen wird.</string>
   <string key="project.witness.images.none">Vorerst keine Bilder</string>
   <string key="project.witness.images.auto">Aus Synchronisierungsdaten (Kompatibilität)</string>
   <string key="project.witness.role">Rolle</string>

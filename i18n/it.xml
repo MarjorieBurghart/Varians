@@ -386,6 +386,10 @@ Il file può essere salvato, ma le cache di allineamento delle immagini dovranno
   <string key="project.witness.xml_id">Identificatore XML: {id}</string>
   <string key="project.witness.label">Nome visualizzato</string>
   <string key="project.witness.images">Sorgente immagini</string>
+  <string key="project.witness.page_order">Ordine delle pagine</string>
+  <string key="project.witness.page_order.ltr">Da sinistra a destra (latino, greco, cirillico…)</string>
+  <string key="project.witness.page_order.rtl">Da destra a sinistra (arabo, ebraico, giapponese, cinese…)</string>
+  <string key="project.witness.page_order.tip">Senso di lettura del libro: in un'immagine a doppia pagina, la parte destra viene prima se il libro si legge da destra a sinistra.</string>
   <string key="project.witness.images.none">Nessuna immagine per ora</string>
   <string key="project.witness.images.auto">Dai dati di sincronizzazione (compatibilità)</string>
   <string key="project.witness.role">Ruolo</string>

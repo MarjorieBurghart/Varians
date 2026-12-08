@@ -374,6 +374,10 @@ It has been removed from the recent-project list.</string>
   <string key="project.witness.xml_id">XML identifier: {id}</string>
   <string key="project.witness.label">Display name</string>
   <string key="project.witness.images">Image source</string>
+  <string key="project.witness.page_order">Page order</string>
+  <string key="project.witness.page_order.ltr">Left to right (Latin, Greek, Cyrillic…)</string>
+  <string key="project.witness.page_order.rtl">Right to left (Arabic, Hebrew, Japanese, Chinese…)</string>
+  <string key="project.witness.page_order.tip">Reading direction of the book: in a double-page image, the right-hand part comes first if the book is read from right to left.</string>
   <string key="project.witness.images.none">No images for now</string>
   <string key="project.witness.images.auto">From synchronization data (compatibility)</string>
   <string key="project.witness.role">Role</string>

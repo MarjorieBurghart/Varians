@@ -82,6 +82,13 @@ class WitnessEditDialog(QDialog):
         self._siglum_changed()
         form.addRow(tr("project.witness.label"), self.label_edit)
         form.addRow(tr("project.witness.images"), self.image_source)
+        # V0.9.4.8 : ordre des pages du livre (double page : partie droite d'abord).
+        self.page_order = QComboBox()
+        self.page_order.addItem(tr("project.witness.page_order.ltr"), "ltr")
+        self.page_order.addItem(tr("project.witness.page_order.rtl"), "rtl")
+        self.page_order.setCurrentIndex(max(0, self.page_order.findData(getattr(witness, "page_order", "ltr"))))
+        self.page_order.setToolTip(tr("project.witness.page_order.tip"))
+        form.addRow(tr("project.witness.page_order"), self.page_order)
         form.addRow(tr("project.witness.alignment"), self.alignment)
         self.copy_alignment = QCheckBox(tr("project.witness.alignment.copy"))
         self.copy_alignment.setToolTip(tr("project.witness.alignment.copy.tip"))
@@ -603,4 +610,5 @@ class WitnessEditDialog(QDialog):
             list(self._iiif_ocr_links) if image_type == 'iiif' else [],
             list(self._iiif_page_links) if image_type == 'iiif' else [],
             siglum if siglum != wid else "",
+            self.page_order.currentData() or "ltr",
         )

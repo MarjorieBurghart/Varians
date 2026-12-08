@@ -386,6 +386,10 @@
   <string key="project.witness.xml_id">XML-идентификатор: {id}</string>
   <string key="project.witness.label">Отображаемое название</string>
   <string key="project.witness.images">Источник изображений</string>
+  <string key="project.witness.page_order">Порядок страниц</string>
+  <string key="project.witness.page_order.ltr">Слева направо (латиница, греческий, кириллица…)</string>
+  <string key="project.witness.page_order.rtl">Справа налево (арабский, иврит, японский, китайский…)</string>
+  <string key="project.witness.page_order.tip">Направление чтения книги: на изображении разворота первой идёт правая часть, если книга читается справа налево.</string>
   <string key="project.witness.images.none">Пока без изображений</string>
   <string key="project.witness.images.auto">Из данных синхронизации (совместимость)</string>
   <string key="project.witness.role">Роль</string>

@@ -141,6 +141,7 @@ class WitnessTable(QWidget):
         self.table.item(r, 3).setData(Qt.ItemDataRole.UserRole + 12, list(getattr(w, 'iiif_selected_canvases', ()) or ()))
         self.table.item(r, 3).setData(Qt.ItemDataRole.UserRole + 13, list(getattr(w, 'iiif_ocr_links', ()) or ()))
         self.table.item(r, 3).setData(Qt.ItemDataRole.UserRole + 14, list(getattr(w, 'iiif_page_links', ()) or ()))
+        self.table.item(r, 3).setData(Qt.ItemDataRole.UserRole + 15, getattr(w, 'page_order', 'ltr'))
 
     def _set_identity(self, r, w):
         """Colonne 0 : le sigle ; l'identifiant XML est gardé à part, et
@@ -220,6 +221,7 @@ class WitnessTable(QWidget):
         self.table.item(r, 3).setData(Qt.ItemDataRole.UserRole + 12, list(getattr(new, 'iiif_selected_canvases', ()) or ()))
         self.table.item(r, 3).setData(Qt.ItemDataRole.UserRole + 13, list(getattr(new, 'iiif_ocr_links', ()) or ()))
         self.table.item(r, 3).setData(Qt.ItemDataRole.UserRole + 14, list(getattr(new, 'iiif_page_links', ()) or ()))
+        self.table.item(r, 3).setData(Qt.ItemDataRole.UserRole + 15, getattr(new, 'page_order', 'ltr'))
 
     def remove_witness(self):
         """« Supprimer » : retire du tableau le témoin de la ligne courante ; si c'était le pivot,
@@ -275,6 +277,7 @@ class WitnessTable(QWidget):
             self.table.item(r, 3).data(Qt.ItemDataRole.UserRole + 13) or [],
             self.table.item(r, 3).data(Qt.ItemDataRole.UserRole + 14) or [],
             identity.data(Qt.ItemDataRole.UserRole + 2) or "",
+            self.table.item(r, 3).data(Qt.ItemDataRole.UserRole + 15) or "ltr",
         )
 
     def witnesses(self):

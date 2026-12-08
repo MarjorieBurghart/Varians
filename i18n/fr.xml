@@ -374,6 +374,10 @@ Il a été retiré de la liste des projets récents.</string>
   <string key="project.witness.xml_id">Identifiant XML : {id}</string>
   <string key="project.witness.label">Nom affiché</string>
   <string key="project.witness.images">Source des images</string>
+  <string key="project.witness.page_order">Ordre des pages</string>
+  <string key="project.witness.page_order.ltr">De gauche à droite (latin, grec, cyrillique…)</string>
+  <string key="project.witness.page_order.rtl">De droite à gauche (arabe, hébreu, japonais, chinois…)</string>
+  <string key="project.witness.page_order.tip">Sens de lecture du livre : dans une image en double page, la partie droite vient d'abord si le livre se lit de droite à gauche.</string>
   <string key="project.witness.images.none">Aucune image pour le moment</string>
   <string key="project.witness.images.auto">Selon le fichier de synchronisation (compatibilité)</string>
   <string key="project.witness.role">Rôle</string>

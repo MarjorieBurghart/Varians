@@ -140,12 +140,19 @@ def _sync_state(w, raw_pages, normalized_pages, is_base, base_has_alignment, val
     }
 
 
-def _folio_objects(edition_text, witness_id, pages):
-    """Folios du témoin (``folios_for_witness``) pour ses pages."""
+def _page_order(project, witness_id):
+    """Ordre des pages du livre du témoin (V0.9.4.8), ``ltr`` par défaut."""
+    witness = next((w for w in project.witnesses if w.id == witness_id), None)
+    return getattr(witness, "page_order", "ltr")
+
+
+def _folio_objects(edition_text, witness_id, pages, page_order="ltr"):
+    """Folios du témoin (``folios_for_witness``) pour ses pages, dans l'ordre
+    de lecture de son livre (``page_order``, V0.9.4.8)."""
     ids = [str(p.get('tei_surface_id')) for p in pages if p.get('tei_surface_id')]
     labels = {str(p['tei_surface_id']): str((p.get('image') or {}).get('label') or p.get('label') or '')
               for p in pages if p.get('tei_surface_id')}
-    return folios_for_witness(edition_text, witness_id, ids, labels)
+    return folios_for_witness(edition_text, witness_id, ids, labels, page_order=page_order)
 
 
 def _folio_entries(folios):
@@ -434,7 +441,8 @@ def _build_dataset(project, display_witness_ids=None, text_mode=None, text_witne
             edition_text = ''
     folio_objects = {}
     for witness in witnesses:
-        folio_objects[witness['id']] = _folio_objects(edition_text, witness['id'], witness['pages'])
+        folio_objects[witness['id']] = _folio_objects(edition_text, witness['id'], witness['pages'],
+                                                      _page_order(project, witness['id']))
         witness['folios'] = _folio_entries(folio_objects[witness['id']])
     if texts:
         _add_text_views(project, assembled, texts, text_pivot_pages, witnesses, folio_objects,
@@ -549,7 +557,7 @@ def _add_text_views(project, assembled, texts, text_pivot_pages, witnesses, foli
                                                     text["line_sync"], text.get("valid_keys", set()),
                                                     prefix=segment.prefix)
                 if line_sync or any(_has_image(page) for page in pages):
-                    folios = _folio_objects(edition_text, wid, pages)
+                    folios = _folio_objects(edition_text, wid, pages, _page_order(project, wid))
                     view = {"mode": "line" if line_sync else "page",
                             "role": "base" if is_pivot else "secondary", "line_sync": line_sync,
                             "sync_diagnostic": diagnostic, "pages": pages, "folios": _folio_entries(folios)}

@@ -383,7 +383,10 @@ class WitnessSyncMixin:
                 continue
             if surfaces is None:
                 surfaces = facsimile_surfaces(text, markup)
-            folios = folios_for_witness(text, wid, ids, labels, surfaces=surfaces or {})
+            # Ordre des pages du livre (V0.9.4.8) : celui du témoin, sinon de gauche à droite.
+            order = next((getattr(w, "page_order", "ltr") for w in
+                          getattr(getattr(self, "project", None), "witnesses", ()) or () if w.id == wid), "ltr")
+            folios = folios_for_witness(text, wid, ids, labels, surfaces=surfaces or {}, page_order=order)
             # Un <facsimile> mal formé (surfaces None) est relu à la frappe suivante.
             panel._folio_key = key if surfaces is not None else None
             if force or folios != list(panel.folios):
@@ -625,7 +628,9 @@ class WitnessSyncMixin:
         panel = self.panels.get(witness_id)
         if panel is not None and surface_id not in getattr(panel, '_surface_indices', {}):
             ids = list(getattr(panel, '_surface_indices', {}).keys())
-            actual = folios_for_witness(edition, witness_id, ids)
+            order = next((getattr(w, "page_order", "ltr") for w in
+                          getattr(getattr(self, "project", None), "witnesses", ()) or () if w.id == witness_id), "ltr")
+            actual = folios_for_witness(edition, witness_id, ids, page_order=order)
             target = next((f for f in actual if f.ref == surface_id and f.region is not None), None)
             if target is None:
                 QMessageBox.warning(self, _t('folio.mark.choose_title'), _t('folio.mark.stale_target'))

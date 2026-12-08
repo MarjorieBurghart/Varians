@@ -386,6 +386,10 @@ Byl odstraněn ze seznamu nedávných projektů.</string>
   <string key="project.witness.xml_id">Identifikátor XML: {id}</string>
   <string key="project.witness.label">Zobrazovaný název</string>
   <string key="project.witness.images">Zdroj obrázků</string>
+  <string key="project.witness.page_order">Pořadí stran</string>
+  <string key="project.witness.page_order.ltr">Zleva doprava (latinka, řečtina, cyrilice…)</string>
+  <string key="project.witness.page_order.rtl">Zprava doleva (arabština, hebrejština, japonština, čínština…)</string>
+  <string key="project.witness.page_order.tip">Směr čtení knihy: na obrázku dvojstrany je první pravá část, pokud se kniha čte zprava doleva.</string>
   <string key="project.witness.images.none">Zatím bez obrázků</string>
   <string key="project.witness.images.auto">Ze synchronizačních dat (kompatibilita)</string>
   <string key="project.witness.role">Role</string>

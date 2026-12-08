@@ -386,6 +386,10 @@
   <string key="project.witness.xml_id">XML 識別子：{id}</string>
   <string key="project.witness.label">表示名</string>
   <string key="project.witness.images">画像ソース</string>
+  <string key="project.witness.page_order">ページの順序</string>
+  <string key="project.witness.page_order.ltr">左から右（ラテン文字、ギリシア文字、キリル文字など）</string>
+  <string key="project.witness.page_order.rtl">右から左（アラビア語、ヘブライ語、日本語、中国語など）</string>
+  <string key="project.witness.page_order.tip">本を読む方向：見開きの画像では、右から左に読む本なら右側の部分が先になります。</string>
   <string key="project.witness.images.none">当面画像なし</string>
   <string key="project.witness.images.auto">同期データから取得（互換用）</string>
   <string key="project.witness.role">役割</string>
