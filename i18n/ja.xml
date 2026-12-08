@@ -449,6 +449,10 @@
   <string key="project.web_output">Webビューア出力フォルダ</string>
   <string key="project.web_output.choose">Webビューア出力フォルダを選択</string>
   <string key="project.web_filename">WebビューアHTMLファイル名</string>
+  <string key="project.web_writing">本文の書字方向（ウェブビューア）</string>
+  <string key="project.web_writing.horizontal">横書き</string>
+  <string key="project.web_writing.vertical">縦書き（右から左への列、中国語・日本語）</string>
+  <string key="project.web_writing.tip">ウェブビューアの本文の組版です。Varians のプレビューは横書きのままです（Qt は縦書きを表示できません）。</string>
   <string key="project.xslt.mode">XSLTソース</string>
   <string key="project.xslt.mode.builtin">エディタ既定のXSLT（自動更新）</string>
   <string key="project.xslt.mode.file">カスタムXSLT（独立ファイル）</string>
@@ -967,6 +971,7 @@ Varians は表示と解析のためにファイル全体を読み込みます。
   <string key="viewer.pivot_lb_mismatch">ピボット伝本のTEI行マーカー：{markers}件、物理行：{physical}行。不足する対応関係は推測しません。</string>
   <string key="viewer.search.medieval">中世の異綴りを許容</string>
   <string key="viewer.search.marks">発音区別符号と文字幅を無視（à = a、ＡＢＣ = ABC）</string>
+  <string key="viewer.vertical">縦書き</string>
   <string key="viewer.search.run">検索</string>
   <string key="viewer.search.close">検索を閉じる</string>
   <string key="viewer.search.count">検索結果：{count}件</string>

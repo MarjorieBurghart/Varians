@@ -125,6 +125,8 @@ class ProjectDraft:
     web_text_mode: str = "established"
     web_text_witness: str = ""
     web_highlight_nonlem: bool = False
+    # Écriture verticale du viewer web (V0.9.4.8) : writingMode="vertical".
+    web_vertical: bool = False
 
 
 
@@ -379,6 +381,8 @@ def write_project_xml(path: str | Path, draft: ProjectDraft) -> Path:
         web_el.set("textWitness", draft.web_text_witness.strip())
     if draft.web_highlight_nonlem:
         web_el.set("highlightNonLem", "true")
+    if draft.web_vertical:
+        web_el.set("writingMode", "vertical")
     witnesses_el = ET.SubElement(root, "witnesses", {"base": draft.base_witness} if draft.base_witness else {})
     for w in draft.witnesses:
         attrs = {"id": w.id.strip()}

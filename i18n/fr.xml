@@ -437,6 +437,10 @@ Il a été retiré de la liste des projets récents.</string>
   <string key="project.web_output">Dossier de sortie du viewer web</string>
   <string key="project.web_output.choose">Choisir le dossier de sortie du viewer web</string>
   <string key="project.web_filename">Nom du fichier HTML du viewer</string>
+  <string key="project.web_writing">Écriture du texte (viewer web)</string>
+  <string key="project.web_writing.horizontal">Horizontale</string>
+  <string key="project.web_writing.vertical">Verticale, en colonnes de droite à gauche (chinois, japonais)</string>
+  <string key="project.web_writing.tip">Mise en page du texte de lecture du viewer web. L'aperçu de Varians reste horizontal : Qt ne sait pas afficher l'écriture verticale.</string>
   <string key="project.xslt.mode">Source de la XSLT</string>
   <string key="project.xslt.mode.builtin">XSLT par défaut de l’éditeur (mises à jour automatiques)</string>
   <string key="project.xslt.mode.file">XSLT personnalisée (fichier indépendant)</string>
@@ -955,6 +959,7 @@ Appliquer ces données aux panneaux des témoins ? Le texte TEI ne sera pas modi
   <string key="viewer.pivot_lb_mismatch">Repères de lignes TEI du pivot : {markers} ; lignes physiques : {physical}. Les correspondances manquantes ne sont pas déduites.</string>
   <string key="viewer.search.medieval">Graphies médiévales</string>
   <string key="viewer.search.marks">Ignorer les diacritiques et la chasse (à = a, ＡＢＣ = ABC)</string>
+  <string key="viewer.vertical">Écriture verticale</string>
   <string key="viewer.search.run">Chercher</string>
   <string key="viewer.search.close">Fermer la recherche</string>
   <string key="viewer.search.count">{count, plural, one {# résultat} other {# résultats}}</string>

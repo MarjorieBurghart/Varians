@@ -449,6 +449,10 @@ Il file può essere salvato, ma le cache di allineamento delle immagini dovranno
   <string key="project.web_output">Cartella di output del viewer web</string>
   <string key="project.web_output.choose">Scegli la cartella di output del viewer web</string>
   <string key="project.web_filename">Nome file HTML del viewer web</string>
+  <string key="project.web_writing">Scrittura del testo (visualizzatore web)</string>
+  <string key="project.web_writing.horizontal">Orizzontale</string>
+  <string key="project.web_writing.vertical">Verticale, in colonne da destra a sinistra (cinese, giapponese)</string>
+  <string key="project.web_writing.tip">Impaginazione del testo di lettura nel visualizzatore web. L'anteprima di Varians resta orizzontale: Qt non sa visualizzare la scrittura verticale.</string>
   <string key="project.xslt.mode">Sorgente XSLT</string>
   <string key="project.xslt.mode.builtin">XSLT predefinito dell’editor (aggiornato automaticamente)</string>
   <string key="project.xslt.mode.file">XSLT personalizzato (file indipendente)</string>
@@ -967,6 +971,7 @@ Applicarle ai pannelli dei testimoni? Il testo TEI non verrà modificato.</strin
   <string key="viewer.pivot_lb_mismatch">Marcatori di riga TEI del testimone pivot: {markers}; righe fisiche: {physical}. Le corrispondenze mancanti non vengono dedotte.</string>
   <string key="viewer.search.medieval">Grafie medievali</string>
   <string key="viewer.search.marks">Ignora i segni diacritici e la larghezza dei caratteri (à = a, ＡＢＣ = ABC)</string>
+  <string key="viewer.vertical">Scrittura verticale</string>
   <string key="viewer.search.run">Cerca</string>
   <string key="viewer.search.close">Chiudi la ricerca</string>
   <string key="viewer.search.count">{count, plural, one {# risultato} other {# risultati}}</string>

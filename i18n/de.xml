@@ -449,6 +449,10 @@ Sie wurde aus der Liste der zuletzt verwendeten Projekte entfernt.</string>
   <string key="project.web_output">Ausgabeordner des Web-Viewers</string>
   <string key="project.web_output.choose">Ausgabeordner des Web-Viewers auswählen</string>
   <string key="project.web_filename">HTML-Dateiname des Web-Viewers</string>
+  <string key="project.web_writing">Schreibrichtung des Textes (Web-Viewer)</string>
+  <string key="project.web_writing.horizontal">Waagerecht</string>
+  <string key="project.web_writing.vertical">Senkrecht, in Spalten von rechts nach links (Chinesisch, Japanisch)</string>
+  <string key="project.web_writing.tip">Satz des Lesetextes im Web-Viewer. Die Vorschau von Varians bleibt waagerecht: Qt kann senkrechte Schrift nicht darstellen.</string>
   <string key="project.xslt.mode">XSLT-Quelle</string>
   <string key="project.xslt.mode.builtin">Standard-XSLT des Editors (automatisch aktualisiert)</string>
   <string key="project.xslt.mode.file">Benutzerdefinierte XSLT (unabhängige Datei)</string>
@@ -967,6 +971,7 @@ In die Handschriftenansichten übernehmen? Der TEI-Text bleibt unverändert.</st
   <string key="viewer.pivot_lb_mismatch">TEI-Zeilenmarken des Pivot-Textzeugen: {markers}; physische Zeilen: {physical}. Fehlende Zuordnungen werden nicht erschlossen.</string>
   <string key="viewer.search.medieval">Mittelalterliche Schreibweisen</string>
   <string key="viewer.search.marks">Diakritische Zeichen und Zeichenbreite ignorieren (à = a, ＡＢＣ = ABC)</string>
+  <string key="viewer.vertical">Senkrechte Schrift</string>
   <string key="viewer.search.run">Suchen</string>
   <string key="viewer.search.close">Suche schließen</string>
   <string key="viewer.search.count">{count} Treffer</string>

@@ -256,6 +256,12 @@ class ProjectSettingsDialog(QDialog):
         self.translations = PathRow(project.translations_dir, self, "dir", tr("project.i18n.choose"))
         self.web_output = PathRow(project.web_output_dir, self, "dir", tr("project.web_output.choose"))
         self.web_filename = QLineEdit(project.web_filename)
+        # V0.9.4.8 : écriture du texte de lecture du viewer web.
+        self.web_writing = QComboBox()
+        self.web_writing.addItem(tr("project.web_writing.horizontal"), "horizontal")
+        self.web_writing.addItem(tr("project.web_writing.vertical"), "vertical")
+        self.web_writing.setCurrentIndex(1 if getattr(project, "web_vertical", False) else 0)
+        self.web_writing.setToolTip(tr("project.web_writing.tip"))
         for label, widget in [
             (tr("project.title"), self.title_edit), (tr("project.edition"), self.edition),
             (tr("project.schema.mode"), self.schema_mode),
@@ -268,6 +274,7 @@ class ProjectSettingsDialog(QDialog):
             (tr("project.css"), self.css), (tr("project.custom"), self.custom),
             (tr("project.i18n"), self.translations), (tr("project.web_output"), self.web_output),
             (tr("project.web_filename"), self.web_filename),
+            (tr("project.web_writing"), self.web_writing),
         ]: form.addRow(label, widget)
         self._schema_mode_changed()
         self._xslt_mode_changed()
@@ -404,4 +411,5 @@ class ProjectSettingsDialog(QDialog):
             web_text_mode=self.project.web_text_mode,
             web_text_witness=self.project.web_text_witness,
             web_highlight_nonlem=self.project.web_highlight_nonlem,
+            web_vertical=self.web_writing.currentData() == "vertical",
         )

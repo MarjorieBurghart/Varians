@@ -449,6 +449,10 @@ Byl odstraněn ze seznamu nedávných projektů.</string>
   <string key="project.web_output">Výstupní složka webového prohlížeče</string>
   <string key="project.web_output.choose">Vybrat výstupní složku webového prohlížeče</string>
   <string key="project.web_filename">Název HTML souboru webového prohlížeče</string>
+  <string key="project.web_writing">Psaní textu (webový prohlížeč)</string>
+  <string key="project.web_writing.horizontal">Vodorovně</string>
+  <string key="project.web_writing.vertical">Svisle, ve sloupcích zprava doleva (čínština, japonština)</string>
+  <string key="project.web_writing.tip">Sazba čteného textu ve webovém prohlížeči. Náhled ve Varians zůstává vodorovný: Qt neumí zobrazit svislé písmo.</string>
   <string key="project.xslt.mode">Zdroj XSLT</string>
   <string key="project.xslt.mode.builtin">Výchozí XSLT editoru (automaticky aktualizované)</string>
   <string key="project.xslt.mode.file">Vlastní XSLT (nezávislý soubor)</string>
@@ -967,6 +971,7 @@ Promítnout je do panelů rukopisů? Text TEI zůstane beze změny.</string>
   <string key="viewer.pivot_lb_mismatch">Značky řádků TEI pivotního svědka: {markers}; fyzické řádky: {physical}. Chybějící vazby se neodvozují.</string>
   <string key="viewer.search.medieval">Středověké pravopisné varianty</string>
   <string key="viewer.search.marks">Přehlížet diakritiku a šířku znaků (à = a, ＡＢＣ = ABC)</string>
+  <string key="viewer.vertical">Svislé písmo</string>
   <string key="viewer.search.run">Hledat</string>
   <string key="viewer.search.close">Zavřít hledání</string>
   <string key="viewer.search.count">Nalezeno: {count}</string>

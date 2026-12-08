@@ -268,6 +268,9 @@ class ProjectConfig:
     # Texte établi (V0.9.3.1) : leçons hors <lem> surlignées au départ
     # (<webViewer highlightNonLem="true">) ; le lecteur le change dans l'en-tête.
     web_highlight_nonlem: bool = False
+    # Écriture verticale du texte de lecture du viewer web (V0.9.4.8 ;
+    # chinois, japonais) : <webViewer writingMode="vertical">.
+    web_vertical: bool = False
     # Vues nommées de l'édition (V0.9.4.4), en plus de celle du projet
     # (<rendering>) : <edition><view …/></edition>.
     edition_views: tuple[ViewConfig, ...] = ()
@@ -515,6 +518,7 @@ def load_project(path: str | Path) -> ProjectConfig:
         web_text_mode = "established"
     web_text_witness = (web_el.get("textWitness") or "").strip() if web_el is not None else ""
     web_highlight_nonlem = web_el is not None and (web_el.get("highlightNonLem") or "").strip() == "true"
+    web_vertical = web_el is not None and (web_el.get("writingMode") or "").strip() == "vertical"
 
     schema_mode, schema, schema_type = _parse_schema(root, root_dir)
 
@@ -675,6 +679,7 @@ def load_project(path: str | Path) -> ProjectConfig:
         web_text_mode=web_text_mode,
         web_text_witness=web_text_witness,
         web_highlight_nonlem=web_highlight_nonlem,
+        web_vertical=web_vertical,
         edition_views=_parse_views(edition_el),
         translations_dir=translations_dir,
         language=language,

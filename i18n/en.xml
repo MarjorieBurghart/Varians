@@ -437,6 +437,10 @@ It has been removed from the recent-project list.</string>
   <string key="project.web_output">Web viewer output folder</string>
   <string key="project.web_output.choose">Choose the web viewer output folder</string>
   <string key="project.web_filename">Web viewer HTML filename</string>
+  <string key="project.web_writing">Text writing (web viewer)</string>
+  <string key="project.web_writing.horizontal">Horizontal</string>
+  <string key="project.web_writing.vertical">Vertical, in columns from right to left (Chinese, Japanese)</string>
+  <string key="project.web_writing.tip">Layout of the reading text in the web viewer. The Varians preview stays horizontal: Qt cannot display vertical writing.</string>
   <string key="project.xslt.mode">XSLT source</string>
   <string key="project.xslt.mode.builtin">Editor default XSLT (automatically updated)</string>
   <string key="project.xslt.mode.file">Custom XSLT (independent file)</string>
@@ -955,6 +959,7 @@ Apply them to the witness panels? The TEI text will not be changed.</string>
   <string key="viewer.pivot_lb_mismatch">Pivot TEI line markers: {markers}; physical lines: {physical}. Missing correspondences are not inferred.</string>
   <string key="viewer.search.medieval">Medieval spellings</string>
   <string key="viewer.search.marks">Ignore diacritics and character width (à = a, ＡＢＣ = ABC)</string>
+  <string key="viewer.vertical">Vertical writing</string>
   <string key="viewer.search.run">Find</string>
   <string key="viewer.search.close">Close search</string>
   <string key="viewer.search.count">{count, plural, one {# result} other {# results}}</string>
