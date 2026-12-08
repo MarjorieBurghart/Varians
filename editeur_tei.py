@@ -35,7 +35,7 @@ sys.path[:] = [_CURRENT_DIR] + [
     _entry for _entry in sys.path
     if not _entry or Path(_entry).resolve() != _APPLICATION_DIR
 ]
-_LOCAL_MODULE_NAMES = {"project_config", "project_management", "project_dialogs", "project_widgets", "iiif_canvas_picker", "witness_edit_dialog", "witness_table", "i18n", "relaxng_validation", "schema_resolution", "rng_completion", "xpath_search", "save_io", "custom_completion", "image_sources", "iiif_manifest", "iiif_local", "iiif_selection", "iiif_download_manager", "iiif_page_selection", "alto_import", "tei_facsimile", "xml_tag_pairs", "tei_formatter", "selection_sync", "selection_quote", "mac_message_boxes", "error_log", "error_log_ui", "witness_resource_refresh", "resource_state", "witness_layout", "iiif_resolution", "folio_navigation", "xml_folding", "document_session", "app_context", "formatted_view", "preview_css", "preview_browser", "formatted_views", "fragment_editor", "preview_find", "element_wrap", "image_fetch", "manuscript_panel", "code_editor", "witness_sync", "project_actions", "main_menus", "help_dialogs", "witness_workspace", "document_io", "completion_ui", "validation_panel", "xpath_panel", "document_tabs", "document_display", "document_dialogs", "xml_references", "references_ui", "apparatus_xpath", "apparatus_ui", "relaxng_worker", "validation_worker", "busy_indicator", "xml_assembly", "pivot_lines", "text_alignments", "text_segments", "lacunae", "witness_route", "preview_sources", "segment_model", "xslt_engines", "transform_worker", "xslt_scenarios", "transform_runner", "transform_ui", "xslt_check_ui", "xslt_completion", "tei_stylesheets", "tei_stylesheets_ui", "schematron", "schematron_check", "schematron_check_ui", "schematron_completion", "xml_roots", "xml_model_edit", "schematron_rules_dialog", "xslt_packages", "text_search", "replace_bar", "help_search", "search_results", "fragment_units", "witness_rename", "witness_rename_plan", "witness_rename_ui", "source_selection", "pivot_line_index", "xml_health", "find_commands", "window_setup", "self_test", "large_files", "document_templates", "tei_templates", "tei_templates_ui", "view_files", "view_dialogs", "saxon_preview", "text_direction"}
+_LOCAL_MODULE_NAMES = {"project_config", "project_management", "project_dialogs", "project_widgets", "iiif_canvas_picker", "witness_edit_dialog", "witness_table", "i18n", "relaxng_validation", "schema_resolution", "rng_completion", "xpath_search", "save_io", "custom_completion", "image_sources", "iiif_manifest", "iiif_local", "iiif_selection", "iiif_download_manager", "iiif_page_selection", "alto_import", "tei_facsimile", "xml_tag_pairs", "tei_formatter", "selection_sync", "selection_quote", "mac_message_boxes", "error_log", "error_log_ui", "witness_resource_refresh", "resource_state", "witness_layout", "iiif_resolution", "folio_navigation", "xml_folding", "document_session", "app_context", "formatted_view", "preview_css", "preview_browser", "formatted_views", "fragment_editor", "preview_find", "element_wrap", "image_fetch", "manuscript_panel", "code_editor", "witness_sync", "project_actions", "main_menus", "help_dialogs", "witness_workspace", "document_io", "completion_ui", "validation_panel", "xpath_panel", "document_tabs", "document_display", "document_dialogs", "xml_references", "references_ui", "apparatus_xpath", "apparatus_ui", "relaxng_worker", "validation_worker", "busy_indicator", "xml_assembly", "pivot_lines", "text_alignments", "text_segments", "lacunae", "witness_route", "preview_sources", "segment_model", "xslt_engines", "transform_worker", "xslt_scenarios", "transform_runner", "transform_ui", "xslt_check_ui", "xslt_completion", "tei_stylesheets", "tei_stylesheets_ui", "schematron", "schematron_check", "schematron_check_ui", "schematron_completion", "xml_roots", "xml_model_edit", "schematron_rules_dialog", "xslt_packages", "text_search", "replace_bar", "help_search", "search_results", "fragment_units", "witness_rename", "witness_rename_plan", "witness_rename_ui", "source_selection", "pivot_line_index", "xml_health", "find_commands", "window_setup", "self_test", "large_files", "document_templates", "tei_templates", "tei_templates_ui", "view_files", "view_dialogs", "saxon_preview", "text_direction", "shortcuts"}
 for _module_name, _module in tuple(sys.modules.items()):
     if _module_name not in _LOCAL_MODULE_NAMES and not (
         _module_name == "web_viewer" or _module_name.startswith("web_viewer.")
@@ -122,6 +122,7 @@ from tei_stylesheets_ui import at_launch as tei_stylesheets_at_launch
 from tei_templates_ui import at_launch as tei_templates_at_launch
 from rng_completion import XmlContextCache
 from tei_formatter import format_tei_xml
+from shortcuts import sequences
 
 try:
     from PySide6.QtCore import Qt, QTimer, QThreadPool, QEvent, Slot
@@ -406,9 +407,13 @@ class MainWindow(WindowSetupMixin, SourceSelectionMixin, PivotLineIndexMixin, Xm
             self._last_save_context = "preview"
 
     def _make_action(self, text, shortcut, slot, tip=""):
+        """Action de la fenêtre ; *shortcut* : une séquence, ou plusieurs
+        (``shortcuts.sequences``, V0.9.4.8)."""
         a = QAction(text, self)
-        if shortcut:
+        if isinstance(shortcut, str) and shortcut:
             a.setShortcut(QKeySequence(shortcut))
+        elif shortcut:
+            a.setShortcuts([QKeySequence(sequence) for sequence in shortcut])
         a.triggered.connect(slot)
         if tip:
             a.setToolTip(tip)
@@ -681,8 +686,10 @@ class WelcomeWindow(QMainWindow):
 
     def _make_action(self, text, shortcut, slot, tip=""):
         action = QAction(text, self)
-        if shortcut:
+        if isinstance(shortcut, str) and shortcut:
             action.setShortcut(QKeySequence(shortcut))
+        elif shortcut:
+            action.setShortcuts([QKeySequence(sequence) for sequence in shortcut])
         action.triggered.connect(slot)
         if tip:
             action.setToolTip(tip)
@@ -721,10 +728,10 @@ class WelcomeWindow(QMainWindow):
         self.action_latin_dictionary = self._make_action(
             _t("help.latin_dictionary"), "", lambda: _open_latin_dictionary(self)
         )
-        self.action_latin_dictionary.setShortcuts([QKeySequence("Ctrl+?")])
+        self.action_latin_dictionary.setShortcuts([QKeySequence(s) for s in sequences("latin_dictionary")])
         self.action_tei_guide = self._make_action(_t("help.tei_guide"), "", lambda: _open_external(TEI_GUIDE_URL))
         self.action_software_help = self._make_action(
-            _t("help.software"), "F1", lambda: _show_software_help(self)
+            _t("help.software"), sequences("help"), lambda: _show_software_help(self)
         )
         self.action_error_log = self._make_action(
             _t("help.error_log"), "", lambda: open_log_folder(self), _t("help.error_log.tip")

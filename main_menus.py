@@ -19,6 +19,7 @@ from help_dialogs import (
 )
 from error_log_ui import open_log_folder
 from project_config import load_project, update_project_language
+from shortcuts import display, sequences
 from text_search import SearchOptions
 
 # Liste des éléments des Guidelines du TEI Consortium (Aide → Guide des éléments TEI).
@@ -98,7 +99,8 @@ class MainMenusMixin:
 
         # Bloc XML : conserver ces commandes côte à côte.
         self.action_validate_rng = self._make_action(
-            _t("toolbar.validate_rng"), "F8", self.validate_relaxng_manual, _t("toolbar.validate_rng.tip")
+            _t("toolbar.validate_rng"), sequences("validate"), self.validate_relaxng_manual,
+            _t("toolbar.validate_rng.tip")
         )
         # XPath vient du menu Rechercher (V0.9.2.8), sous son libellé court
         # (iconText) ; Indenter et Références ne sont plus que dans le menu Éditer.
@@ -125,7 +127,7 @@ class MainMenusMixin:
         self.find_box = QLineEdit()
         self.find_box.setClearButtonEnabled(True)
         self.find_box.setMaximumWidth(260)
-        self.find_box.setPlaceholderText("Ctrl+F")
+        self.find_box.setPlaceholderText(display("Ctrl+F"))
         self.find_box.returnPressed.connect(self.find_source_next)
         tb.addWidget(self.find_box)
         # « Aa », « .* » (V0.9.2.8) et « à=a » (V0.9.4.8) : les options du menu
@@ -214,7 +216,7 @@ class MainMenusMixin:
         menu = QMenu(_t("menu.edit"), self)
         self.edit_menu = menu
         self.action_undo = self._edit_action("edit.undo", "Ctrl+Z", "undo")
-        self.action_redo = self._edit_action("edit.redo", "Ctrl+Y", "redo")
+        self.action_redo = self._edit_action("edit.redo", sequences("redo"), "redo")
         self.action_cut = self._edit_action("edit.cut", "Ctrl+X", "cut")
         self.action_copy = self._edit_action("edit.copy", "Ctrl+C", "copy")
         self.action_paste = self._edit_action("edit.paste", "Ctrl+V", "paste")
@@ -274,9 +276,10 @@ class MainMenusMixin:
         self.search_menu = menu
         self.action_search = self._make_action(_t("search.find"), "Ctrl+F", self.focus_find)
         self.action_search.setIconText(_t("toolbar.search"))
-        self.action_find_prev = self._make_action(_t("search.previous"), "Shift+F3", self.find_previous)
+        self.action_find_prev = self._make_action(_t("search.previous"), sequences("find_previous"),
+                                                  self.find_previous)
         self.action_find_prev.setIconText(_t("toolbar.previous"))
-        self.action_find_next = self._make_action(_t("search.next"), "F3", self.find_next)
+        self.action_find_next = self._make_action(_t("search.next"), sequences("find_next"), self.find_next)
         self.action_find_next.setIconText(_t("toolbar.next"))
         # « Tout lister » : le panneau des occurrences en contexte (search_results).
         self.action_search_list = self._make_action(_t("search.list.menu"), "Ctrl+Shift+L", self.list_search_results)
@@ -286,7 +289,7 @@ class MainMenusMixin:
         )
         self.action_xpath_search.setIconText(_t("xpath.action"))
         # Ctrl+H : barre de remplacement du XML ou du fragment (replace_bar).
-        self.action_replace = self._make_action(_t("search.replace"), "Ctrl+H", self.show_replace)
+        self.action_replace = self._make_action(_t("search.replace"), sequences("replace"), self.show_replace)
         self.addAction(self.action_replace)
         # Options communes au XML et au fragment, retenues d'une session à l'autre.
         self.action_search_case = self._search_option_action("search.case", "Aa", "search/caseSensitive")
@@ -325,7 +328,8 @@ class MainMenusMixin:
         menu = QMenu(_t("menu.display"), self)
         self.display_menu = menu
 
-        self.action_reload_images = self._make_action(_t("toolbar.reload_images"), "F5", self.reload_images)
+        self.action_reload_images = self._make_action(_t("toolbar.reload_images"), sequences("reload_images"),
+                                                      self.reload_images)
         self.action_reload_images.setEnabled(bool(getattr(self, "has_any_images", True)))
         self.action_choose_witnesses = self._make_action(
             _t("view.witnesses.choose"), "", self.choose_visible_witnesses, _t("view.witnesses.choose.tip")
@@ -370,11 +374,11 @@ class MainMenusMixin:
         menu.addSeparator()
         self.xml_folding_menu = menu.addMenu(_t('fold.menu'))
         self.action_fold_current = self._make_action(
-            _t('fold.current'), 'Ctrl+Alt+F', lambda checked=False: self.editor.toggle_xml_fold())
+            _t('fold.current'), sequences('fold_current'), lambda checked=False: self.editor.toggle_xml_fold())
         self.action_fold_all = self._make_action(
             _t('fold.all'), '', lambda checked=False: self.editor.fold_all_xml())
         self.action_unfold_all = self._make_action(
-            _t('fold.none'), 'Ctrl+Alt+Shift+F', lambda checked=False: self.editor.unfold_all_xml())
+            _t('fold.none'), sequences('unfold_all'), lambda checked=False: self.editor.unfold_all_xml())
         for action in (self.action_fold_current, self.action_fold_all, self.action_unfold_all):
             self.xml_folding_menu.addAction(action)
             self.addAction(action)
@@ -411,10 +415,10 @@ class MainMenusMixin:
         self.action_latin_dictionary = self._make_action(
             _t("help.latin_dictionary"), "", lambda: _open_latin_dictionary(self)
         )
-        self.action_latin_dictionary.setShortcuts([QKeySequence("Ctrl+?")])
+        self.action_latin_dictionary.setShortcuts([QKeySequence(s) for s in sequences("latin_dictionary")])
         self.action_tei_guide = self._make_action(_t("help.tei_guide"), "", lambda: _open_external(TEI_GUIDE_URL))
         self.action_software_help = self._make_action(
-            _t("help.software"), "F1", lambda: _show_software_help(self)
+            _t("help.software"), sequences("help"), lambda: _show_software_help(self)
         )
         self.action_debug_apparatus = self._make_action(
             _t("apparatus.menu"), "", self.debug_apparatus, _t("apparatus.menu.tip")

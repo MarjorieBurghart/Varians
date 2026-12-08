@@ -26,6 +26,8 @@ import re
 import string
 import xml.etree.ElementTree as ET
 
+import shortcuts
+
 
 def plural_category(language: str, number: int) -> str:
     """Catégorie plurielle CLDR d'un nombre entier dans ``language``."""
@@ -312,7 +314,8 @@ class I18nManager:
         if text is None:
             language = self.language
             text = default if default is not None else key
-        return format_message(text, language, **values)
+        # Raccourcis écrits pour le système (V0.9.4.8) : ⌘G, ⇧⌘V… sous macOS.
+        return format_message(shortcuts.display(text), language, **values)
 
     def export_catalogs(self) -> dict:
         """Langue active, langue de secours, langues disponibles et catalogues,

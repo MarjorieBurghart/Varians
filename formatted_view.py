@@ -35,6 +35,7 @@ from fragment_editor import FragmentEditorMixin
 from preview_find import PreviewFindMixin
 from preview_browser import ClickablePreview
 from preview_css import PREVIEW_BASE_CSS, resolve_css_variables, resolve_style_variables
+from shortcuts import sequences
 from xslt_engines import xslt_error_text as _xslt_error_text
 
 
@@ -408,7 +409,7 @@ class FormattedEditionWidget(ViewsMixin, FragmentEditorMixin, PreviewFindMixin, 
         # F2 : ouvre dans l'éditeur de fragment le paragraphe de la sélection
         # (ou du curseur) de l'aperçu, la sélection reportée.
         self.edit_paragraph_action = QAction(_t("preview.edit_paragraph"), self.preview)
-        self.edit_paragraph_action.setShortcut(QKeySequence(Qt.Key.Key_F2))
+        self.edit_paragraph_action.setShortcuts([QKeySequence(s) for s in sequences("edit_paragraph")])
         self.edit_paragraph_action.setShortcutContext(Qt.ShortcutContext.WidgetShortcut)
         self.edit_paragraph_action.triggered.connect(self.edit_selected_paragraph)
         self.preview.addAction(self.edit_paragraph_action)
@@ -519,7 +520,7 @@ class FormattedEditionWidget(ViewsMixin, FragmentEditorMixin, PreviewFindMixin, 
 
         # Ctrl+Espace : complétion contextuelle pilotée par le RNG actif.
         self.fragment_completion_action = QAction(_t("completion.action"), self.fragment_editor)
-        self.fragment_completion_action.setShortcut(QKeySequence("Ctrl+Space"))
+        self.fragment_completion_action.setShortcuts([QKeySequence(s) for s in sequences("completion")])
         self.fragment_completion_action.setShortcutContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self.fragment_completion_action.triggered.connect(
             lambda: self.main.show_rng_completion(self.fragment_editor)
