@@ -40,7 +40,8 @@ class PreviewFindMixin:
         if not q:
             self.show_preview_find()
             return
-        found, n, total = find_in_rich_editor(self.preview, q, backwards=backwards)
+        found, n, total = find_in_rich_editor(self.preview, q, backwards=backwards,
+                                              options=self.main.search_options())
         if found:
             self.preview_find_status.setText(f"{n}/{total}")
             self.preview_find_status.setStyleSheet("color:#5f574f")
@@ -84,6 +85,18 @@ class PreviewFindMixin:
             self.fragment_find_box.setText(selected)
         self.fragment_find_box.setFocus()
         self.fragment_find_box.selectAll()
+
+    def add_preview_find_options(self, actions):
+        """Boutons d'options de la fenêtre (« à=a », V0.9.4.8) après le champ
+        de recherche de l'aperçu, qui cherche toujours un texte simple, sans
+        tenir compte de la casse."""
+        layout = self.preview_find_bar.layout()
+        index = layout.indexOf(self.preview_find_box) + 1
+        for offset, action in enumerate(actions):
+            button = QToolButton(self.preview_find_bar)
+            button.setDefaultAction(action)
+            button.setAutoRaise(True)
+            layout.insertWidget(index + offset, button)
 
     def add_fragment_find_options(self, actions):
         """Boutons des options de recherche de la fenêtre (« Aa », « .* »),

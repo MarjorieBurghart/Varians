@@ -320,6 +320,8 @@
   <string key="search.xpath">Recherche XPath</string>
   <string key="search.case">Respecter la casse</string>
   <string key="search.regex">Expressions régulières</string>
+  <string key="search.marks">Ignorer les diacritiques</string>
+  <string key="search.marks.tip">Recherche simple : ignorer les signes diacritiques (accents, voyelles arabes, points-voyelles hébreux, dakuten…) et la chasse des caractères (ＡＢＣ = ABC). Sans effet avec les expressions régulières.</string>
   <string key="search.error.pattern">Expression régulière incorrecte : {detail}</string>
   <string key="search.replace">Chercher et remplacer…</string>
   <string key="replace.find.label">Rechercher :</string>
@@ -948,6 +950,7 @@ Appliquer ces données aux panneaux des témoins ? Le texte TEI ne sera pas modi
   <string key="viewer.line_unresolved">Ligne TEI {key} absente des lignes du témoin pivot exportées. Aucun alignement n’a été inventé.</string>
   <string key="viewer.pivot_lb_mismatch">Repères de lignes TEI du pivot : {markers} ; lignes physiques : {physical}. Les correspondances manquantes ne sont pas déduites.</string>
   <string key="viewer.search.medieval">Graphies médiévales</string>
+  <string key="viewer.search.marks">Ignorer les diacritiques et la chasse (à = a, ＡＢＣ = ABC)</string>
   <string key="viewer.search.run">Chercher</string>
   <string key="viewer.search.close">Fermer la recherche</string>
   <string key="viewer.search.count">{count, plural, one {# résultat} other {# résultats}}</string>

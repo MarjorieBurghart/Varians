@@ -332,6 +332,8 @@ Il file può essere salvato, ma le cache di allineamento delle immagini dovranno
   <string key="search.xpath">Ricerca XPath</string>
   <string key="search.case">Rispetta maiuscole/minuscole</string>
   <string key="search.regex">Espressioni regolari</string>
+  <string key="search.marks">Ignora i segni diacritici</string>
+  <string key="search.marks.tip">Ricerca semplice: ignora i segni diacritici (accenti, vocali arabe, punti vocalici ebraici, dakuten…) e la larghezza dei caratteri (ＡＢＣ = ABC). Nessun effetto con le espressioni regolari.</string>
   <string key="search.error.pattern">Espressione regolare non corretta: {detail}</string>
   <string key="search.replace">Trova e sostituisci…</string>
   <string key="replace.find.label">Cerca:</string>
@@ -960,6 +962,7 @@ Applicarle ai pannelli dei testimoni? Il testo TEI non verrà modificato.</strin
   <string key="viewer.line_unresolved">La riga TEI {key} non compare tra le righe esportate del testimone pivot. Non è stato dedotto alcun allineamento.</string>
   <string key="viewer.pivot_lb_mismatch">Marcatori di riga TEI del testimone pivot: {markers}; righe fisiche: {physical}. Le corrispondenze mancanti non vengono dedotte.</string>
   <string key="viewer.search.medieval">Grafie medievali</string>
+  <string key="viewer.search.marks">Ignora i segni diacritici e la larghezza dei caratteri (à = a, ＡＢＣ = ABC)</string>
   <string key="viewer.search.run">Cerca</string>
   <string key="viewer.search.close">Chiudi la ricerca</string>
   <string key="viewer.search.count">{count, plural, one {# risultato} other {# risultati}}</string>

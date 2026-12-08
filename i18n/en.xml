@@ -320,6 +320,8 @@
   <string key="search.xpath">XPath search</string>
   <string key="search.case">Match case</string>
   <string key="search.regex">Regular expressions</string>
+  <string key="search.marks">Ignore diacritics</string>
+  <string key="search.marks.tip">Simple search: ignore diacritics (accents, Arabic vowels, Hebrew points, dakuten…) and character width (ＡＢＣ = ABC). No effect with regular expressions.</string>
   <string key="search.error.pattern">Incorrect regular expression: {detail}</string>
   <string key="search.replace">Find and replace…</string>
   <string key="replace.find.label">Find:</string>
@@ -948,6 +950,7 @@ Apply them to the witness panels? The TEI text will not be changed.</string>
   <string key="viewer.line_unresolved">TEI line {key} is absent from the exported pivot lines. No alignment has been inferred.</string>
   <string key="viewer.pivot_lb_mismatch">Pivot TEI line markers: {markers}; physical lines: {physical}. Missing correspondences are not inferred.</string>
   <string key="viewer.search.medieval">Medieval spellings</string>
+  <string key="viewer.search.marks">Ignore diacritics and character width (à = a, ＡＢＣ = ABC)</string>
   <string key="viewer.search.run">Find</string>
   <string key="viewer.search.close">Close search</string>
   <string key="viewer.search.count">{count, plural, one {# result} other {# results}}</string>

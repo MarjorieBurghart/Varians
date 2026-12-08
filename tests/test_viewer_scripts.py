@@ -20,6 +20,7 @@ from web_viewer.generator import generate
 
 STANZA = f'<lg><l n="1">{samples.ARABIC}</l><l n="2">{samples.HEBREW}</l></lg>'
 LIST = f'<list><item>{samples.ARABIC}</item><item>{samples.HEBREW}</item></list>'
+POINTED = f'<p>{samples.HEBREW_POINTED}</p>'
 
 
 @pytest.fixture(scope="module")
@@ -40,7 +41,7 @@ def viewer(browser, tmp_path_factory):
     project = copy_example(tmp_path_factory.mktemp("ecritures") / "exemple")
     edition = project.parent / "xml" / "edition.xml"
     text = samples.with_samples(edition.read_text(encoding="utf-8"))
-    text = text.replace(samples.PARAGRAPHS, samples.PARAGRAPHS + STANZA + LIST, 1)
+    text = text.replace(samples.PARAGRAPHS, samples.PARAGRAPHS + STANZA + LIST + POINTED, 1)
     edition.write_text(text, encoding="utf-8")
     output, _unaligned, _data = generate(project)
     page = browser.new_page()
@@ -94,3 +95,17 @@ def test_search_results_take_the_direction_of_their_text(viewer):
     viewer.click("#searchButton")
     viewer.wait_for_selector(".search-result")
     assert set(viewer.eval_on_selector_all(".search-result", "els=>els.map(e=>getComputedStyle(e).direction)")) == {"rtl"}
+
+
+def test_the_search_can_ignore_the_hebrew_points(viewer):
+    def results():
+        viewer.fill("#search", "בראשית")
+        viewer.click("#searchButton")
+        viewer.wait_for_selector(".search-result")
+        return viewer.locator(".search-result").count()
+    plain = results()
+    viewer.check("#searchMarks")
+    try:
+        assert results() == plain + 1
+    finally:
+        viewer.uncheck("#searchMarks")

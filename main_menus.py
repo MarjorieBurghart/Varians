@@ -128,12 +128,14 @@ class MainMenusMixin:
         self.find_box.setPlaceholderText("Ctrl+F")
         self.find_box.returnPressed.connect(self.find_source_next)
         tb.addWidget(self.find_box)
-        # « Aa » et « .* » (V0.9.2.8) : les options du menu Rechercher, aussi
-        # dans la barre de recherche du fragment.
-        tb.addAction(self.action_search_case)
-        tb.addAction(self.action_search_regex)
-        self.formatted_view.add_fragment_find_options((self.action_search_case, self.action_search_regex))
-        self.connect_replace_bar(self.find_box, (self.action_search_case, self.action_search_regex))
+        # « Aa », « .* » (V0.9.2.8) et « à=a » (V0.9.4.8) : les options du menu
+        # Rechercher, aussi dans les barres de recherche du fragment et de l'aperçu.
+        options = (self.action_search_case, self.action_search_regex, self.action_search_marks)
+        for action in options:
+            tb.addAction(action)
+        self.formatted_view.add_fragment_find_options(options)
+        self.formatted_view.add_preview_find_options((self.action_search_marks,))
+        self.connect_replace_bar(self.find_box, options)
         tb.addAction(self.action_search)
         tb.addAction(self.action_find_prev)
         tb.addAction(self.action_find_next)
@@ -289,6 +291,8 @@ class MainMenusMixin:
         # Options communes au XML et au fragment, retenues d'une session à l'autre.
         self.action_search_case = self._search_option_action("search.case", "Aa", "search/caseSensitive")
         self.action_search_regex = self._search_option_action("search.regex", ".*", "search/regex")
+        self.action_search_marks = self._search_option_action("search.marks", "à=a", "search/ignoreMarks",
+                                                              tip="search.marks.tip")
         menu.addAction(self.action_search)
         menu.addAction(self.action_find_prev)
         menu.addAction(self.action_find_next)
@@ -297,13 +301,14 @@ class MainMenusMixin:
         menu.addSeparator()
         menu.addAction(self.action_search_case)
         menu.addAction(self.action_search_regex)
+        menu.addAction(self.action_search_marks)
         menu.addSeparator()
         menu.addAction(self.action_xpath_search)
 
-    def _search_option_action(self, key, short, setting):
+    def _search_option_action(self, key, short, setting, tip=None):
         action = QAction(_t(key), self)
         action.setIconText(short)
-        action.setToolTip(_t(key))
+        action.setToolTip(_t(tip or key))
         action.setCheckable(True)
         action.setChecked(_setting_flag(setting))
         action.toggled.connect(lambda checked: _settings().setValue(setting, bool(checked)))
@@ -312,7 +317,8 @@ class MainMenusMixin:
     def search_options(self):
         """Options de la recherche du XML et du fragment (V0.9.2.8)."""
         return SearchOptions(case_sensitive=self.action_search_case.isChecked(),
-                             regex=self.action_search_regex.isChecked())
+                             regex=self.action_search_regex.isChecked(),
+                             ignore_marks=self.action_search_marks.isChecked())
 
     def _build_display_menu(self):
         I18N = current_i18n()
@@ -591,9 +597,11 @@ class MainMenusMixin:
                                    (self.action_xpath_search, "search.xpath", "xpath.action")):
             action.setText(_t(key))
             action.setIconText(_t(short))
-        for action, key in ((self.action_search_case, "search.case"), (self.action_search_regex, "search.regex")):
+        for action, key, tip in ((self.action_search_case, "search.case", "search.case"),
+                                 (self.action_search_regex, "search.regex", "search.regex"),
+                                 (self.action_search_marks, "search.marks", "search.marks.tip")):
             action.setText(_t(key))
-            action.setToolTip(_t(key))
+            action.setToolTip(_t(tip))
         self.action_replace.setText(_t("search.replace"))
         self._retranslate_replace_bar()
         self._retranslate_search_results()

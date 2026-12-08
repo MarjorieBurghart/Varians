@@ -332,6 +332,8 @@
   <string key="search.xpath">XPath 検索</string>
   <string key="search.case">大文字と小文字を区別</string>
   <string key="search.regex">正規表現</string>
+  <string key="search.marks">発音区別符号を無視</string>
+  <string key="search.marks.tip">単純検索：発音区別符号（アクセント、アラビア語の母音記号、ヘブライ語の母音点、濁点など）と文字幅（ＡＢＣ = ABC）を無視します。正規表現では無効です。</string>
   <string key="search.error.pattern">正規表現が正しくありません：{detail}</string>
   <string key="search.replace">検索と置換…</string>
   <string key="replace.find.label">検索：</string>
@@ -960,6 +962,7 @@ Varians は表示と解析のためにファイル全体を読み込みます。
   <string key="viewer.line_unresolved">TEI行 {key} は書き出されたピボット伝本の行に存在しません。対応関係は推測していません。</string>
   <string key="viewer.pivot_lb_mismatch">ピボット伝本のTEI行マーカー：{markers}件、物理行：{physical}行。不足する対応関係は推測しません。</string>
   <string key="viewer.search.medieval">中世の異綴りを許容</string>
+  <string key="viewer.search.marks">発音区別符号と文字幅を無視（à = a、ＡＢＣ = ABC）</string>
   <string key="viewer.search.run">検索</string>
   <string key="viewer.search.close">検索を閉じる</string>
   <string key="viewer.search.count">検索結果：{count}件</string>
