@@ -189,6 +189,7 @@ Composants autonomes utilisés par la fenêtre :
 | `code_editor.py` | éditeur de la source XML (`CodeEditor`) |
 | `formatted_view.py` | vue XSLT/CSS : construction, transformation XSLT, chaîne de l'aperçu (actualisation, affichage) |
 | `preview_css.py` | CSS de l'aperçu : règles de Varians, variables CSS résolues, feuille qui a son `<style>`, sans Qt |
+| `text_direction.py` | sens d'écriture d'un paragraphe (l'écriture de la plupart de ses lettres), sans Qt |
 | `preview_browser.py` | navigateur de l'aperçu (`ClickablePreview`), recherche dans un texte enrichi |
 | `formatted_views.py` | vues nommées de la vue XSLT/CSS (`ViewsMixin`) : liste, Nouvelle vue / Modifier / Retirer, feuille et CSS de la vue choisie |
 | `fragment_editor.py` | éditeur de fragment (`FragmentEditorMixin`) : ouvrir, recharger, réinjecter un élément modifiable ; sélection reportée entre l'aperçu et le fragment |

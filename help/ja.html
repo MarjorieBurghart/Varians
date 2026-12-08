@@ -172,6 +172,7 @@ web_output/        Webビューア</pre>
 <li><strong>単純検索</strong>（<kbd>Ctrl+F</kbd>）：XML ではツールバーのフィールド、フォーカスが断片にあるときは断片の検索バーです。<kbd>F3</kbd> と <kbd>Shift+F3</kbd> で次または前の一致へ移動します。</li>
 <li id="search-results"><strong>すべて一覧</strong>（<strong>検索 → すべての一致を一覧表示</strong>、<kbd>Ctrl+Shift+L</kbd>）：検索フィールドの横にあるボタンです。エディタの下のパネルに、XML の検索のすべての一致を、同じオプション（大文字・小文字、正規表現）で一覧表示します。各行には、行番号と、前後のテキストの中央に強調表示された一致（KWIC 形式）が示されます。クリックするとその一致へ移動します。<strong>プロジェクト全体</strong> にチェックを入れると、プロジェクトのすべての文書が対象になり、「文書」列が加わります。別の文書の一致をクリックすると、その文書が表示されます。開いたパネルは、新しい検索、オプション、テキストの変更、表示中の文書に追従します。一致が 2,000 を超える場合は、最初のものだけが表示されます。× で閉じます。</li>
 <li><strong>大文字と小文字を区別</strong> と <strong>正規表現</strong>：<strong>検索</strong> メニューの2つのチェック項目で、検索フィールドの近くにある <strong>Aa</strong> と <strong>.*</strong> ボタンでも切り替えられます。XML と断片に適用され（<strong>XSLT / CSSビュー</strong> の検索は文字どおりのまま）、次のセッションにも引き継がれます。正規表現は Python のもの（モジュール <code>re</code>）です。<code>^</code> と <code>$</code> は各行に適用され、<code>\b</code> は語の境界を表します。正しくない式はステータスバーに示されます。</li>
+<li id="search-marks"><strong>発音区別符号を無視</strong>：<strong>検索</strong>メニューの3つ目のオプションで、検索欄の横の <strong>à=a</strong> ボタンでも切り替えられ、次回の起動後も保持されます。単純検索（XML、フラグメント、<strong>XSLT/CSSビュー</strong>、置換、出現箇所の一覧）で、アクセント、アラビア語の母音記号、ヘブライ語の母音点、濁点・半濁点、タトウィール、文字幅（<code>ＡＢＣ</code> = <code>ABC</code>）を無視して語を見つけます。ハイライトされる箇所は記号を含みます。正規表現では無効です。<a href="#scripts">ラテン文字以外の文字</a>を参照。</li>
 <li><strong>検索と置換</strong>（<kbd>Ctrl+H</kbd>）は、XML エディタの下にバーを開きます。フォーカスが断片にあるときは、その検索の下に <strong>置換後</strong> の行を開きます。<strong>置換</strong> は強調表示された一致を置き換えて次へ進み、<strong>すべて置換</strong> は文書全体（または断片全体）を置き換えます。これは1回の <kbd>Ctrl+Z</kbd> で元に戻せます。検索する文字列は、空白も含めて入力どおりに扱われます。置き換えるのは見つかったものだけです。開始タグを置き換えても、その終了タグの名前は変わらず、削除もされません。<kbd>Esc</kbd> でバーを閉じます。</li>
 <li>正規表現では、置換テキストで括弧のグループを使えます：<code>\1</code>、<code>\2</code>…、名前付きグループ <code>(?P&lt;nom&gt;…)</code> には <code>\g&lt;nom&gt;</code>。<code>\n</code> で改行します。例：<code>wit="#(\w+)"</code> を <code>wit="#\1 #T3"</code> で置き換えると、伝本が一つだけの各読みに T3 が加わります。<code>&lt;(rdg|lem)\b</code> は両方の要素を、<code>&lt;lb n="\d+"/&gt;</code> は番号付きの改行を見つけます。</li>
 <li><strong>XPath 検索</strong>（<kbd>Ctrl+Shift+F</kbd>）：<a href="#xpath">XPath検索</a>を参照してください。ツールバーの <strong>XPath</strong> ボタンでも開きます。</li>
@@ -195,6 +196,17 @@ web_output/        Webビューア</pre>
 <tr><td><code>\b</code></td><td>語の境界</td><td><code>\bet\b</code>：et（etiam には一致しない）</td></tr>
 <tr><td><code>\.</code>, <code>\(</code>, <code>\[</code>, <code>\\</code></td><td>その文字自体：<code>. * + ? ( ) [ ] { } | ^ $ \</code> は特殊文字なので、前に <code>\</code> を付けます</td><td><code>f\. \d+</code>：f. 12</td></tr></table>
 <p>これは Python の正規表現です。詳しいドキュメント：<a href="https://docs.python.org/3/library/re.html">docs.python.org/3/library/re.html</a>。</p>
+</section>
+<section id="scripts">
+<h3>ラテン文字以外の文字：アラビア語、ヘブライ語、中国語、日本語など</h3>
+<p>Varians は Unicode のすべての文字体系のテキストを、U+FFFF を超える文字（𠀀、𠮷 などのまれな漢字）も含めて、そのまま読み込み、編集し、検証し、保存します。検索、ハイライト、XMLソースとプレビューの間の選択の受け渡しも、これらの文字を正しく数えます。</p>
+<ul>
+<li><strong>書字方向。</strong><strong>XSLT/CSSビュー</strong>のプレビューとウェブビューアでは、各段落は大半の文字の方向をとります。アラビア語、ヘブライ語、シリア語の段落は、ビューのスタイルシートにかかわらず、またラテン文字のページ記号（「[12r]」）で始まっていても、右から始まります。ビューアでは、右から左に書かれた韻文の行番号は右余白に移ります。XMLソースでは各行がタグで始まるため左から右のままで、アラビア語やヘブライ語のテキストは行の中で右から左に読まれます（他のXMLエディタと同じです）。</li>
+<li><strong>検索。</strong><strong>発音区別符号を無視</strong>（<strong>à=a</strong> ボタン、<a href="#search-replace">検索と置換</a>を参照）：「الشيخ」で「الشَّيْخُ」、「בראשית」で「בְּרֵאשִׁית」、「カタカナ」で「ｶﾀｶﾅ」、「はし」で「ばし」が見つかります（古い文献では濁点がしばしば省かれます）。ウェブビューアにも同じ <strong>à=a</strong> チェックボックスがあります。</li>
+<li><strong>ページの順序。</strong>右から左に読む本では、伝本のダイアログ（<strong>プロジェクト設定…</strong>）の <strong>ページの順序</strong> で <strong>右から左</strong> を選びます。見開きの画像（<a href="#witness-panel">伝本パネル</a>を参照）では、パネルの矢印、フォリオの一覧、ウェブビューアで右側の部分が先になります。画像そのものの順序はソースのままです。</li>
+<li><strong>縦書き。</strong>中国語や日本語では、<strong>プロジェクト設定…</strong> の <strong>本文の書字方向（ウェブビューア）</strong> で、ウェブビューアの本文を上から下へ、右から左へ読む列に組み、左へスクロールして読みます。読者はヘッダーの <strong>縦書き</strong> チェックボックスで横書きに戻せます。Varians のプレビューは横書きのままです（Qt は縦書きを表示できません）。</li>
+<li><strong>フォント。</strong>表示はコンピュータのフォントによります。Windows と macOS にはこれらの文字のフォントがあります。Linux では必要に応じて Noto フォント（Noto Sans CJK、Noto Naskh Arabic、Noto Sans Hebrew）をインストールしてください。</li>
+</ul>
 </section>
 <section id="xpath-search">
 <h3 id="xpath">XPath検索</h3>
