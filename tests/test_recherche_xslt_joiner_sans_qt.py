@@ -1,14 +1,17 @@
 # -*- coding: utf-8 -*-
 """Régression sans PySide6 : recherche de mots traversant l'ancre invisible U+2060.
 
-On extrait la vraie fonction de l'éditeur et simulons QTextDocument.find
-(QRegularExpression). Le test graphique de Qt demeure à faire sous Windows.
+On extrait la vraie fonction de l'éditeur et simulons le document de Qt.
+Depuis la V0.9.4.8, elle cherche avec ``text_search`` dans le texte brut du
+document (``toPlainText``), les U+2060 étant invisibles à la recherche ;
+les vérifications ci-dessous n'ont pas changé.
 """
 import ast
 from pathlib import Path
 import re
 from types import SimpleNamespace
 from varians_source import application_ast
+from text_search import SearchOptions, Utf16Positions, find_spans
 
 SOURCE = Path(__file__).resolve().parents[1] / 'editeur_tei.py'
 code = application_ast()
@@ -25,6 +28,8 @@ class MockRegex:
 class MockDocument:
     def __init__(self, text):
         self.text = text
+    def toPlainText(self):
+        return self.text
     def find(self, expr, cursor, flags=0):
         matches = list(expr.compiled.finditer(self.text))
         pos = cursor.position()
@@ -79,7 +84,8 @@ class MockDocumentFlags:
     class FindFlag(int):
         FindBackward = 1
 
-ns = {'QRegularExpression': MockRegex, 'QTextDocument': MockDocumentFlags, 'QTextCursor': MockCursor}
+ns = {'QRegularExpression': MockRegex, 'QTextDocument': MockDocumentFlags, 'QTextCursor': MockCursor,
+      'SearchOptions': SearchOptions, 'Utf16Positions': Utf16Positions, 'find_spans': find_spans}
 exec(compile(ast.Module(body=[func], type_ignores=[]), str(SOURCE), 'exec'), ns)
 find = ns['find_in_rich_editor']
 
