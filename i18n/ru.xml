@@ -332,6 +332,8 @@
   <string key="search.xpath">Поиск XPath</string>
   <string key="search.case">Учитывать регистр</string>
   <string key="search.regex">Регулярные выражения</string>
+  <string key="search.marks">Не учитывать диакритику</string>
+  <string key="search.marks.tip">Простой поиск: не учитывать диакритические знаки (ударения, арабские огласовки, еврейские огласовки, дакутэн…) и ширину символов (ＡＢＣ = ABC). Не действует с регулярными выражениями.</string>
   <string key="search.error.pattern">Неверное регулярное выражение: {detail}</string>
   <string key="search.replace">Найти и заменить…</string>
   <string key="replace.find.label">Найти:</string>
@@ -384,6 +386,10 @@
   <string key="project.witness.xml_id">XML-идентификатор: {id}</string>
   <string key="project.witness.label">Отображаемое название</string>
   <string key="project.witness.images">Источник изображений</string>
+  <string key="project.witness.page_order">Порядок страниц</string>
+  <string key="project.witness.page_order.ltr">Слева направо (латиница, греческий, кириллица…)</string>
+  <string key="project.witness.page_order.rtl">Справа налево (арабский, иврит, японский, китайский…)</string>
+  <string key="project.witness.page_order.tip">Направление чтения книги: на изображении разворота первой идёт правая часть, если книга читается справа налево.</string>
   <string key="project.witness.images.none">Пока без изображений</string>
   <string key="project.witness.images.auto">Из данных синхронизации (совместимость)</string>
   <string key="project.witness.role">Роль</string>
@@ -443,6 +449,10 @@
   <string key="project.web_output">Папка вывода веб-просмотрщика</string>
   <string key="project.web_output.choose">Выбрать папку вывода веб-просмотрщика</string>
   <string key="project.web_filename">Имя HTML-файла веб-просмотрщика</string>
+  <string key="project.web_writing">Направление письма (веб-просмотрщик)</string>
+  <string key="project.web_writing.horizontal">Горизонтальное</string>
+  <string key="project.web_writing.vertical">Вертикальное, столбцами справа налево (китайский, японский)</string>
+  <string key="project.web_writing.tip">Вёрстка текста для чтения в веб-просмотрщике. Предпросмотр Varians остаётся горизонтальным: Qt не умеет показывать вертикальное письмо.</string>
   <string key="project.xslt.mode">Источник XSLT</string>
   <string key="project.xslt.mode.builtin">XSLT редактора по умолчанию (обновляется автоматически)</string>
   <string key="project.xslt.mode.file">Пользовательский XSLT (независимый файл)</string>
@@ -960,6 +970,8 @@ Varians загружает файл целиком, чтобы показать 
   <string key="viewer.line_unresolved">Строка TEI {key} отсутствует среди экспортированных строк опорного свидетеля. Соответствие не было выведено предположительно.</string>
   <string key="viewer.pivot_lb_mismatch">Маркеров строк TEI опорного свидетеля: {markers}; физических строк: {physical}. Недостающие соответствия не выводятся предположительно.</string>
   <string key="viewer.search.medieval">Средневековые варианты написания</string>
+  <string key="viewer.search.marks">Не учитывать диакритику и ширину символов (à = a, ＡＢＣ = ABC)</string>
+  <string key="viewer.vertical">Вертикальное письмо</string>
   <string key="viewer.search.run">Найти</string>
   <string key="viewer.search.close">Закрыть поиск</string>
   <string key="viewer.search.count">Найдено: {count}</string>

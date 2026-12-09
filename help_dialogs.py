@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 )
 from app_context import APP_VERSION, current_i18n, HERE, tr as _t
 from help_search import Section, search
+from shortcuts import display_html, sequences
 from text_search import Utf16Positions
 
 
@@ -62,7 +63,8 @@ class SoftwareHelpDialog(QDialog):
             fallback = I18N.fallback if (HERE / "help" / f"{I18N.fallback}.html").is_file() else "fr"
             path = HERE / "help" / f"{fallback}.html"
         try:
-            browser.setHtml(path.read_text(encoding="utf-8"))
+            # Raccourcis écrits pour le système (V0.9.4.8).
+            browser.setHtml(display_html(path.read_text(encoding="utf-8")))
         except Exception as exc:
             browser.setPlainText(str(exc))
         browser.setOpenExternalLinks(True)
@@ -96,8 +98,10 @@ class SoftwareHelpDialog(QDialog):
         self.search_prev.clicked.connect(self.previous_occurrence)
         self.results.currentRowChanged.connect(self._show_section)
         QShortcut(QKeySequence("Ctrl+F"), self, self._focus_search)
-        QShortcut(QKeySequence("F3"), self, self.next_occurrence)
-        QShortcut(QKeySequence("Shift+F3"), self, self.previous_occurrence)
+        for sequence in sequences("find_next"):
+            QShortcut(QKeySequence(sequence), self, self.next_occurrence)
+        for sequence in sequences("find_previous"):
+            QShortcut(QKeySequence(sequence), self, self.previous_occurrence)
 
     def _focus_search(self):
         self.search_box.setFocus()

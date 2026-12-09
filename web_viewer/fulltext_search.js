@@ -11,6 +11,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function() {
   'use strict';
   const RENDERED = new Set(['p', 'head', 'l', 'item', 'cell', 'caption', 'note', 'speaker', 'stage']);
+  const MARKS = /[\p{Mn}\u0640]/gu;
   function normalize(value, options = {}) {
     const map = [], out = [];
     for (let i = 0; i < String(value ?? '').length;) {
@@ -20,6 +21,9 @@
       // il n'est pas cherché (red team 2, D2).
       if (char === 0x2060) { i += width; continue; }
       let folded = source.toLowerCase();
+      // « à=a » (V0.9.4.8) : sans diacritiques, tatwil ni différence de chasse,
+      // comme text_search.fold dans Varians.
+      if (options.marks) folded = folded.normalize('NFKD').replace(MARKS, '');
       if (options.medieval) {
         folded = Array.from(folded).map(ch => {
           if (options.uv && ch === 'v') return 'u';
@@ -58,8 +62,10 @@
       const normalized = normalize(p.text, options);
       let at=0;
       while ((at = normalized.text.indexOf(term, at)) !== -1) {
-        const first=normalized.positions[at], last=normalized.positions[at+term.length-1];
+        const first=normalized.positions[at];let last=normalized.positions[at+term.length-1];
         if (first == null || last == null) break;
+        // Les signes qui suivent la dernière lettre font partie de l'occurrence.
+        if (options.marks) while (last+1 < p.text.length && !p.text[last+1].normalize('NFKD').replace(MARKS, '')) last++;
         const pieces=[]; let previous;
         for (let i=first; i<=last; i++) {
           const loc=p.locations[i];if (!loc) continue;

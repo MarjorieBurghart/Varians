@@ -8,23 +8,28 @@ from __future__ import annotations
 import bisect
 import re
 
-from PySide6.QtCore import QRegularExpression, Signal
+from PySide6.QtCore import QRegularExpression, Qt, Signal
 from PySide6.QtGui import QColor, QTextCursor
 from PySide6.QtWidgets import QTextBrowser, QTextEdit
 
 from selection_quote import plain_compact, quote as quote_selection, resolve as resolve_quote
-from text_search import Utf16Positions
+from text_direction import base_direction
+from text_search import SearchOptions, Utf16Positions, find_spans
 
 
-def find_in_rich_editor(editor, query, backwards=False):
+def find_in_rich_editor(editor, query, backwards=False, options=None):
     """Recherche sûre dans le QTextBrowser de l’aperçu XSLT.
 
-    - insensible à la casse ;
-    - tolère les WORD JOINER U+2060 techniques entre les lettres ;
+    - texte simple, insensible à la casse ;
+    - les WORD JOINER U+2060 techniques entre les lettres sont invisibles ;
+    - avec ``options.ignore_marks`` (V0.9.4.8), sans tenir compte des signes
+      diacritiques ni de la chasse (``text_search``, comme dans le XML) ;
     - boucle en début/fin ;
     - surligne l’occurrence via ExtraSelection sans laisser de sélection active.
 
-    Retourne (trouve, numero_occurrence, total_occurrences).
+    Le texte brut du document (``toPlainText``) a un caractère par position
+    de Qt (tableaux compris) ; ``Utf16Positions`` traduit les positions de
+    Python. Retourne (trouve, numero_occurrence, total_occurrences).
     """
     query = (query or "").strip()
     if not query:
@@ -38,25 +43,11 @@ def find_in_rich_editor(editor, query, backwards=False):
     visible_query = query.replace("\u2060", "")
     if not visible_query:
         return False, 0, 0
-    pattern = "\u2060*".join(QRegularExpression.escape(char) for char in visible_query)
-    expr = QRegularExpression(
-        pattern,
-        QRegularExpression.PatternOption.CaseInsensitiveOption,
-    )
-
-    # Recenser toutes les occurrences avec leurs positions réelles dans le
-    # QTextDocument. Ces positions incluent les WORD JOINER invisibles.
-    occurrences = []
-    scan = QTextCursor(doc)
-    scan.movePosition(QTextCursor.MoveOperation.Start)
-    while True:
-        hit = doc.find(expr, scan)
-        if hit.isNull():
-            break
-        a, b = hit.selectionStart(), hit.selectionEnd()
-        occurrences.append((a, b))
-        scan = QTextCursor(doc)
-        scan.setPosition(max(b, a + 1))
+    text = doc.toPlainText()
+    positions = Utf16Positions(text)
+    marks = bool(options is not None and getattr(options, "ignore_marks", False))
+    occurrences = [(positions.qt(a), positions.qt(b))
+                   for a, b in find_spans(text, visible_query, SearchOptions(ignore_marks=marks), skip="\u2060")]
 
     if not occurrences:
         try:
@@ -167,6 +158,25 @@ class ClickablePreview(QTextBrowser):
     def _paragraph_from_href(href):
         m = re.match(r"tei-edit://p/(\d+)$", href or "", re.I)
         return int(m.group(1)) if m else None
+
+    def orient_paragraphs(self):
+        """Oriente de droite à gauche chaque paragraphe dont la plupart des
+        lettres s'écrivent dans ce sens (arabe, hébreu, syriaque… ;
+        ``text_direction.base_direction``), V0.9.4.8. Qt oriente de gauche à
+        droite tous les paragraphes d'une page HTML complète et ignore
+        ``dir="auto"`` : sans cela, un paragraphe arabe commencerait à gauche.
+        Seul le format des paragraphes change, ni leur texte ni ses
+        positions. À appeler après chaque ``setHtml``."""
+        cursor = QTextCursor(self.document())
+        block = self.document().begin()
+        while block.isValid():
+            if base_direction(block.text()) == "rtl":
+                fmt = block.blockFormat()
+                if fmt.layoutDirection() != Qt.LayoutDirection.RightToLeft:
+                    fmt.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+                    cursor.setPosition(block.position())
+                    cursor.setBlockFormat(fmt)
+            block = block.next()
 
     def rebuild_line_markers(self):
         """Relève les liens du document affiché : repères de ligne ``tei-line://base/N`` (place de

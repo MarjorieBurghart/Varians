@@ -320,6 +320,8 @@
   <string key="search.xpath">XPath search</string>
   <string key="search.case">Match case</string>
   <string key="search.regex">Regular expressions</string>
+  <string key="search.marks">Ignore diacritics</string>
+  <string key="search.marks.tip">Simple search: ignore diacritics (accents, Arabic vowels, Hebrew points, dakuten…) and character width (ＡＢＣ = ABC). No effect with regular expressions.</string>
   <string key="search.error.pattern">Incorrect regular expression: {detail}</string>
   <string key="search.replace">Find and replace…</string>
   <string key="replace.find.label">Find:</string>
@@ -372,6 +374,10 @@ It has been removed from the recent-project list.</string>
   <string key="project.witness.xml_id">XML identifier: {id}</string>
   <string key="project.witness.label">Display name</string>
   <string key="project.witness.images">Image source</string>
+  <string key="project.witness.page_order">Page order</string>
+  <string key="project.witness.page_order.ltr">Left to right (Latin, Greek, Cyrillic…)</string>
+  <string key="project.witness.page_order.rtl">Right to left (Arabic, Hebrew, Japanese, Chinese…)</string>
+  <string key="project.witness.page_order.tip">Reading direction of the book: in a double-page image, the right-hand part comes first if the book is read from right to left.</string>
   <string key="project.witness.images.none">No images for now</string>
   <string key="project.witness.images.auto">From synchronization data (compatibility)</string>
   <string key="project.witness.role">Role</string>
@@ -431,6 +437,10 @@ It has been removed from the recent-project list.</string>
   <string key="project.web_output">Web viewer output folder</string>
   <string key="project.web_output.choose">Choose the web viewer output folder</string>
   <string key="project.web_filename">Web viewer HTML filename</string>
+  <string key="project.web_writing">Text writing (web viewer)</string>
+  <string key="project.web_writing.horizontal">Horizontal</string>
+  <string key="project.web_writing.vertical">Vertical, in columns from right to left (Chinese, Japanese)</string>
+  <string key="project.web_writing.tip">Layout of the reading text in the web viewer. The Varians preview stays horizontal: Qt cannot display vertical writing.</string>
   <string key="project.xslt.mode">XSLT source</string>
   <string key="project.xslt.mode.builtin">Editor default XSLT (automatically updated)</string>
   <string key="project.xslt.mode.file">Custom XSLT (independent file)</string>
@@ -948,6 +958,8 @@ Apply them to the witness panels? The TEI text will not be changed.</string>
   <string key="viewer.line_unresolved">TEI line {key} is absent from the exported pivot lines. No alignment has been inferred.</string>
   <string key="viewer.pivot_lb_mismatch">Pivot TEI line markers: {markers}; physical lines: {physical}. Missing correspondences are not inferred.</string>
   <string key="viewer.search.medieval">Medieval spellings</string>
+  <string key="viewer.search.marks">Ignore diacritics and character width (à = a, ＡＢＣ = ABC)</string>
+  <string key="viewer.vertical">Vertical writing</string>
   <string key="viewer.search.run">Find</string>
   <string key="viewer.search.close">Close search</string>
   <string key="viewer.search.count">{count, plural, one {# result} other {# results}}</string>

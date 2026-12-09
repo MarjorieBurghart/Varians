@@ -332,6 +332,8 @@ Soubor lze uložit, ale mezipaměti zarovnání obrazů bude poté nutné znovu 
   <string key="search.xpath">Hledání XPath</string>
   <string key="search.case">Rozlišovat velká a malá písmena</string>
   <string key="search.regex">Regulární výrazy</string>
+  <string key="search.marks">Přehlížet diakritiku</string>
+  <string key="search.marks.tip">Jednoduché hledání: přehlížet diakritiku (akcenty, arabské vokály, hebrejskou vokalizaci, dakuten…) a šířku znaků (ＡＢＣ = ABC). U regulárních výrazů bez účinku.</string>
   <string key="search.error.pattern">Chybný regulární výraz: {detail}</string>
   <string key="search.replace">Najít a nahradit…</string>
   <string key="replace.find.label">Hledat:</string>
@@ -384,6 +386,10 @@ Byl odstraněn ze seznamu nedávných projektů.</string>
   <string key="project.witness.xml_id">Identifikátor XML: {id}</string>
   <string key="project.witness.label">Zobrazovaný název</string>
   <string key="project.witness.images">Zdroj obrázků</string>
+  <string key="project.witness.page_order">Pořadí stran</string>
+  <string key="project.witness.page_order.ltr">Zleva doprava (latinka, řečtina, cyrilice…)</string>
+  <string key="project.witness.page_order.rtl">Zprava doleva (arabština, hebrejština, japonština, čínština…)</string>
+  <string key="project.witness.page_order.tip">Směr čtení knihy: na obrázku dvojstrany je první pravá část, pokud se kniha čte zprava doleva.</string>
   <string key="project.witness.images.none">Zatím bez obrázků</string>
   <string key="project.witness.images.auto">Ze synchronizačních dat (kompatibilita)</string>
   <string key="project.witness.role">Role</string>
@@ -443,6 +449,10 @@ Byl odstraněn ze seznamu nedávných projektů.</string>
   <string key="project.web_output">Výstupní složka webového prohlížeče</string>
   <string key="project.web_output.choose">Vybrat výstupní složku webového prohlížeče</string>
   <string key="project.web_filename">Název HTML souboru webového prohlížeče</string>
+  <string key="project.web_writing">Psaní textu (webový prohlížeč)</string>
+  <string key="project.web_writing.horizontal">Vodorovně</string>
+  <string key="project.web_writing.vertical">Svisle, ve sloupcích zprava doleva (čínština, japonština)</string>
+  <string key="project.web_writing.tip">Sazba čteného textu ve webovém prohlížeči. Náhled ve Varians zůstává vodorovný: Qt neumí zobrazit svislé písmo.</string>
   <string key="project.xslt.mode">Zdroj XSLT</string>
   <string key="project.xslt.mode.builtin">Výchozí XSLT editoru (automaticky aktualizované)</string>
   <string key="project.xslt.mode.file">Vlastní XSLT (nezávislý soubor)</string>
@@ -960,6 +970,8 @@ Promítnout je do panelů rukopisů? Text TEI zůstane beze změny.</string>
   <string key="viewer.line_unresolved">Řádek TEI {key} chybí mezi exportovanými řádky pivotního svědka. Žádná vazba nebyla odvozena.</string>
   <string key="viewer.pivot_lb_mismatch">Značky řádků TEI pivotního svědka: {markers}; fyzické řádky: {physical}. Chybějící vazby se neodvozují.</string>
   <string key="viewer.search.medieval">Středověké pravopisné varianty</string>
+  <string key="viewer.search.marks">Přehlížet diakritiku a šířku znaků (à = a, ＡＢＣ = ABC)</string>
+  <string key="viewer.vertical">Svislé písmo</string>
   <string key="viewer.search.run">Hledat</string>
   <string key="viewer.search.close">Zavřít hledání</string>
   <string key="viewer.search.count">Nalezeno: {count}</string>

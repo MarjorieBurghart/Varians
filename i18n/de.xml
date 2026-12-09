@@ -332,6 +332,8 @@ Die Datei kann gespeichert werden; anschließend müssen die Bildausrichtungs-Ca
   <string key="search.xpath">XPath-Suche</string>
   <string key="search.case">Groß-/Kleinschreibung beachten</string>
   <string key="search.regex">Reguläre Ausdrücke</string>
+  <string key="search.marks">Diakritische Zeichen ignorieren</string>
+  <string key="search.marks.tip">Einfache Suche: diakritische Zeichen (Akzente, arabische Vokalzeichen, hebräische Punktierung, Dakuten …) und Zeichenbreite (ＡＢＣ = ABC) ignorieren. Ohne Wirkung bei regulären Ausdrücken.</string>
   <string key="search.error.pattern">Fehlerhafter regulärer Ausdruck: {detail}</string>
   <string key="search.replace">Suchen und ersetzen…</string>
   <string key="replace.find.label">Suchen:</string>
@@ -384,6 +386,10 @@ Sie wurde aus der Liste der zuletzt verwendeten Projekte entfernt.</string>
   <string key="project.witness.xml_id">XML-Kennung: {id}</string>
   <string key="project.witness.label">Anzeigename</string>
   <string key="project.witness.images">Bildquelle</string>
+  <string key="project.witness.page_order">Seitenfolge</string>
+  <string key="project.witness.page_order.ltr">Von links nach rechts (Latein, Griechisch, Kyrillisch …)</string>
+  <string key="project.witness.page_order.rtl">Von rechts nach links (Arabisch, Hebräisch, Japanisch, Chinesisch …)</string>
+  <string key="project.witness.page_order.tip">Leserichtung des Buches: In einem Doppelseitenbild kommt der rechte Teil zuerst, wenn das Buch von rechts nach links gelesen wird.</string>
   <string key="project.witness.images.none">Vorerst keine Bilder</string>
   <string key="project.witness.images.auto">Aus Synchronisierungsdaten (Kompatibilität)</string>
   <string key="project.witness.role">Rolle</string>
@@ -443,6 +449,10 @@ Sie wurde aus der Liste der zuletzt verwendeten Projekte entfernt.</string>
   <string key="project.web_output">Ausgabeordner des Web-Viewers</string>
   <string key="project.web_output.choose">Ausgabeordner des Web-Viewers auswählen</string>
   <string key="project.web_filename">HTML-Dateiname des Web-Viewers</string>
+  <string key="project.web_writing">Schreibrichtung des Textes (Web-Viewer)</string>
+  <string key="project.web_writing.horizontal">Waagerecht</string>
+  <string key="project.web_writing.vertical">Senkrecht, in Spalten von rechts nach links (Chinesisch, Japanisch)</string>
+  <string key="project.web_writing.tip">Satz des Lesetextes im Web-Viewer. Die Vorschau von Varians bleibt waagerecht: Qt kann senkrechte Schrift nicht darstellen.</string>
   <string key="project.xslt.mode">XSLT-Quelle</string>
   <string key="project.xslt.mode.builtin">Standard-XSLT des Editors (automatisch aktualisiert)</string>
   <string key="project.xslt.mode.file">Benutzerdefinierte XSLT (unabhängige Datei)</string>
@@ -960,6 +970,8 @@ In die Handschriftenansichten übernehmen? Der TEI-Text bleibt unverändert.</st
   <string key="viewer.line_unresolved">Die TEI-Zeile {key} fehlt in den exportierten Zeilen des Pivot-Textzeugen. Es wurde keine Zuordnung erschlossen.</string>
   <string key="viewer.pivot_lb_mismatch">TEI-Zeilenmarken des Pivot-Textzeugen: {markers}; physische Zeilen: {physical}. Fehlende Zuordnungen werden nicht erschlossen.</string>
   <string key="viewer.search.medieval">Mittelalterliche Schreibweisen</string>
+  <string key="viewer.search.marks">Diakritische Zeichen und Zeichenbreite ignorieren (à = a, ＡＢＣ = ABC)</string>
+  <string key="viewer.vertical">Senkrechte Schrift</string>
   <string key="viewer.search.run">Suchen</string>
   <string key="viewer.search.close">Suche schließen</string>
   <string key="viewer.search.count">{count} Treffer</string>

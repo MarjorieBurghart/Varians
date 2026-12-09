@@ -332,6 +332,8 @@
   <string key="search.xpath">XPath 検索</string>
   <string key="search.case">大文字と小文字を区別</string>
   <string key="search.regex">正規表現</string>
+  <string key="search.marks">発音区別符号を無視</string>
+  <string key="search.marks.tip">単純検索：発音区別符号（アクセント、アラビア語の母音記号、ヘブライ語の母音点、濁点など）と文字幅（ＡＢＣ = ABC）を無視します。正規表現では無効です。</string>
   <string key="search.error.pattern">正規表現が正しくありません：{detail}</string>
   <string key="search.replace">検索と置換…</string>
   <string key="replace.find.label">検索：</string>
@@ -384,6 +386,10 @@
   <string key="project.witness.xml_id">XML 識別子：{id}</string>
   <string key="project.witness.label">表示名</string>
   <string key="project.witness.images">画像ソース</string>
+  <string key="project.witness.page_order">ページの順序</string>
+  <string key="project.witness.page_order.ltr">左から右（ラテン文字、ギリシア文字、キリル文字など）</string>
+  <string key="project.witness.page_order.rtl">右から左（アラビア語、ヘブライ語、日本語、中国語など）</string>
+  <string key="project.witness.page_order.tip">本を読む方向：見開きの画像では、右から左に読む本なら右側の部分が先になります。</string>
   <string key="project.witness.images.none">当面画像なし</string>
   <string key="project.witness.images.auto">同期データから取得（互換用）</string>
   <string key="project.witness.role">役割</string>
@@ -443,6 +449,10 @@
   <string key="project.web_output">Webビューア出力フォルダ</string>
   <string key="project.web_output.choose">Webビューア出力フォルダを選択</string>
   <string key="project.web_filename">WebビューアHTMLファイル名</string>
+  <string key="project.web_writing">本文の書字方向（ウェブビューア）</string>
+  <string key="project.web_writing.horizontal">横書き</string>
+  <string key="project.web_writing.vertical">縦書き（右から左への列、中国語・日本語）</string>
+  <string key="project.web_writing.tip">ウェブビューアの本文の組版です。Varians のプレビューは横書きのままです（Qt は縦書きを表示できません）。</string>
   <string key="project.xslt.mode">XSLTソース</string>
   <string key="project.xslt.mode.builtin">エディタ既定のXSLT（自動更新）</string>
   <string key="project.xslt.mode.file">カスタムXSLT（独立ファイル）</string>
@@ -960,6 +970,8 @@ Varians は表示と解析のためにファイル全体を読み込みます。
   <string key="viewer.line_unresolved">TEI行 {key} は書き出されたピボット伝本の行に存在しません。対応関係は推測していません。</string>
   <string key="viewer.pivot_lb_mismatch">ピボット伝本のTEI行マーカー：{markers}件、物理行：{physical}行。不足する対応関係は推測しません。</string>
   <string key="viewer.search.medieval">中世の異綴りを許容</string>
+  <string key="viewer.search.marks">発音区別符号と文字幅を無視（à = a、ＡＢＣ = ABC）</string>
+  <string key="viewer.vertical">縦書き</string>
   <string key="viewer.search.run">検索</string>
   <string key="viewer.search.close">検索を閉じる</string>
   <string key="viewer.search.count">検索結果：{count}件</string>
