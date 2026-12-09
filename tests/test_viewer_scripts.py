@@ -93,8 +93,13 @@ def test_verses_and_list_items_take_their_own_direction(viewer):
 def test_search_results_take_the_direction_of_their_text(viewer):
     viewer.fill("#search", "الشيخ")
     viewer.click("#searchButton")
-    viewer.wait_for_selector(".search-result")
-    assert set(viewer.eval_on_selector_all(".search-result", "els=>els.map(e=>getComputedStyle(e).direction)")) == {"rtl"}
+    # La recherche différée de la frappe (180 ms) redessine la liste : la
+    # lecture se fait en une seule évaluation, sur les résultats affichés,
+    # jamais sur des éléments déjà retirés (direction vide).
+    viewer.wait_for_function("""() => {
+        const results = [...document.querySelectorAll('.search-result')];
+        return results.length > 0 && results.every(e => getComputedStyle(e).direction === 'rtl');
+    }""", timeout=5000)
 
 
 def test_the_search_can_ignore_the_hebrew_points(viewer):
