@@ -1453,4 +1453,11 @@ Styl zapisuje jen svůj výsledek a se Saxonem i další soubory ve složce výs
   <string key="witness_rename.downloads_running">Obrázky IIIF se stále stahují: počkejte na dokončení nebo stahování zastavte a pak začněte znovu. Nic nebylo změněno.</string>
   <string key="witness_rename.error">Změna sigly se zastavila na neočekávané chybě: {error}. Při příštím otevření projektu ho Varians v případě potřeby vrátí do původního stavu.</string>
   <string key="witness_rename.preview_error">Náhled se nepodařilo sestavit: {error}. Nic nebylo změněno.</string>
+  <string key="project.translations.stale.title">Překlady projektu</string>
+  <string key="project.translations.stale.text">Tento projekt uchovává kopii překladů rozhraní, kterou při jeho vytvoření pořídila starší verze Varians. Skrývá {count, plural, one {# text opravený} few {# texty opravené} other {# textů opravených}} od té doby.</string>
+  <string key="project.translations.stale.question">Použít překlady Varians? Složka projektu „{folder}“ bude přejmenována na „{kept}“: nic se nesmaže a vaše případné úpravy v ní zůstanou. Pokud kopii ponecháte, otázka se už u tohoto projektu nezobrazí.</string>
+  <string key="project.translations.update">Použít překlady Varians</string>
+  <string key="project.translations.keep">Ponechat kopii projektu</string>
+  <string key="project.translations.updated">Používají se překlady Varians; stará kopie projektu je ve složce „{kept}“.</string>
+  <string key="project.translations.error">Složku překladů projektu se nepodařilo přejmenovat: {error}</string>
 </translations>

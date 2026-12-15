@@ -1441,4 +1441,11 @@ A stylesheet writes only its result and, with Saxon, other files in the folder o
   <string key="witness_rename.downloads_running">IIIF images are still being downloaded: wait until they finish or stop them, then start again. Nothing was modified.</string>
   <string key="witness_rename.error">The siglum change stopped on an unexpected error: {error}. The next time the project is opened, Varians will put it back as it was if needed.</string>
   <string key="witness_rename.preview_error">The preview could not be made: {error}. Nothing was modified.</string>
+  <string key="project.translations.stale.title">Project translations</string>
+  <string key="project.translations.stale.text">This project keeps a copy of the interface translations, made when it was created by an earlier version of Varians. It hides {count, plural, one {# text} other {# texts}} corrected since then.</string>
+  <string key="project.translations.stale.question">Use the Varians translations? The project folder “{folder}” will be renamed “{kept}”: nothing is deleted, and any customizations of yours stay there. If you keep the copy, you will not be asked again for this project.</string>
+  <string key="project.translations.update">Use the Varians translations</string>
+  <string key="project.translations.keep">Keep the project copy</string>
+  <string key="project.translations.updated">Varians translations in use; the project’s old copy is in “{kept}”.</string>
+  <string key="project.translations.error">The project translations folder could not be renamed: {error}</string>
 </translations>

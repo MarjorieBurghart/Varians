@@ -1453,4 +1453,11 @@ Varians создаст в проекте таблицу настройки, ко
   <string key="witness_rename.downloads_running">Изображения IIIF ещё загружаются: дождитесь окончания или остановите загрузку, затем начните заново. Ничего не изменено.</string>
   <string key="witness_rename.error">Смена сиглы остановилась из-за непредвиденной ошибки: {error}. При следующем открытии проекта Varians при необходимости вернёт его в прежнее состояние.</string>
   <string key="witness_rename.preview_error">Не удалось построить предпросмотр: {error}. Ничего не изменено.</string>
+  <string key="project.translations.stale.title">Переводы проекта</string>
+  <string key="project.translations.stale.text">В этом проекте хранится копия переводов интерфейса, сделанная при его создании более ранней версией Varians. Она скрывает {count, plural, one {# текст, исправленный} few {# текста, исправленных} other {# текстов, исправленных}} с тех пор.</string>
+  <string key="project.translations.stale.question">Использовать переводы Varians? Папка проекта «{folder}» будет переименована в «{kept}»: ничего не удаляется, и ваши возможные изменения в ней сохранятся. Если оставить копию, этот вопрос для данного проекта больше не появится.</string>
+  <string key="project.translations.update">Использовать переводы Varians</string>
+  <string key="project.translations.keep">Оставить копию проекта</string>
+  <string key="project.translations.updated">Используются переводы Varians; старая копия проекта находится в «{kept}».</string>
+  <string key="project.translations.error">Не удалось переименовать папку переводов проекта: {error}</string>
 </translations>

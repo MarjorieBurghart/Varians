@@ -64,9 +64,9 @@ def stale_copy(folder: str | Path, installed: str | Path, language: str) -> Stal
     return StaleCopy(language, hidden) if hidden else None
 
 
-def set_aside(folder: str | Path, today: datetime.date | None = None) -> Path:
-    """Renomme *folder* en « <nom>-ancien-AAAAMMJJ » (suffixe -2, -3… si ce
-    nom existe déjà) et recrée *folder* vide ; renvoie le nouveau nom."""
+def aside_name(folder: str | Path, today: datetime.date | None = None) -> Path:
+    """Le nom que ``set_aside`` donnera à *folder* : « <nom>-ancien-AAAAMMJJ »,
+    avec un suffixe -2, -3… si ce nom existe déjà."""
     folder = Path(folder)
     stamp = (today or datetime.date.today()).strftime("%Y%m%d")
     target = folder.with_name(f"{folder.name}-ancien-{stamp}")
@@ -74,6 +74,14 @@ def set_aside(folder: str | Path, today: datetime.date | None = None) -> Path:
     while target.exists():
         target = folder.with_name(f"{folder.name}-ancien-{stamp}-{number}")
         number += 1
+    return target
+
+
+def set_aside(folder: str | Path, today: datetime.date | None = None) -> Path:
+    """Renomme *folder* (``aside_name``) et recrée *folder* vide ; renvoie le
+    nouveau nom. Rien n'est effacé."""
+    folder = Path(folder)
+    target = aside_name(folder, today)
     folder.rename(target)
     folder.mkdir()
     return target

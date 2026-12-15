@@ -1453,4 +1453,11 @@ Ein Stylesheet schreibt nur sein Ergebnis und, mit Saxon, weitere Dateien im Erg
   <string key="witness_rename.downloads_running">IIIF-Bilder werden noch heruntergeladen: Warten Sie das Ende ab oder brechen Sie den Download ab und beginnen Sie dann erneut. Nichts wurde geändert.</string>
   <string key="witness_rename.error">Die Änderung der Sigle wurde durch einen unerwarteten Fehler abgebrochen: {error}. Beim nächsten Öffnen des Projekts versetzt Varians es bei Bedarf in den vorherigen Zustand zurück.</string>
   <string key="witness_rename.preview_error">Die Vorschau konnte nicht erstellt werden: {error}. Nichts wurde geändert.</string>
+  <string key="project.translations.stale.title">Übersetzungen des Projekts</string>
+  <string key="project.translations.stale.text">Dieses Projekt enthält eine Kopie der Übersetzungen der Oberfläche, die bei seiner Erstellung von einer früheren Version von Varians angelegt wurde. Sie verdeckt {count, plural, one {# seitdem korrigierten Text} other {# seitdem korrigierte Texte}}.</string>
+  <string key="project.translations.stale.question">Die Übersetzungen von Varians verwenden? Der Projektordner „{folder}“ wird in „{kept}“ umbenannt: Nichts wird gelöscht, und Ihre etwaigen Anpassungen bleiben dort erhalten. Wenn Sie die Kopie behalten, wird diese Frage für dieses Projekt nicht mehr gestellt.</string>
+  <string key="project.translations.update">Übersetzungen von Varians verwenden</string>
+  <string key="project.translations.keep">Kopie des Projekts behalten</string>
+  <string key="project.translations.updated">Übersetzungen von Varians werden verwendet; die alte Kopie des Projekts liegt in „{kept}“.</string>
+  <string key="project.translations.error">Der Übersetzungsordner des Projekts konnte nicht umbenannt werden: {error}</string>
 </translations>

@@ -1441,4 +1441,11 @@ Une feuille n’écrit que son résultat, et, avec Saxon, d’autres fichiers da
   <string key="witness_rename.downloads_running">Des images IIIF sont encore en cours de téléchargement : attendez la fin ou arrêtez-les, puis recommencez. Rien n’a été modifié.</string>
   <string key="witness_rename.error">Le changement de sigle s’est arrêté sur une erreur inattendue : {error}. À la prochaine ouverture du projet, Varians le remettra dans son état d’avant s’il le faut.</string>
   <string key="witness_rename.preview_error">L’aperçu n’a pas pu être établi : {error}. Rien n’a été modifié.</string>
+  <string key="project.translations.stale.title">Traductions du projet</string>
+  <string key="project.translations.stale.text">Ce projet garde une copie des traductions de l’interface, faite à sa création par une version antérieure de Varians. Elle masque {count, plural, one {# texte corrigé} other {# textes corrigés}} depuis.</string>
+  <string key="project.translations.stale.question">Utiliser les traductions de Varians ? Le dossier « {folder} » du projet sera renommé « {kept} » : rien n’est effacé, et vos éventuelles personnalisations y restent. Si vous gardez la copie, la question ne sera plus posée pour ce projet.</string>
+  <string key="project.translations.update">Utiliser les traductions de Varians</string>
+  <string key="project.translations.keep">Garder la copie du projet</string>
+  <string key="project.translations.updated">Traductions de Varians utilisées ; l’ancienne copie du projet est dans « {kept} ».</string>
+  <string key="project.translations.error">Le dossier des traductions du projet n’a pas pu être renommé : {error}</string>
 </translations>

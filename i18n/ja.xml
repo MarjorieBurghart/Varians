@@ -1453,4 +1453,11 @@ TEI Consortium のスタイルシート {name} をインポートします。こ
   <string key="witness_rename.downloads_running">IIIF 画像のダウンロードがまだ続いています。終了を待つか停止してから、やり直してください。何も変更されていません。</string>
   <string key="witness_rename.error">シグラムの変更は予期しないエラーで停止しました：{error}。次にプロジェクトを開くとき、必要なら Varians が元の状態に戻します。</string>
   <string key="witness_rename.preview_error">プレビューを作成できませんでした：{error}。何も変更されていません。</string>
+  <string key="project.translations.stale.title">プロジェクトの翻訳</string>
+  <string key="project.translations.stale.text">このプロジェクトには、作成時に以前のバージョンの Varians がコピーしたインターフェースの翻訳が残っています。そのため、その後に修正された {count} 件のテキストが表示されません。</string>
+  <string key="project.translations.stale.question">Varians の翻訳を使いますか？ プロジェクトのフォルダー「{folder}」は「{kept}」に名前が変更されます。何も削除されず、独自に変更した翻訳があればそこに残ります。コピーを残す場合、このプロジェクトでこの質問は再び表示されません。</string>
+  <string key="project.translations.update">Varians の翻訳を使う</string>
+  <string key="project.translations.keep">プロジェクトのコピーを残す</string>
+  <string key="project.translations.updated">Varians の翻訳を使用しています。プロジェクトの古いコピーは「{kept}」にあります。</string>
+  <string key="project.translations.error">プロジェクトの翻訳フォルダーの名前を変更できませんでした：{error}</string>
 </translations>

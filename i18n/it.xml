@@ -1453,4 +1453,11 @@ Un foglio scrive solo il suo risultato e, con Saxon, altri file nella cartella d
   <string key="witness_rename.downloads_running">Le immagini IIIF sono ancora in download: attendete la fine o fermatelo, poi ricominciate. Nulla è stato modificato.</string>
   <string key="witness_rename.error">Il cambio di sigla si è fermato per un errore inatteso: {error}. Alla prossima apertura del progetto, Varians lo riporterà se necessario allo stato precedente.</string>
   <string key="witness_rename.preview_error">Non è stato possibile creare l’anteprima: {error}. Nulla è stato modificato.</string>
+  <string key="project.translations.stale.title">Traduzioni del progetto</string>
+  <string key="project.translations.stale.text">Questo progetto conserva una copia delle traduzioni dell’interfaccia, fatta alla sua creazione da una versione precedente di Varians. Nasconde {count, plural, one {# testo corretto} other {# testi corretti}} da allora.</string>
+  <string key="project.translations.stale.question">Usare le traduzioni di Varians? La cartella «{folder}» del progetto sarà rinominata «{kept}»: nulla viene cancellato e le vostre eventuali personalizzazioni vi restano. Se conservate la copia, la domanda non sarà più posta per questo progetto.</string>
+  <string key="project.translations.update">Usare le traduzioni di Varians</string>
+  <string key="project.translations.keep">Conservare la copia del progetto</string>
+  <string key="project.translations.updated">Traduzioni di Varians in uso; la vecchia copia del progetto è in «{kept}».</string>
+  <string key="project.translations.error">Impossibile rinominare la cartella delle traduzioni del progetto: {error}</string>
 </translations>
