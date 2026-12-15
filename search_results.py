@@ -106,7 +106,7 @@ class SearchResultsMixin:
     def connect_search_results(self):
         """Avec la barre d'outils et l'éditeur : le panneau ouvert suit les
         options de recherche et le texte du document affiché."""
-        for action in (self.action_search_case, self.action_search_regex):
+        for action in (self.action_search_case, self.action_search_regex, self.action_search_marks):
             action.toggled.connect(lambda _checked: self._refresh_visible_search_results())
         self.editor.textChanged.connect(self._search_results_text_changed)
 

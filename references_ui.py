@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 
 from app_context import call_later, tr as _t
 from completion_ui import CompletionDialog
+from shortcuts import sequences
 from xml_assembly import assemble, path_key
 from xml_references import (
     REFERENCE_ATTRIBUTES, Reference, ReferenceResolver, collect_ids, explicit_pointer, parse_pointer,
@@ -150,10 +151,10 @@ class ReferencesMixin:
     def _install_reference_actions(self):
         """F12 et Alt+← sur l'éditeur de la source, Ctrl+clic et menu contextuel."""
         self.action_go_to_reference = QAction(_t("references.goto"), self.editor)
-        self.action_go_to_reference.setShortcut(QKeySequence("F12"))
+        self.action_go_to_reference.setShortcuts([QKeySequence(s) for s in sequences("go_to_reference")])
         self.action_go_to_reference.triggered.connect(lambda: self.go_to_reference())
         self.action_reference_back = QAction(_t("references.back"), self.editor)
-        self.action_reference_back.setShortcut(QKeySequence("Alt+Left"))
+        self.action_reference_back.setShortcuts([QKeySequence(s) for s in sequences("reference_back")])
         self.action_reference_back.triggered.connect(lambda: self.go_back())
         for action in (self.action_go_to_reference, self.action_reference_back):
             action.setShortcutContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
@@ -288,13 +289,13 @@ class ReferencesMixin:
         (actif sur une référence) et « Revenir » s'il y a où revenir."""
         first = menu.actions()[0] if menu.actions() else None
         goto = QAction(_t("references.goto"), menu)
-        goto.setShortcut(QKeySequence("F12"))
+        goto.setShortcuts([QKeySequence(s) for s in sequences("go_to_reference")])
         goto.setEnabled(self._reference_under(position) is not None)
         goto.triggered.connect(lambda: self.go_to_reference(position))
         menu.insertAction(first, goto)
         if self.__dict__.get("_reference_history"):
             back = QAction(_t("references.back"), menu)
-            back.setShortcut(QKeySequence("Alt+Left"))
+            back.setShortcuts([QKeySequence(s) for s in sequences("reference_back")])
             back.triggered.connect(lambda: self.go_back())
             menu.insertAction(first, back)
         if first is not None:

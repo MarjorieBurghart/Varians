@@ -210,7 +210,7 @@ Soubor lze uložit, ale mezipaměti zarovnání obrazů bude poté nutné znovu 
   <string key="webgen.done.text">Prohlížeč vygenerován:
 {output}
 
-{witnesses, plural, one {# svědek} few {# svědci} other {# svědků}}, {lines, plural, one {# základní řádek} few {# základní řádky} other {# základních řádků}}.</string>
+{witnesses, plural, one {# svědek} few {# svědci} other {# svědků}}, {lines, plural, one {# řádek pivotního svědka} few {# řádky pivotního svědka} other {# řádků pivotního svědka}}.</string>
   <string key="webgen.done.text_only">Prohlížeč vygenerován:\n{output}\n\nPouze text, bez svědků.</string>
   <string key="webgen.unaligned_lines">\n\n{count, plural, one {# řádek pivotního svědka není synchronizován} few {# řádky pivotního svědka nejsou synchronizovány} other {# řádků pivotního svědka není synchronizováno}} s obrázky: jeho zarovnání (JSON) má méně řádků než text (text: {text}, zarovnání: {alignment}). To je v pořádku, pokud zarovnání ještě není dokončeno; jinak zkontrolujte JSON zarovnání pivotního svědka (nechybí v něm stránka?).</string>
   <string key="webgen.assembly_problems">\n\nProblémy se sestavením (dotčený text ve vieweru chybí):\n{problems}</string>
@@ -231,7 +231,7 @@ Soubor lze uložit, ale mezipaměti zarovnání obrazů bude poté nutné znovu 
   <string key="viewer.score"> · {score} %</string>
   <string key="viewer.info.line">{page} · řádek {line}</string>
   <string key="viewer.info.no_line">Žádný řádek.</string>
-  <string key="viewer.stats">{witnesses, plural, one {# svědek} few {# svědci} other {# svědků}} · {lines, plural, one {# základní řádek} few {# základní řádky} other {# základních řádků}} · {variants, plural, one {# varianta} few {# varianty} other {# variant}}</string>
+  <string key="viewer.stats">{witnesses, plural, one {# svědek} few {# svědci} other {# svědků}} · {lines, plural, one {# řádek pivotního svědka} few {# řádky pivotního svědka} other {# řádků pivotního svědka}} · {variants, plural, one {# varianta} few {# varianty} other {# variant}}</string>
   <string key="viewer.stats.text_only">Pouze text, bez svědků · {variants, plural, one {# varianta} few {# varianty} other {# variant}}</string>
   <string key="viewer.toc">Obsah</string>
   <string key="viewer.text.established">Ustavený text (&lt;lem&gt;), jinak {witness}</string>
@@ -287,7 +287,7 @@ Soubor lze uložit, ale mezipaměti zarovnání obrazů bude poté nutné znovu 
   <string key="viewer.note">poznámka</string>
   <string key="console.usage">Použití: {command} cesta/k/project.xml</string>
   <string key="console.viewer_generated">Prohlížeč vygenerován: {path}</string>
-  <string key="console.viewer_stats">Svědci: {witnesses} · základní řádky: {lines}</string>
+  <string key="console.viewer_stats">Svědci: {witnesses} · řádky pivotního svědka: {lines}</string>
   <string key="console.unaligned_lines">{count, plural, one {# řádek pivotního svědka není synchronizován} few {# řádky pivotního svědka nejsou synchronizovány} other {# řádků pivotního svědka není synchronizováno}} s obrázky: jeho zarovnání (JSON) má méně řádků než text (text: {text}, zarovnání: {alignment}).</string>
   <string key="preview.updated.timed.lines">Náhled aktualizován za {elapsed} s · {engine} · {marked}/{paragraphs, plural, one {# upravitelný prvek} few {# upravitelné prvky} other {# upravitelných prvků}} · {lines, plural, one {# klikací řádek} few {# klikací řádky} other {# klikacích řádků}} pivotního svědka.</string>
   <string key="preview.updated.timed.no_lines">Náhled aktualizován za {elapsed} s · {engine} · {marked}/{paragraphs, plural, one {# upravitelný prvek} few {# upravitelné prvky} other {# upravitelných prvků}}. Tento XSLT nevytváří značky řádků pivotního svědka.</string>
@@ -332,6 +332,8 @@ Soubor lze uložit, ale mezipaměti zarovnání obrazů bude poté nutné znovu 
   <string key="search.xpath">Hledání XPath</string>
   <string key="search.case">Rozlišovat velká a malá písmena</string>
   <string key="search.regex">Regulární výrazy</string>
+  <string key="search.marks">Přehlížet diakritiku</string>
+  <string key="search.marks.tip">Jednoduché hledání: přehlížet diakritiku (akcenty, arabské vokály, hebrejskou vokalizaci, dakuten…) a šířku znaků (ＡＢＣ = ABC). U regulárních výrazů bez účinku.</string>
   <string key="search.error.pattern">Chybný regulární výraz: {detail}</string>
   <string key="search.replace">Najít a nahradit…</string>
   <string key="replace.find.label">Hledat:</string>
@@ -384,6 +386,10 @@ Byl odstraněn ze seznamu nedávných projektů.</string>
   <string key="project.witness.xml_id">Identifikátor XML: {id}</string>
   <string key="project.witness.label">Zobrazovaný název</string>
   <string key="project.witness.images">Zdroj obrázků</string>
+  <string key="project.witness.page_order">Pořadí stran</string>
+  <string key="project.witness.page_order.ltr">Zleva doprava (latinka, řečtina, cyrilice…)</string>
+  <string key="project.witness.page_order.rtl">Zprava doleva (arabština, hebrejština, japonština, čínština…)</string>
+  <string key="project.witness.page_order.tip">Směr čtení knihy: na obrázku dvojstrany je první pravá část, pokud se kniha čte zprava doleva.</string>
   <string key="project.witness.images.none">Zatím bez obrázků</string>
   <string key="project.witness.images.auto">Ze synchronizačních dat (kompatibilita)</string>
   <string key="project.witness.role">Role</string>
@@ -443,6 +449,10 @@ Byl odstraněn ze seznamu nedávných projektů.</string>
   <string key="project.web_output">Výstupní složka webového prohlížeče</string>
   <string key="project.web_output.choose">Vybrat výstupní složku webového prohlížeče</string>
   <string key="project.web_filename">Název HTML souboru webového prohlížeče</string>
+  <string key="project.web_writing">Psaní textu (webový prohlížeč)</string>
+  <string key="project.web_writing.horizontal">Vodorovně</string>
+  <string key="project.web_writing.vertical">Svisle, ve sloupcích zprava doleva (čínština, japonština)</string>
+  <string key="project.web_writing.tip">Sazba čteného textu ve webovém prohlížeči. Náhled ve Varians zůstává vodorovný: Qt neumí zobrazit svislé písmo.</string>
   <string key="project.xslt.mode">Zdroj XSLT</string>
   <string key="project.xslt.mode.builtin">Výchozí XSLT editoru (automaticky aktualizované)</string>
   <string key="project.xslt.mode.file">Vlastní XSLT (nezávislý soubor)</string>
@@ -960,6 +970,8 @@ Promítnout je do panelů rukopisů? Text TEI zůstane beze změny.</string>
   <string key="viewer.line_unresolved">Řádek TEI {key} chybí mezi exportovanými řádky pivotního svědka. Žádná vazba nebyla odvozena.</string>
   <string key="viewer.pivot_lb_mismatch">Značky řádků TEI pivotního svědka: {markers}; fyzické řádky: {physical}. Chybějící vazby se neodvozují.</string>
   <string key="viewer.search.medieval">Středověké pravopisné varianty</string>
+  <string key="viewer.search.marks">Přehlížet diakritiku a šířku znaků (à = a, ＡＢＣ = ABC)</string>
+  <string key="viewer.vertical">Svislé písmo</string>
   <string key="viewer.search.run">Hledat</string>
   <string key="viewer.search.close">Zavřít hledání</string>
   <string key="viewer.search.count">Nalezeno: {count}</string>
@@ -1441,4 +1453,11 @@ Styl zapisuje jen svůj výsledek a se Saxonem i další soubory ve složce výs
   <string key="witness_rename.downloads_running">Obrázky IIIF se stále stahují: počkejte na dokončení nebo stahování zastavte a pak začněte znovu. Nic nebylo změněno.</string>
   <string key="witness_rename.error">Změna sigly se zastavila na neočekávané chybě: {error}. Při příštím otevření projektu ho Varians v případě potřeby vrátí do původního stavu.</string>
   <string key="witness_rename.preview_error">Náhled se nepodařilo sestavit: {error}. Nic nebylo změněno.</string>
+  <string key="project.translations.stale.title">Překlady projektu</string>
+  <string key="project.translations.stale.text">Tento projekt uchovává kopii překladů rozhraní, kterou při jeho vytvoření pořídila starší verze Varians. Skrývá {count, plural, one {# text opravený} few {# texty opravené} other {# textů opravených}} od té doby.</string>
+  <string key="project.translations.stale.question">Použít překlady Varians? Složka projektu „{folder}“ bude přejmenována na „{kept}“: nic se nesmaže a vaše případné úpravy v ní zůstanou. Pokud kopii ponecháte, otázka se už u tohoto projektu nezobrazí.</string>
+  <string key="project.translations.update">Použít překlady Varians</string>
+  <string key="project.translations.keep">Ponechat kopii projektu</string>
+  <string key="project.translations.updated">Používají se překlady Varians; stará kopie projektu je ve složce „{kept}“.</string>
+  <string key="project.translations.error">Složku překladů projektu se nepodařilo přejmenovat: {error}</string>
 </translations>

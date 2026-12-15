@@ -76,6 +76,9 @@ class WitnessDraft:
     # V0.9.2.8.2 : sigle saisi, quand il n'est pas un identifiant XML valide
     # (``id`` en est alors tiré, voir witness_ids) ; vide sinon.
     siglum: str = ""
+    # V0.9.4.8 : ordre des pages du livre, ``ltr`` ou ``rtl`` (@pageOrder,
+    # écrit seulement pour ``rtl``).
+    page_order: str = "ltr"
 
     @property
     def display_siglum(self) -> str:
@@ -122,6 +125,8 @@ class ProjectDraft:
     web_text_mode: str = "established"
     web_text_witness: str = ""
     web_highlight_nonlem: bool = False
+    # Écriture verticale du viewer web (V0.9.4.8) : writingMode="vertical".
+    web_vertical: bool = False
 
 
 
@@ -376,6 +381,8 @@ def write_project_xml(path: str | Path, draft: ProjectDraft) -> Path:
         web_el.set("textWitness", draft.web_text_witness.strip())
     if draft.web_highlight_nonlem:
         web_el.set("highlightNonLem", "true")
+    if draft.web_vertical:
+        web_el.set("writingMode", "vertical")
     witnesses_el = ET.SubElement(root, "witnesses", {"base": draft.base_witness} if draft.base_witness else {})
     for w in draft.witnesses:
         attrs = {"id": w.id.strip()}
@@ -386,6 +393,8 @@ def write_project_xml(path: str | Path, draft: ProjectDraft) -> Path:
             attrs["alignment"] = portable_path(root_dir, Path(w.alignment))
         if w.id == draft.base_witness:
             attrs["role"] = "base"
+        if getattr(w, "page_order", "ltr") == "rtl":
+            attrs["pageOrder"] = "rtl"
         witness_el = ET.SubElement(witnesses_el, "witness", attrs)
         image_type = (getattr(w, "image_source_type", "auto") or "auto").strip().lower()
         image_value = (getattr(w, "image_source_value", None) or "").strip()
@@ -857,8 +866,10 @@ def create_portable_project(
 ) -> Path:
     """Crée un projet portable ; la XSLT n'est copiée qu'en mode « file ».
 
-    Le dossier cible doit être absent ou vide. Les ressources de rendu et i18n
-    sont copiées depuis l'installation courante. En mode « builtin », le projet
+    Le dossier cible doit être absent ou vide. Les ressources de rendu sont
+    copiées depuis l'installation courante ; le dossier des traductions du
+    projet est créé vide (V0.9.4.8 : une copie des catalogues masquait les
+    corrections de Varians). En mode « builtin », le projet
     utilise la XSLT de l'application ; il faut donc l'ouvrir avec le logiciel.
     """
     if xslt_mode not in {"builtin", "file"}:
@@ -899,7 +910,10 @@ def create_portable_project(
         shutil.copy2(template_root / "rendering" / filename, rendering_dest / filename)
     if xslt_mode == "file":
         shutil.copy2(template_root / "rendering" / "tei-to-html.xsl", rendering_dest / "tei-to-html.xsl")
-    shutil.copytree(template_root / "i18n", i18n_dest, dirs_exist_ok=True)
+    # Dossier des traductions propres au projet, vide (V0.9.4.8) : on y met
+    # seulement les textes à personnaliser. Une copie des catalogues de
+    # Varians masquerait ses corrections futures (project_translations).
+    i18n_dest.mkdir(parents=True, exist_ok=True)
 
     # Dans un nouveau projet, le comportement historique est de rendre les
     # synchronisations portables. Un brouillon ancien sans mode explicite
@@ -944,6 +958,7 @@ def create_portable_project(
             list(getattr(witness, 'iiif_ocr_links', ()) or ()),
             list(getattr(witness, 'iiif_page_links', ()) or ()),
             getattr(witness, "siglum", ""),
+            getattr(witness, "page_order", "ltr"),
         ))
 
     draft = ProjectDraft(

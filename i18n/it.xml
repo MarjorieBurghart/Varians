@@ -332,6 +332,8 @@ Il file può essere salvato, ma le cache di allineamento delle immagini dovranno
   <string key="search.xpath">Ricerca XPath</string>
   <string key="search.case">Rispetta maiuscole/minuscole</string>
   <string key="search.regex">Espressioni regolari</string>
+  <string key="search.marks">Ignora i segni diacritici</string>
+  <string key="search.marks.tip">Ricerca semplice: ignora i segni diacritici (accenti, vocali arabe, punti vocalici ebraici, dakuten…) e la larghezza dei caratteri (ＡＢＣ = ABC). Nessun effetto con le espressioni regolari.</string>
   <string key="search.error.pattern">Espressione regolare non corretta: {detail}</string>
   <string key="search.replace">Trova e sostituisci…</string>
   <string key="replace.find.label">Cerca:</string>
@@ -384,6 +386,10 @@ Il file può essere salvato, ma le cache di allineamento delle immagini dovranno
   <string key="project.witness.xml_id">Identificatore XML: {id}</string>
   <string key="project.witness.label">Nome visualizzato</string>
   <string key="project.witness.images">Sorgente immagini</string>
+  <string key="project.witness.page_order">Ordine delle pagine</string>
+  <string key="project.witness.page_order.ltr">Da sinistra a destra (latino, greco, cirillico…)</string>
+  <string key="project.witness.page_order.rtl">Da destra a sinistra (arabo, ebraico, giapponese, cinese…)</string>
+  <string key="project.witness.page_order.tip">Senso di lettura del libro: in un'immagine a doppia pagina, la parte destra viene prima se il libro si legge da destra a sinistra.</string>
   <string key="project.witness.images.none">Nessuna immagine per ora</string>
   <string key="project.witness.images.auto">Dai dati di sincronizzazione (compatibilità)</string>
   <string key="project.witness.role">Ruolo</string>
@@ -443,6 +449,10 @@ Il file può essere salvato, ma le cache di allineamento delle immagini dovranno
   <string key="project.web_output">Cartella di output del viewer web</string>
   <string key="project.web_output.choose">Scegli la cartella di output del viewer web</string>
   <string key="project.web_filename">Nome file HTML del viewer web</string>
+  <string key="project.web_writing">Scrittura del testo (visualizzatore web)</string>
+  <string key="project.web_writing.horizontal">Orizzontale</string>
+  <string key="project.web_writing.vertical">Verticale, in colonne da destra a sinistra (cinese, giapponese)</string>
+  <string key="project.web_writing.tip">Impaginazione del testo di lettura nel visualizzatore web. L'anteprima di Varians resta orizzontale: Qt non sa visualizzare la scrittura verticale.</string>
   <string key="project.xslt.mode">Sorgente XSLT</string>
   <string key="project.xslt.mode.builtin">XSLT predefinito dell’editor (aggiornato automaticamente)</string>
   <string key="project.xslt.mode.file">XSLT personalizzato (file indipendente)</string>
@@ -960,6 +970,8 @@ Applicarle ai pannelli dei testimoni? Il testo TEI non verrà modificato.</strin
   <string key="viewer.line_unresolved">La riga TEI {key} non compare tra le righe esportate del testimone pivot. Non è stato dedotto alcun allineamento.</string>
   <string key="viewer.pivot_lb_mismatch">Marcatori di riga TEI del testimone pivot: {markers}; righe fisiche: {physical}. Le corrispondenze mancanti non vengono dedotte.</string>
   <string key="viewer.search.medieval">Grafie medievali</string>
+  <string key="viewer.search.marks">Ignora i segni diacritici e la larghezza dei caratteri (à = a, ＡＢＣ = ABC)</string>
+  <string key="viewer.vertical">Scrittura verticale</string>
   <string key="viewer.search.run">Cerca</string>
   <string key="viewer.search.close">Chiudi la ricerca</string>
   <string key="viewer.search.count">{count, plural, one {# risultato} other {# risultati}}</string>
@@ -1441,4 +1453,11 @@ Un foglio scrive solo il suo risultato e, con Saxon, altri file nella cartella d
   <string key="witness_rename.downloads_running">Le immagini IIIF sono ancora in download: attendete la fine o fermatelo, poi ricominciate. Nulla è stato modificato.</string>
   <string key="witness_rename.error">Il cambio di sigla si è fermato per un errore inatteso: {error}. Alla prossima apertura del progetto, Varians lo riporterà se necessario allo stato precedente.</string>
   <string key="witness_rename.preview_error">Non è stato possibile creare l’anteprima: {error}. Nulla è stato modificato.</string>
+  <string key="project.translations.stale.title">Traduzioni del progetto</string>
+  <string key="project.translations.stale.text">Questo progetto conserva una copia delle traduzioni dell’interfaccia, fatta alla sua creazione da una versione precedente di Varians. Nasconde {count, plural, one {# testo corretto} other {# testi corretti}} da allora.</string>
+  <string key="project.translations.stale.question">Usare le traduzioni di Varians? La cartella «{folder}» del progetto sarà rinominata «{kept}»: nulla viene cancellato e le vostre eventuali personalizzazioni vi restano. Se conservate la copia, la domanda non sarà più posta per questo progetto.</string>
+  <string key="project.translations.update">Usare le traduzioni di Varians</string>
+  <string key="project.translations.keep">Conservare la copia del progetto</string>
+  <string key="project.translations.updated">Traduzioni di Varians in uso; la vecchia copia del progetto è in «{kept}».</string>
+  <string key="project.translations.error">Impossibile rinominare la cartella delle traduzioni del progetto: {error}</string>
 </translations>

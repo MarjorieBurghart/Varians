@@ -41,6 +41,14 @@ Si la surface du témoin comporte précisément deux zones distinctes :
 * Un document temporairement invalide ou un curseur dans une balise restent
   protégés par les garde-fous historiques. Le bouton n'écrase aucun <pb>.
 
+## Ordre des pages (V0.9.4.8)
+
+Pour un livre qui se lit de droite à gauche (arabe, hébreu, japonais, chinois…), le réglage
+« Ordre des pages » du témoin (`<witness … pageOrder="rtl"/>`) fait venir la partie droite
+d'abord : `folios_for_witness(page_order="rtl")` range les zones d'une surface de la plus à
+droite à la plus à gauche, pour les flèches du panneau, la liste des folios, le marquage d'une
+partie et le viewer web. Les libellés « partie gauche / partie droite » restent physiques.
+
 ## Compatibilité
 
 Le contrat de `split_surface_into_folios` accepte un paramètre optionnel

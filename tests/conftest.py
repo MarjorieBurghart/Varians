@@ -38,3 +38,12 @@ def tei_templates_library(tmp_path_factory):
         os.environ.pop("VARIANS_TEI_TEMPLATES", None)
     else:
         os.environ["VARIANS_TEI_TEMPLATES"] = previous
+
+
+@pytest.fixture(autouse=True)
+def shortcuts_of_windows_and_linux(monkeypatch):
+    """V0.9.4.8 : les tests attendent les raccourcis de Windows et de Linux
+    (F3, Ctrl+H…), même dans la CI sous macOS ; les règles de macOS ont leurs
+    propres tests, qui mettent ``shortcuts.PLATFORM`` à « darwin »."""
+    import shortcuts
+    monkeypatch.setattr(shortcuts, "PLATFORM", "linux")
