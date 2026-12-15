@@ -210,7 +210,7 @@ Soubor lze uložit, ale mezipaměti zarovnání obrazů bude poté nutné znovu 
   <string key="webgen.done.text">Prohlížeč vygenerován:
 {output}
 
-{witnesses, plural, one {# svědek} few {# svědci} other {# svědků}}, {lines, plural, one {# základní řádek} few {# základní řádky} other {# základních řádků}}.</string>
+{witnesses, plural, one {# svědek} few {# svědci} other {# svědků}}, {lines, plural, one {# řádek pivotního svědka} few {# řádky pivotního svědka} other {# řádků pivotního svědka}}.</string>
   <string key="webgen.done.text_only">Prohlížeč vygenerován:\n{output}\n\nPouze text, bez svědků.</string>
   <string key="webgen.unaligned_lines">\n\n{count, plural, one {# řádek pivotního svědka není synchronizován} few {# řádky pivotního svědka nejsou synchronizovány} other {# řádků pivotního svědka není synchronizováno}} s obrázky: jeho zarovnání (JSON) má méně řádků než text (text: {text}, zarovnání: {alignment}). To je v pořádku, pokud zarovnání ještě není dokončeno; jinak zkontrolujte JSON zarovnání pivotního svědka (nechybí v něm stránka?).</string>
   <string key="webgen.assembly_problems">\n\nProblémy se sestavením (dotčený text ve vieweru chybí):\n{problems}</string>
@@ -231,7 +231,7 @@ Soubor lze uložit, ale mezipaměti zarovnání obrazů bude poté nutné znovu 
   <string key="viewer.score"> · {score} %</string>
   <string key="viewer.info.line">{page} · řádek {line}</string>
   <string key="viewer.info.no_line">Žádný řádek.</string>
-  <string key="viewer.stats">{witnesses, plural, one {# svědek} few {# svědci} other {# svědků}} · {lines, plural, one {# základní řádek} few {# základní řádky} other {# základních řádků}} · {variants, plural, one {# varianta} few {# varianty} other {# variant}}</string>
+  <string key="viewer.stats">{witnesses, plural, one {# svědek} few {# svědci} other {# svědků}} · {lines, plural, one {# řádek pivotního svědka} few {# řádky pivotního svědka} other {# řádků pivotního svědka}} · {variants, plural, one {# varianta} few {# varianty} other {# variant}}</string>
   <string key="viewer.stats.text_only">Pouze text, bez svědků · {variants, plural, one {# varianta} few {# varianty} other {# variant}}</string>
   <string key="viewer.toc">Obsah</string>
   <string key="viewer.text.established">Ustavený text (&lt;lem&gt;), jinak {witness}</string>
@@ -287,7 +287,7 @@ Soubor lze uložit, ale mezipaměti zarovnání obrazů bude poté nutné znovu 
   <string key="viewer.note">poznámka</string>
   <string key="console.usage">Použití: {command} cesta/k/project.xml</string>
   <string key="console.viewer_generated">Prohlížeč vygenerován: {path}</string>
-  <string key="console.viewer_stats">Svědci: {witnesses} · základní řádky: {lines}</string>
+  <string key="console.viewer_stats">Svědci: {witnesses} · řádky pivotního svědka: {lines}</string>
   <string key="console.unaligned_lines">{count, plural, one {# řádek pivotního svědka není synchronizován} few {# řádky pivotního svědka nejsou synchronizovány} other {# řádků pivotního svědka není synchronizováno}} s obrázky: jeho zarovnání (JSON) má méně řádků než text (text: {text}, zarovnání: {alignment}).</string>
   <string key="preview.updated.timed.lines">Náhled aktualizován za {elapsed} s · {engine} · {marked}/{paragraphs, plural, one {# upravitelný prvek} few {# upravitelné prvky} other {# upravitelných prvků}} · {lines, plural, one {# klikací řádek} few {# klikací řádky} other {# klikacích řádků}} pivotního svědka.</string>
   <string key="preview.updated.timed.no_lines">Náhled aktualizován za {elapsed} s · {engine} · {marked}/{paragraphs, plural, one {# upravitelný prvek} few {# upravitelné prvky} other {# upravitelných prvků}}. Tento XSLT nevytváří značky řádků pivotního svědka.</string>

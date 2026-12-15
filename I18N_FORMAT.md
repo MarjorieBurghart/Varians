@@ -120,3 +120,11 @@ manoscritto pivot / опорная рукопись). La chaîne `project.witnes
 explique son rôle ; conserver la différence éditoriale explicite dans toutes
 les langues. Les clés de traduction contenant `base` sont des identifiants
 techniques anciens : **ne pas les renommer** ni traduire les métadonnées JSON.
+
+Vérifié par `tests/test_i18n_pivot_terms.py` (V0.9.4.8) : tout texte dont le
+français parle du pivot emploie, dans chaque langue, le terme qui le traduit
+(pivot, Pivot, pivotní, опорный, ピボット) ; aucun texte ne parle de
+manuscrit, de témoin ou de lignes « de base », sauf `project.witness.pivot_tip`,
+qui dit que le pivot ne l'est pas. Le paramètre `temoin-de-base` des scénarios
+de publication garde son nom : il désigne bien le témoin dont l'édition
+imprime le texte.
