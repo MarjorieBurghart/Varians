@@ -866,8 +866,10 @@ def create_portable_project(
 ) -> Path:
     """Crée un projet portable ; la XSLT n'est copiée qu'en mode « file ».
 
-    Le dossier cible doit être absent ou vide. Les ressources de rendu et i18n
-    sont copiées depuis l'installation courante. En mode « builtin », le projet
+    Le dossier cible doit être absent ou vide. Les ressources de rendu sont
+    copiées depuis l'installation courante ; le dossier des traductions du
+    projet est créé vide (V0.9.4.8 : une copie des catalogues masquait les
+    corrections de Varians). En mode « builtin », le projet
     utilise la XSLT de l'application ; il faut donc l'ouvrir avec le logiciel.
     """
     if xslt_mode not in {"builtin", "file"}:
@@ -908,7 +910,10 @@ def create_portable_project(
         shutil.copy2(template_root / "rendering" / filename, rendering_dest / filename)
     if xslt_mode == "file":
         shutil.copy2(template_root / "rendering" / "tei-to-html.xsl", rendering_dest / "tei-to-html.xsl")
-    shutil.copytree(template_root / "i18n", i18n_dest, dirs_exist_ok=True)
+    # Dossier des traductions propres au projet, vide (V0.9.4.8) : on y met
+    # seulement les textes à personnaliser. Une copie des catalogues de
+    # Varians masquerait ses corrections futures (project_translations).
+    i18n_dest.mkdir(parents=True, exist_ok=True)
 
     # Dans un nouveau projet, le comportement historique est de rendre les
     # synchronisations portables. Un brouillon ancien sans mode explicite
