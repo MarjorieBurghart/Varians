@@ -199,6 +199,7 @@ Composants autonomes utilisés par la fenêtre :
 | `image_fetch.py` | téléchargement des images, cache disque |
 | `help_dialogs.py` | aide, dictionnaire latin, « À propos » |
 | `shortcuts.py` | raccourcis selon le système : équivalents du Mac, raccourcis des textes écrits à la manière du Mac, sans Qt |
+| `tei_reference.py` | élément TEI dont la balise contient le curseur, et l'adresse de sa page dans les Guidelines de la TEI (Ctrl+?), sans Qt |
 | `app_context.py` | traductions actives, réglages, projets récents, version |
 | `large_files.py` | fichiers trop volumineux pour l'éditeur : seuil de 20 Mo, fichiers d'une édition (parties incluses), question avant d'ouvrir |
 

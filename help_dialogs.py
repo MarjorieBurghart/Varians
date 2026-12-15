@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 from app_context import APP_VERSION, current_i18n, HERE, tr as _t
 from help_search import Section, search
 from shortcuts import display_html, sequences
+from tei_reference import element_at, element_url
 from text_search import Utf16Positions
 
 
@@ -279,7 +280,41 @@ def _open_external(url: str) -> None:
     QDesktopServices.openUrl(QUrl(url))
 
 
+def _active_xml_editor(window):
+    """L'éditeur XML (source, fragment) où l'on travaille : celui qui a le
+    focus ; le XML source si le focus n'est pas dans un champ de texte (bouton,
+    liste…), comme pour le dictionnaire ; None dans l'aperçu."""
+    editors = [getattr(window, "editor", None)]
+    formatted = getattr(window, "formatted_view", None)
+    if formatted is not None:
+        editors.append(getattr(formatted, "fragment_editor", None))
+    editors = [editor for editor in editors if editor is not None and hasattr(editor, "textCursor")]
+    focus = QApplication.focusWidget()
+    for editor in editors:
+        if focus is not None and (focus is editor or editor.isAncestorOf(focus)):
+            return editor
+    if focus is None or not hasattr(focus, "textCursor"):
+        return editors[0] if editors else None
+    return None
+
+
+def _tei_element_under_cursor(window) -> str | None:
+    """Élément TEI dont la balise contient le curseur de l'éditeur XML actif
+    (``tei_reference.element_at``), ou None."""
+    editor = _active_xml_editor(window)
+    if editor is None:
+        return None
+    text = editor.toPlainText()
+    return element_at(text, Utf16Positions(text).python(editor.textCursor().position()))
+
+
 def _open_latin_dictionary(window) -> None:
+    """Ctrl+? : la page TEI de l'élément quand le curseur est dans sa balise
+    (V0.9.4.8), sinon le dictionnaire latin sur le mot choisi."""
+    name = _tei_element_under_cursor(window)
+    if name:
+        _open_external(element_url(name))
+        return
     query = _selected_text_for_dictionary(window)
     url = "https://www.vocabula.lat/?q=" + quote_plus(query)
     _open_external(url)
