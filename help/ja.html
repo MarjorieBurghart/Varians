@@ -106,10 +106,10 @@ images/  alto/     プロジェクトにコピーしたローカル画像、ALTO
 alignments/        整列ファイル（JSON）
 iiif/local/        IIIF画像のローカルコピー
 rendering/         プレビューのCSS、custom-elements.xml
-i18n/              インターフェースの翻訳
+i18n/              独自の翻訳（最初は空）
 publications/      変換シナリオの結果
 web_output/        Webビューア</pre>
-<p>プロジェクトの <code>i18n/</code> フォルダーには、インターフェースの翻訳のコピーがあり、Variansのものより優先されます。新しいバージョンのVariansの文言を取り入れるには、そのファイルをVariansの <code>i18n/</code> フォルダーのファイルで置き換えてください。</p>
+<p id="project-translations">プロジェクトの <code>i18n/</code> フォルダーは、インターフェースのテキストを独自に変更するためのものです。そこにある <code>fr.xml</code>、<code>en.xml</code> などのファイルには、置き換えるテキストだけを書きます。これらは Varians のテキストより優先されます。新しいプロジェクトでは空のフォルダーが作られます。以前は、プロジェクトの作成時に Varians がすべての翻訳をそこにコピーしていたため、その後の修正がこのコピーに隠されていました（たとえば「Pivot」ではなく「Base」）。そのようなプロジェクトを開くと、Varians は自分の翻訳を使うかどうかを一度だけ尋ねます。使う場合、フォルダーは <code>i18n-ancien-AAAAMMJJ</code> に名前が変わり、何も削除されず、代わりに空のフォルダーが作られます。</p>
 <p id="witness-siglum"><strong>伝本のシグラムと識別子。</strong> <strong>ファイル → プロジェクト設定…</strong> で入力した伝本のシグラムは、その XML 識別子にもなります。<code>&lt;witness&gt;</code> の <code>xml:id</code> であり、<code>@wit</code> と <code>@edRef</code> の参照先です。XML 識別子は文字または「_」で始まり、空白や「/」「:」などの記号を含みません。入力したシグラムがこの規則に従わない場合（「1760」「T 2」）、Variansはそこから有効な識別子を作り、欄の下に表示します。使えない文字はそれぞれ「_」になり、文字で始まらないシグラムには先頭に「_」が付きます。「1760」は <code>_1760</code>、「T 2」は <code>T_2</code> になります。その場合、TEI では <code>wit="#_1760"</code> と書きます。Variansが伝本を名指すところでは、どこでもシグラムが表示されます。シグラムは <code>project.xml</code>（<code>&lt;witness&gt;</code> の <code>siglum</code> 属性）に、またプロジェクトとともに作成された TEI では <code>&lt;idno type="siglum"&gt;</code> に保存されます。</p>
 <pre>&lt;witness xml:id="_1760"&gt;&lt;idno type="siglum"&gt;1760&lt;/idno&gt;Troyes, BM, ms. 1760&lt;/witness&gt;</pre>
 <p>Variansに付属するスタイルシート（プレビュー、校訂版、脚注の校異）とWebビューアは、識別子の代わりにこのシグラムを表示します。後から <strong>ファイル → プロジェクト設定…</strong> で追加した伝本は、校訂版の <code>&lt;listWit&gt;</code> の末尾に同じ形の <code>&lt;witness&gt;</code> を受け取ります。<code>&lt;listWit&gt;</code> がなければ、Variansが作成します（<a href="#no-witness">伝本のないプロジェクト</a> を参照）。設定の保存を確認するダイアログに、追加した内容が示されます。同じ識別子になる二つのシグラム（「T 2」と「T/2」）は共存できません。</p>

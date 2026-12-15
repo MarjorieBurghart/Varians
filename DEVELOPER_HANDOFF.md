@@ -435,7 +435,7 @@ Journal des erreurs (V0.9.4.6). `error_log` (sans Qt) : fichier `varians.log` da
 
 ### `i18n.py`
 
-Charge les catalogues XML `i18n/*.xml`. Les fichiers du projet surchargent les fichiers installés clé par clé. Une clé manquante retombe sur la langue de secours, puis sur la clé elle-même.
+Charge les catalogues XML `i18n/*.xml`. Les fichiers du projet surchargent les fichiers installés clé par clé. Un nouveau projet a un dossier `i18n/` vide (V0.9.4.8) ; une copie complète laissée par une version antérieure, qui masque des corrections, est proposée à la mise de côté à l'ouverture (`project_translations`, `project_translations_ui`, voir `I18N_FORMAT.md`). Une clé manquante retombe sur la langue de secours, puis sur la clé elle-même.
 
 Les variables utilisent `str.format`. Lors de l'ajout d'une clé traduite, conserver exactement les mêmes placeholders (`{count}`, `{path}`, etc.) dans tous les catalogues.
 

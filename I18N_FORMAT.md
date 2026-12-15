@@ -10,13 +10,21 @@ L'éditeur et le viewer web utilisent les mêmes catalogues, stockés dans le do
 
 Chaque fichier XML correspond à une langue.
 
+Les catalogues de Varians (son dossier `i18n/`) sont lus d'abord, puis ceux du
+dossier du projet, prioritaires clé par clé : on y met seulement les textes à
+personnaliser. Un nouveau projet reçoit un dossier vide (V0.9.4.8). Jusqu'en
+V0.9.4.7, Varians y copiait tous ses catalogues ; cette copie masquait ensuite
+ses corrections. À l'ouverture d'un tel projet, `project_translations_ui`
+propose une fois de mettre la copie de côté (`i18n-ancien-AAAAMMJJ`), si elle
+est complète et masque au moins un texte (`project_translations.stale_copy`).
+
 ## Format
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <translations lang="fr" label="Français">
   <string key="toolbar.save">Enregistrer</string>
-  <string key="viewer.stats">{witnesses} témoin(s) · {lines} lignes de base · {variants} variantes</string>
+  <string key="viewer.stats">{witnesses} témoin(s) · {lines} lignes du témoin pivot · {variants} variantes</string>
 </translations>
 ```
 
