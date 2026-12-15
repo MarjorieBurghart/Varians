@@ -24,10 +24,10 @@ ROOT = Path(__file__).resolve().parents[1]
 LANGUAGES = ("fr", "en", "de", "it", "cs", "ru", "ja")
 PIVOT = {"fr": r"(?i)pivot", "en": r"(?i)pivot", "de": r"(?i)pivot", "it": r"(?i)pivot",
          "cs": r"(?i)pivot", "ru": r"(?i)опорн", "ja": r"ピボット"}
-BASE = {"fr": r"(?i)(témoin|manuscrit|texte|ligne)s?\s+de\s+base",
+BASE = {"fr": r"(?i)(témoin|manuscrit|texte|ligne)s?\s+de\s+base|\bde\s+la\s+base\b",
         "en": r"(?i)\bbase[- ](witness|manuscript|text|line)",
         "de": r"(?i)leithandschrift|grundhandschrift|basis(text|zeuge|handschrift|zeile)",
-        "it": r"(?i)(testimone|manoscritto|testo|riga|righe)\s+(di\s+)?base",
+        "it": r"(?i)(testimone|manoscritto|testo|riga|righe|quello)\s+(di\s+)?base",
         "cs": r"(?i)základní\w*\s+(rukopis|svěd|text|řád)",
         "ru": r"(?i)базов\w*\s+(свидет|рукоп|спис|строк|текст)|основн\w*\s+(свидет|рукоп|спис)",
         "ja": r"底本"}
