@@ -1,6 +1,6 @@
 # Varians — dossier de transmission développeur
 
-**Version de référence : 0.9.4.7**
+**Version de référence : 0.9.4.8**
 
 Ce dossier s'est enrichi version après version : les chapitres 1 à 21 décrivent les principes, les contrats et l'architecture ; les sections qui suivent, par fonction et par version, complètent ou précisent ces chapitres (la plus récente fait foi). Repères rapides : `CODE_MAP.md` (carte du code), `docs/DEVELOPPEMENT.md` (installer, tester, construire, publier) et « Historique des versions » ci-dessous.
 
@@ -1078,6 +1078,40 @@ Le panneau RNG ne doit jamais afficher le tableau correspondant à une ancienne 
 Cet historique était tenu dans `README.txt` jusqu’à la version 0.9.3.0, de la plus récente à la plus ancienne ; `README.txt` ne présente plus que le logiciel, son installation et son lancement.
 
 ```text
+VARIANS V0.9.4.8 — ÉCRITURES NON LATINES, MACOS, TERMINOLOGIE DU PIVOT
+
+• Écritures non latines. Dans l'aperçu de la vue XSLT / CSS et dans le
+  viewer web, un paragraphe arabe ou hébreu est orienté de droite à
+  gauche, d'après l'écriture de la plupart de ses lettres (un repère de
+  page latin comme « [12r] » ne décide pas). Option de recherche « à=a »
+  (barre d'outils, menu Rechercher, fragment, aperçu, viewer web) : elle
+  ignore les accents, les voyelles arabes et hébraïques, le tatwil et les
+  formes de pleine et demi-chasse. Ordre des pages par témoin
+  (pageOrder="rtl") pour les livres qui se lisent de droite à gauche :
+  dans une double page, la partie droite vient d'abord. Écriture
+  verticale du texte de lecture du viewer web (chinois, japonais),
+  réglée dans les paramètres du projet. Le format de project.xml ne
+  change pas : les deux attributs sont facultatifs.
+• macOS : les touches de fonction, qui y demandent fn, ont chacune un
+  équivalent (⌘? pour l'aide, ⌘↩ pour le fragment, ⌘G et ⇧⌘G…), et les
+  raccourcis que macOS garde pour lui sont remplacés (⌃ Espace pour
+  compléter, ⌥⌘F pour chercher et remplacer…). L'interface et l'aide
+  écrivent les raccourcis à la manière du Mac, dans les sept langues.
+  Sous Windows et Linux, rien ne change.
+• Terminologie : le témoin qui sert à synchroniser les autres s'appelle
+  « pivot » dans les sept langues ; le tchèque parlait encore de
+  « lignes de base » dans trois messages. Un test le vérifie.
+• Ctrl+? dans la balise d'un élément TEI (par exemple <lb/>), hors de la
+  valeur d'un attribut, ouvre la page de cet élément dans les Guidelines
+  de la TEI ; ailleurs, le dictionnaire latin s'ouvre comme avant.
+• Traductions propres au projet : un nouveau projet reçoit un dossier
+  i18n vide, réservé aux traductions personnalisées. Jusque-là, Varians y
+  copiait tous ses catalogues, ce qui masquait toute correction ultérieure
+  (un ancien projet affichait « Base » au lieu de « Pivot »). À
+  l'ouverture d'un projet qui contient une telle copie, Varians propose
+  une fois de la mettre de côté (dossier renommé
+  i18n-ancien-AAAAMMJJ, rien n'est effacé) ou de la garder.
+
 VARIANS V0.9.4.7 — CODE RÉORGANISÉ ET VÉRIFIÉ
 
 • Aucun changement visible : cette version ne modifie ni l'interface ni

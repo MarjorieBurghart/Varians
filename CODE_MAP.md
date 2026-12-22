@@ -1,4 +1,4 @@
-# Varians — carte rapide du code (V0.9.4.7)
+# Varians — carte rapide du code (V0.9.4.8)
 
 Ce fichier complète `DEVELOPER_HANDOFF.md`. Il sert de repère rapide pendant une intervention.
 
