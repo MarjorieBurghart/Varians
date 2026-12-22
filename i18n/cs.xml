@@ -626,6 +626,7 @@ Přesto uložit?</string>
   <string key="welcome.pi">Vedoucí projektu: Marjorie Burghart</string>
   <string key="welcome.version">Verze {version}</string>
   <string key="welcome.dismiss">Kliknutím kamkoli vstoupíte do editoru.</string>
+  <string key="about.licence">Svobodný software šířený pod licencí GNU GPL verze 3 nebo jakékoli pozdější verze (GPL-3.0-or-later).</string>
   <string key="welcome.no_project">Není otevřen žádný projekt.
 Použijte Soubor &gt; Nový projekt… nebo Soubor &gt; Otevřít projekt…</string>
   <string key="source.visual_wrap">Vizuálně zalamovat dlouhé řádky (pouze zobrazení)</string>

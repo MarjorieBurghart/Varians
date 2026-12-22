@@ -626,6 +626,7 @@
   <string key="welcome.pi">プロジェクト責任者：Marjorie Burghart</string>
   <string key="welcome.version">バージョン {version}</string>
   <string key="welcome.dismiss">任意の場所をクリックしてエディタを開きます。</string>
+  <string key="about.licence">フリーソフトウェア：GNU GPL バージョン 3 またはそれ以降のバージョン（GPL-3.0-or-later）の下で配布されています。</string>
   <string key="welcome.no_project">プロジェクトが開かれていません。
 「ファイル &gt; 新規プロジェクト…」または「ファイル &gt; プロジェクトを開く…」を使用してください。</string>
   <string key="source.visual_wrap">長い行を画面上で折り返す（表示のみ）</string>

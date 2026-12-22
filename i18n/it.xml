@@ -626,6 +626,7 @@ Salvare comunque?</string>
   <string key="welcome.pi">Responsabile del progetto: Marjorie Burghart</string>
   <string key="welcome.version">Versione {version}</string>
   <string key="welcome.dismiss">Fai clic in un punto qualsiasi per accedere all’editor.</string>
+  <string key="about.licence">Software libero, distribuito secondo la licenza GNU GPL, versione 3 o qualsiasi versione successiva (GPL-3.0-or-later).</string>
   <string key="welcome.no_project">Nessun progetto aperto.
 Usa File &gt; Nuovo progetto… oppure File &gt; Apri progetto…</string>
   <string key="source.visual_wrap">A capo automatico visivo delle righe lunghe (solo visualizzazione)</string>

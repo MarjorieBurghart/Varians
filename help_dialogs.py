@@ -406,7 +406,8 @@ def _build_varians_card(parent, include_dismiss_hint=False) -> QFrame:
 class AboutDialog(QDialog):
     """Boîte « À propos… » (menu Aide) : la carte de Varians de l'écran
     d'accueil (logo, nom, version, institutions), sans l'indication pour la
-    masquer, et un bouton de fermeture."""
+    masquer, la licence de Varians (signalement n° 63) et un bouton de
+    fermeture."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -416,6 +417,10 @@ class AboutDialog(QDialog):
         root.setContentsMargins(18, 18, 18, 18)
         root.addStretch(1)
         root.addWidget(_build_varians_card(self, False), 0, Qt.AlignmentFlag.AlignCenter)
+        licence = QLabel(_t("about.licence"), self)
+        licence.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        licence.setWordWrap(True)
+        root.addWidget(licence)
         root.addStretch(1)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, parent=self)
         buttons.rejected.connect(self.reject)

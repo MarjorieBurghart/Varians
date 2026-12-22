@@ -626,6 +626,7 @@
   <string key="welcome.pi">Руководитель проекта: Marjorie Burghart</string>
   <string key="welcome.version">Версия {version}</string>
   <string key="welcome.dismiss">Щёлкните в любом месте, чтобы перейти к редактору.</string>
+  <string key="about.licence">Свободное программное обеспечение, распространяемое на условиях GNU GPL версии 3 или любой более поздней версии (GPL-3.0-or-later).</string>
   <string key="welcome.no_project">Проект не открыт.
 Используйте Файл &gt; Новый проект… или Файл &gt; Открыть проект…</string>
   <string key="source.visual_wrap">Переносить длинные строки визуально (только отображение)</string>

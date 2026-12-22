@@ -614,6 +614,7 @@ Enregistrer quand même ?</string>
   <string key="welcome.pi">Responsable du projet : Marjorie Burghart</string>
   <string key="welcome.version">Version {version}</string>
   <string key="welcome.dismiss">Cliquez n’importe où pour accéder à l’éditeur.</string>
+  <string key="about.licence">Logiciel libre, distribué sous la licence GNU GPL, version 3 ou toute version ultérieure (GPL-3.0-or-later).</string>
   <string key="welcome.no_project">Aucun projet n’est ouvert.
 Utilisez Fichier &gt; Nouveau projet… ou Fichier &gt; Ouvrir un projet…</string>
   <string key="source.visual_wrap">Retour automatique à la ligne (affichage uniquement)</string>

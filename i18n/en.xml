@@ -614,6 +614,7 @@ Save anyway?</string>
   <string key="welcome.pi">Principal Investigator: Marjorie Burghart</string>
   <string key="welcome.version">Version {version}</string>
   <string key="welcome.dismiss">Click anywhere to enter the editor.</string>
+  <string key="about.licence">Free software, distributed under the GNU GPL, version 3 or any later version (GPL-3.0-or-later).</string>
   <string key="welcome.no_project">No project is open.
 Use File &gt; New project… or File &gt; Open project…</string>
   <string key="source.visual_wrap">Wrap long lines visually (display only)</string>

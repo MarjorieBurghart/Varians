@@ -48,3 +48,28 @@ def test_the_help_states_the_licence(language):
     text = (ROOT / "help" / f"{language}.html").read_text(encoding="utf-8")
     presentation = text[text.index('id="presentation"'):text.index('id="quickstart"')]
     assert re.search(r'<h3 id="licence">[^<]+</h3>\s*<p>[^<]*GNU GPL', presentation), language
+
+
+def test_the_readme_gives_the_spdx_identifier_and_the_licences_of_the_resources():
+    """Signalement n° 63 : identifiant SPDX, et ce que la licence couvre parmi
+    les ressources livrées. Les fichiers de Varians (code, feuilles XSLT de
+    rendering/, viewer web, aide, traductions, icônes) sont sous GPL ; les
+    ressources de tiers gardent leur licence ; les logos des institutions ne
+    sont pas sous licence libre."""
+    readme = (ROOT / "README.txt").read_text(encoding="utf-8")
+    section = readme[readme.index("\nLICENCE\n-------"):]
+    section = section[:section.index("\nSIGNALER UN PROBLÈME")]
+    assert "SPDX" in section and "GPL-3.0-or-later" in section
+    for words in ("rendering/", "web_viewer/", "help/", "i18n/",
+                  "resources/tei-stylesheets", "resources/schxslt2", "resources/templates/tei",
+                  "resources/schemas/schematron", "resources/schemas/xslt30", "ciham.png", "cnrs.png"):
+        assert words in section, words
+
+
+def test_the_about_box_text_names_the_licence_in_each_language():
+    import xml.etree.ElementTree as ET
+    for language in LANGUAGES:
+        root = ET.parse(ROOT / "i18n" / f"{language}.xml").getroot()
+        texts = {node.get("key"): node.text or "" for node in root.iter("string")}
+        assert "GNU GPL" in texts.get("about.licence", ""), language
+        assert "GPL-3.0-or-later" in texts["about.licence"], language

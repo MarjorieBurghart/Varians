@@ -626,6 +626,7 @@ Trotzdem speichern?</string>
   <string key="welcome.pi">Projektleitung: Marjorie Burghart</string>
   <string key="welcome.version">Version {version}</string>
   <string key="welcome.dismiss">Klicken Sie an eine beliebige Stelle, um den Editor zu öffnen.</string>
+  <string key="about.licence">Freie Software unter der GNU GPL, Version 3 oder jeder späteren Version (GPL-3.0-or-later).</string>
   <string key="welcome.no_project">Kein Projekt geöffnet.
 Verwenden Sie Datei &gt; Neues Projekt… oder Datei &gt; Projekt öffnen…</string>
   <string key="source.visual_wrap">Lange Zeilen visuell umbrechen (nur Anzeige)</string>
