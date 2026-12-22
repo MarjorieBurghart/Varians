@@ -32,10 +32,12 @@ def _history_entry(version):
 
 def test_the_version_history_tells_what_the_current_version_brings():
     """0.9.4.8 : écritures non latines, raccourcis du Mac, terminologie du
-    pivot, page TEI de l'élément, traductions propres au projet, en tête."""
+    pivot, page TEI de l'élément, traductions propres au projet, licence
+    GNU GPL, en tête."""
     entry = _history_entry(CURRENT_VERSION)
     for words in ("arabe", "hébreu", "droite à gauche", "à=a", "pageOrder", "verticale", "macOS", "⌘",
-                  "pivot", "tchèque", "Ctrl+?", "Guidelines", "Base", "i18n-ancien-AAAAMMJJ"):
+                  "pivot", "tchèque", "Ctrl+?", "Guidelines", "Base", "i18n-ancien-AAAAMMJJ", "GNU GPL",
+                  "LICENSE"):
         assert words in entry, words
 
 

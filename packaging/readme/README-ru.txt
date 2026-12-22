@@ -79,6 +79,10 @@ Linux (64 бита x86; Ubuntu 22.04, Debian 12, Fedora 36 или новее)
 
 КОМПОНЕНТЫ
 ----------
+Varians — свободное программное обеспечение, распространяемое на условиях
+GNU GPL версии 3 или (по вашему выбору) любой более поздней версии; её текст
+находится в licences/GPL-3.0.txt.
+
 В составе Varians: Python (лицензия PSF); Qt и PySide6 (LGPL v3: отдельные
 заменяемые библиотеки; исходный код на https://code.qt.io); lxml, libxml2 и
 libxslt (BSD, MIT); Saxon HE (saxonche, MPL 2.0); certifi (MPL 2.0); TEI

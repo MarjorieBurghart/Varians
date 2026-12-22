@@ -52,6 +52,14 @@ déposez son project.xml sur generer_viewer_web.bat, ou
   python -m web_viewer.generator chemin/vers/project.xml
 
 
+LICENCE
+-------
+Varians est un logiciel libre, distribué sous la licence GNU GPL, version 3
+ou (à votre choix) toute version ultérieure : voir le fichier LICENSE. Les
+composants livrés avec la version prête à l'emploi (Python, Qt et PySide6,
+lxml, Saxon HE…) gardent leur propre licence ; leurs textes sont dans
+packaging/licences/ et le LISEZMOI de l'archive les nomme.
+
 SIGNALER UN PROBLÈME
 --------------------
 Sur GitHub, « New issue » ▸ « Signaler un problème / Report a problem » :

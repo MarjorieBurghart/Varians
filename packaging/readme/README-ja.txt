@@ -82,6 +82,10 @@ Varians をアンインストールするには、このフォルダー（また
 
 構成要素
 --------
+Varians はフリーソフトウェアであり、GNU GPL バージョン 3 または（任意で）
+それ以降のバージョンの下で配布されています。ライセンス本文は
+licences/GPL-3.0.txt にあります。
+
 Varians には次のものが含まれます：Python（PSF ライセンス）、Qt と PySide6
 （LGPL v3。差し替え可能な独立したライブラリ。ソースは https://code.qt.io）、
 lxml、libxml2、libxslt（BSD、MIT）、Saxon HE（saxonche、MPL 2.0）、

@@ -1111,6 +1111,12 @@ VARIANS V0.9.4.8 — ÉCRITURES NON LATINES, MACOS, TERMINOLOGIE DU PIVOT
   l'ouverture d'un projet qui contient une telle copie, Varians propose
   une fois de la mettre de côté (dossier renommé
   i18n-ancien-AAAAMMJJ, rien n'est effacé) ou de la garder.
+• Licence : Varians est un logiciel libre, distribué sous la licence
+  GNU GPL, version 3 ou toute version ultérieure (fichier LICENSE à la racine,
+  licences/GPL-3.0.txt dans les archives ; README, LISEZMOI ×7 et aide ×7
+  le disent). Licence approuvée par l'OSI, ce qui permet de demander la
+  signature gratuite de SignPath Foundation, et autorisée pour le code des
+  administrations françaises.
 
 VARIANS V0.9.4.7 — CODE RÉORGANISÉ ET VÉRIFIÉ
 

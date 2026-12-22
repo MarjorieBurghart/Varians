@@ -76,6 +76,9 @@ the interface (View → Language).
 
 COMPONENTS
 ----------
+Varians is free software, distributed under the GNU GPL, version 3 or (at
+your option) any later version; its text is in licences/GPL-3.0.txt.
+
 Varians comes with: Python (PSF license); Qt and PySide6 (LGPL v3: separate
 libraries, which can be replaced; sources at https://code.qt.io); lxml, libxml2 and libxslt (BSD, MIT); Saxon HE
 (saxonche, MPL 2.0); certifi (MPL 2.0); the TEI Stylesheets (CC BY-SA 3.0 or
