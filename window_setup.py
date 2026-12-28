@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 
 from project_config import has_line_synchronization
 from resource_state import primary_sync_line_count, secondary_sync_link_count
+from shortcuts import sequences
 from app_context import _settings, call_later, tr as _t
 from formatted_view import FormattedEditionWidget
 from manuscript_panel import ManuscriptPanel
@@ -173,7 +174,7 @@ class WindowSetupMixin:
         self.editor.addAction(self.source_wrap_element_action)
 
         self.source_completion_action = QAction(_t("completion.action"), self.editor)
-        self.source_completion_action.setShortcut(QKeySequence("Ctrl+Space"))
+        self.source_completion_action.setShortcuts([QKeySequence(s) for s in sequences("completion")])
         self.source_completion_action.setShortcutContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self.source_completion_action.triggered.connect(lambda: self.show_rng_completion(self.editor))
         self.editor.addAction(self.source_completion_action)

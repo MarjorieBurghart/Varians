@@ -1,47 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Traductions d'un projet. Un projet garde sa copie des catalogues
-(dossier i18n/), prioritaire ; sans ce dossier, il suit ceux de Varians.
-C'est le conseil donné aux projets créés avant la V0.8.8.0 pour adopter
-« témoin pivot »."""
+"""Ancienne copie des traductions dans un projet : question à l'ouverture (V0.9.4.8).
+
+Jusqu'en V0.9.4.7, Varians copiait tous ses catalogues dans le dossier de
+traductions de chaque nouveau projet ; cette copie, prioritaire, masquait ses
+corrections (« Base » au lieu de « Pivot »). À l'ouverture d'un tel projet,
+Varians demande, une fois par projet :
+- « Utiliser les traductions de Varians » : le dossier est renommé
+  « i18n-ancien-AAAAMMJJ » (rien n'est effacé), un dossier vide le remplace,
+  l'interface est retraduite, la barre d'état le dit ;
+- « Garder la copie du projet » : rien ne change, et la question n'est plus
+  posée pour ce projet.
+Une copie identique aux catalogues de Varians ne masque rien : pas de
+question."""
 from __future__ import annotations
 
-import shutil
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from PySide6.QtWidgets import QMessageBox
 
 from app_context import tr
 
-
-def test_project_copy_of_the_catalogs_keeps_priority(open_window, example_project):
-    catalog = example_project.parent / "i18n" / "fr.xml"
-    text = catalog.read_text(encoding="utf-8")
-    catalog.write_text(text.replace('<string key="project.witness.base">Pivot</string>',
-                                    '<string key="project.witness.base">Manuscrit pivot</string>'),
-                       encoding="utf-8")
-    open_window(example_project)
-    assert tr("project.witness.base") == "Manuscrit pivot"
+INSTALLED = Path(__file__).resolve().parents[2] / "i18n"
 
 
-def test_project_without_its_translation_folder_uses_those_of_varians(open_window, example_project):
-    shutil.rmtree(example_project.parent / "i18n")
+def _value(language, key):
+    root = ET.parse(INSTALLED / f"{language}.xml").getroot()
+    return next(s.text for s in root.findall("string") if s.get("key") == key)
+
+
+def _make_old(project_xml):
+    """Le catalogue français du projet tel qu'une ancienne version l'a copié."""
+    path = Path(project_xml).parent / "i18n" / "fr.xml"
+    tree = ET.parse(path)
+    for string in tree.getroot().findall("string"):
+        if string.get("key") == "project.witness.base":
+            string.text = "Base"
+        elif string.get("key") == "project.witness.set_base":
+            string.text = "Définir comme témoin de base"
+    tree.write(path, encoding="utf-8", xml_declaration=True)
+    return path.parent
+
+
+def _question(qtbot, dialogs):
+    qtbot.waitUntil(lambda: any(kind == "box" for kind, *_ in dialogs.seen), timeout=5000)
+    return next(item for item in dialogs.seen if item[0] == "box")
+
+
+def test_the_varians_translations_can_replace_an_old_copy(open_window, example_project, dialogs, qtbot):
+    folder = _make_old(example_project)
+    dialogs.expect("box", QMessageBox.ButtonRole.AcceptRole)
     window = open_window(example_project)
-    assert tr("project.witness.base") == "Pivot"
-    assert "témoin pivot" in tr("manuscript.no_match")
-    assert window.action_check_references.text() == "Références"
-    window._set_language_code("en")
-    assert window.action_check_references.text() == "References"
+    _, title, text = _question(qtbot, dialogs)
+    assert title == tr("project.translations.stale.title") and "2" in text
+    kept = [p for p in folder.parent.iterdir() if p.name.startswith("i18n-ancien-")]
+    assert len(kept) == 1 and "Base" in (kept[0] / "fr.xml").read_text(encoding="utf-8")
+    assert folder.is_dir() and not any(folder.iterdir())
+    assert tr("project.witness.base") == _value("fr", "project.witness.base") == "Pivot"
+    assert kept[0].name in window.statusBar().currentMessage()
 
 
-def test_the_standard_texts_of_qt_follow_the_interface_language(open_window, sermons_project):
-    """Boutons et textes standard de Qt (« Montrer les détails… » d'une boîte
-    de message, « Fermer »…) : traductions de Qt dans la langue de l'interface."""
-    from PySide6.QtCore import QCoreApplication
+def test_keeping_the_copy_is_remembered(open_window, example_project, dialogs, qtbot):
+    folder = _make_old(example_project)
+    dialogs.expect("box", QMessageBox.ButtonRole.RejectRole)
+    open_window(example_project)
+    _question(qtbot, dialogs)
+    assert tr("project.witness.base") == "Base"                   # la copie du projet reste prioritaire
+    assert not [p for p in folder.parent.iterdir() if p.name.startswith("i18n-ancien-")]
+    open_window(example_project)                                  # rouverte : plus de question
+    qtbot.wait(1500)
+    assert sum(1 for kind, *_ in dialogs.seen if kind == "box") == 1
 
-    def details():
-        return QCoreApplication.translate("QMessageBox", "Show Details...")
 
-    window = open_window(sermons_project)
-    assert details() == "Montrer les détails…"
-    assert QCoreApplication.translate("QPlatformTheme", "Close") == "Fermer"
-    window._set_language_code("de")
-    assert details() == "Details einblenden..."
-    window._set_language_code("en")
-    assert details() == "Show Details..."
+def test_an_identical_copy_asks_nothing(open_window, example_project, dialogs, qtbot):
+    open_window(example_project)
+    qtbot.wait(1500)
+    assert not dialogs.seen

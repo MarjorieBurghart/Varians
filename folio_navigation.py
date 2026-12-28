@@ -74,12 +74,14 @@ def facsimile_surfaces(xml_text: str, markup: str | None = None) -> dict | None:
 
 
 def folios_for_witness(xml_text: str, witness_id: str, surface_ids,
-                       default_labels=None, surfaces=None) -> list[Folio]:
+                       default_labels=None, surfaces=None, page_order: str = "ltr") -> list[Folio]:
     """Parcours dans l'ordre physique des surfaces configurées pour CE témoin.
 
     Les surfaces et leurs zones viennent du ``<facsimile>`` (voir
     ``facsimile_surfaces`` ; ``surfaces`` : déjà lues, pour plusieurs
-    témoins).
+    témoins). Avec ``page_order="rtl"`` (V0.9.4.8 : livre qui se lit de
+    droite à gauche), les parties d'une double page vont de la plus à droite
+    à la plus à gauche ; sinon, dans l'ordre de leurs ``<zone>``.
     """
     ids = [str(s) for s in surface_ids if s]
     labels = default_labels or {}
@@ -107,6 +109,8 @@ def folios_for_witness(xml_text: str, witness_id: str, surface_ids,
                 except (ValueError, KeyError, OverflowError):
                     continue
                 zones.append(Folio(zid, sid, name, (x1, y1, x2-x1, y2-y1)))
+        if zones and page_order == "rtl":
+            zones.sort(key=lambda folio: -folio.region[0])
         if zones:
             # A physical image has two logical folios; it remains available
             # separately as a full-page preview, not an extra physical image.

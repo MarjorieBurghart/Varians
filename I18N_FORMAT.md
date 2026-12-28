@@ -10,13 +10,21 @@ L'éditeur et le viewer web utilisent les mêmes catalogues, stockés dans le do
 
 Chaque fichier XML correspond à une langue.
 
+Les catalogues de Varians (son dossier `i18n/`) sont lus d'abord, puis ceux du
+dossier du projet, prioritaires clé par clé : on y met seulement les textes à
+personnaliser. Un nouveau projet reçoit un dossier vide (V0.9.4.8). Jusqu'en
+V0.9.4.7, Varians y copiait tous ses catalogues ; cette copie masquait ensuite
+ses corrections. À l'ouverture d'un tel projet, `project_translations_ui`
+propose une fois de mettre la copie de côté (`i18n-ancien-AAAAMMJJ`), si elle
+est complète et masque au moins un texte (`project_translations.stale_copy`).
+
 ## Format
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <translations lang="fr" label="Français">
   <string key="toolbar.save">Enregistrer</string>
-  <string key="viewer.stats">{witnesses} témoin(s) · {lines} lignes de base · {variants} variantes</string>
+  <string key="viewer.stats">{witnesses} témoin(s) · {lines} lignes du témoin pivot · {variants} variantes</string>
 </translations>
 ```
 
@@ -120,3 +128,11 @@ manoscritto pivot / опорная рукопись). La chaîne `project.witnes
 explique son rôle ; conserver la différence éditoriale explicite dans toutes
 les langues. Les clés de traduction contenant `base` sont des identifiants
 techniques anciens : **ne pas les renommer** ni traduire les métadonnées JSON.
+
+Vérifié par `tests/test_i18n_pivot_terms.py` (V0.9.4.8) : tout texte dont le
+français parle du pivot emploie, dans chaque langue, le terme qui le traduit
+(pivot, Pivot, pivotní, опорный, ピボット) ; aucun texte ne parle de
+manuscrit, de témoin ou de lignes « de base », sauf `project.witness.pivot_tip`,
+qui dit que le pivot ne l'est pas. Le paramètre `temoin-de-base` des scénarios
+de publication garde son nom : il désigne bien le témoin dont l'édition
+imprime le texte.

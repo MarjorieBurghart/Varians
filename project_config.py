@@ -98,6 +98,9 @@ class WitnessConfig:
     # V0.9.2.8.2 : sigle saisi, quand il n'est pas un identifiant XML valide
     # (``id`` en est alors tiré, voir witness_ids) ; vide sinon.
     siglum: str = ""
+    # V0.9.4.8 : ordre des pages du livre, ``ltr`` ou ``rtl`` (arabe, hébreu,
+    # japonais… : la partie droite d'une double page d'abord ; @pageOrder).
+    page_order: str = "ltr"
 
     @property
     def is_base(self) -> bool:
@@ -265,6 +268,9 @@ class ProjectConfig:
     # Texte établi (V0.9.3.1) : leçons hors <lem> surlignées au départ
     # (<webViewer highlightNonLem="true">) ; le lecteur le change dans l'en-tête.
     web_highlight_nonlem: bool = False
+    # Écriture verticale du texte de lecture du viewer web (V0.9.4.8 ;
+    # chinois, japonais) : <webViewer writingMode="vertical">.
+    web_vertical: bool = False
     # Vues nommées de l'édition (V0.9.4.4), en plus de celle du projet
     # (<rendering>) : <edition><view …/></edition>.
     edition_views: tuple[ViewConfig, ...] = ()
@@ -512,6 +518,7 @@ def load_project(path: str | Path) -> ProjectConfig:
         web_text_mode = "established"
     web_text_witness = (web_el.get("textWitness") or "").strip() if web_el is not None else ""
     web_highlight_nonlem = web_el is not None and (web_el.get("highlightNonLem") or "").strip() == "true"
+    web_vertical = web_el is not None and (web_el.get("writingMode") or "").strip() == "vertical"
 
     schema_mode, schema, schema_type = _parse_schema(root, root_dir)
 
@@ -528,6 +535,7 @@ def load_project(path: str | Path) -> ProjectConfig:
             raise _missing_attribute("<witness>", 'id="…"')
         siglum = (w.get("siglum") or "").strip()
         label = (w.get("label") or siglum or wid).strip()
+        page_order = "rtl" if (w.get("pageOrder") or "").strip().lower() == "rtl" else "ltr"
         raw_alignment = (w.get("alignment") or "").strip()
         if raw_alignment:
             alignment = _resolve(root_dir, raw_alignment, f"alignments/{wid}.json")
@@ -626,7 +634,7 @@ def load_project(path: str | Path) -> ProjectConfig:
             wid, label, alignment, role, image_source_type, image_source_value, tuple(image_files),
             alto_source_type, tuple(alto_files), iiif_local_copy, iiif_web_local_copy, iiif_download_scope,
             iiif_selection_mode, iiif_selected_canvases, iiif_ocr_links, iiif_page_links,
-            siglum if siglum != wid else "",
+            siglum if siglum != wid else "", page_order,
         ))
 
     # Un projet peut n'avoir encore aucun témoin : ils s'ajoutent
@@ -654,7 +662,7 @@ def load_project(path: str | Path) -> ProjectConfig:
             w.alto_source_type, w.alto_files,
             w.iiif_local_copy, w.iiif_web_local_copy, w.iiif_download_scope,
             w.iiif_selection_mode, w.iiif_selected_canvases, w.iiif_ocr_links, w.iiif_page_links,
-            w.siglum,
+            w.siglum, w.page_order,
         )
         for w in witnesses
     ]
@@ -671,6 +679,7 @@ def load_project(path: str | Path) -> ProjectConfig:
         web_text_mode=web_text_mode,
         web_text_witness=web_text_witness,
         web_highlight_nonlem=web_highlight_nonlem,
+        web_vertical=web_vertical,
         edition_views=_parse_views(edition_el),
         translations_dir=translations_dir,
         language=language,

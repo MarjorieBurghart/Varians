@@ -13,6 +13,15 @@ Les remplacements ne se chevauchent pas. Un texte de remplacement est mis
 tel quel en recherche littérale ; avec une expression régulière, il peut
 reprendre ses groupes (``\\1``, ``\\g<nom>``) et écrire ``\\n``.
 
+Option « Ignorer les diacritiques » (V0.9.4.8, ``ignore_marks``), en
+recherche simple : le texte et le texte cherché sont comparés repliés
+(``fold``) : décomposés (NFKD, qui ramène aussi les formes pleine chasse et
+demi-chasse aux formes ordinaires), sans leurs signes diacritiques (voyelles
+arabes, points-voyelles hébreux, accents, dakuten japonais…) ni le tatwil
+arabe. L'occurrence est rendue sur le texte d'origine, avec les signes qui
+suivent sa dernière lettre. Avec une expression régulière, l'option est sans
+effet : l'expression décide seule (et ses groupes restent ceux du texte).
+
 Les positions sont celles de Python (une par caractère). Qt compte en
 UTF-16 : un caractère au-delà de U+FFFF y occupe deux positions
 (``Utf16Positions`` passe des unes aux autres).
@@ -20,6 +29,7 @@ UTF-16 : un caractère au-delà de U+FFFF y occupe deux positions
 from __future__ import annotations
 
 import re
+import unicodedata
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 
@@ -29,10 +39,44 @@ _ASTRAL = re.compile("[\U00010000-\U0010FFFF]")
 
 @dataclass(frozen=True)
 class SearchOptions:
-    """Options d'une recherche : « Respecter la casse » et « Expressions
-    régulières »."""
+    """Options d'une recherche : « Respecter la casse », « Expressions
+    régulières » et « Ignorer les diacritiques » (V0.9.4.8 ; recherche
+    simple seulement)."""
     case_sensitive: bool = False
     regex: bool = False
+    ignore_marks: bool = False
+
+
+# Effacé aussi quand on ignore les diacritiques : le tatwil (allongement arabe).
+_ERASED = frozenset("\u0640")
+
+
+def _vanishes(char: str) -> bool:
+    """Vrai si *char* disparaît du texte replié (diacritique, tatwil)."""
+    return char in _ERASED or all(unicodedata.category(part) == "Mn"
+                                  for part in unicodedata.normalize("NFKD", char))
+
+
+def fold(text: str, marks: bool = True, skip: str = "") -> tuple[str, list[int]]:
+    """``(texte replié, origine)`` : *text* sans les caractères de *skip* et,
+    avec *marks*, décomposé (NFKD) sans ses diacritiques ni le tatwil ;
+    ``origine[i]`` est la position, dans *text*, du caractère qui a donné le
+    i-ème caractère replié."""
+    out, origin = [], []
+    for index, char in enumerate(text):
+        if char in skip:
+            continue
+        if not marks:
+            out.append(char)
+            origin.append(index)
+            continue
+        if char in _ERASED:
+            continue
+        for part in unicodedata.normalize("NFKD", char):
+            if unicodedata.category(part) != "Mn":
+                out.append(part)
+                origin.append(index)
+    return "".join(out), origin
 
 
 class SearchError(ValueError):
@@ -59,10 +103,16 @@ def compile_search(query: str, options: SearchOptions) -> re.Pattern:
         raise SearchError("pattern_invalid", str(exc)) from exc
 
 
-def find_spans(text: str, query: str, options: SearchOptions = SearchOptions()) -> list[tuple[int, int]]:
-    """Les occurrences ``(début, fin)`` de *query* dans *text*."""
+def find_spans(text: str, query: str, options: SearchOptions = SearchOptions(), *,
+               skip: str = "") -> list[tuple[int, int]]:
+    """Les occurrences ``(début, fin)`` de *query* dans *text*. Les
+    caractères de *skip* sont invisibles à la recherche (l'aperçu y met le
+    U+2060 des mots coupés par une ligne)."""
     if not query:
         return []
+    marks = options.ignore_marks and not options.regex
+    if marks or skip:
+        return _folded_spans(text, query, options, marks, skip)
     pattern = compile_search(query, options)
     if options.regex:
         return [match.span() for match in pattern.finditer(text) if match.end() > match.start()]
@@ -74,11 +124,32 @@ def find_spans(text: str, query: str, options: SearchOptions = SearchOptions()) 
     return spans
 
 
+def _folded_spans(text, query, options, marks, skip):
+    """``find_spans`` sur les textes repliés (``fold``), rendue sur *text* :
+    une occurrence s'étend aux diacritiques qui suivent sa dernière lettre."""
+    folded, origin = fold(text, marks, skip)
+    wanted, _origin = fold(query, marks, skip)
+    if not wanted:
+        return []
+    plain = SearchOptions(case_sensitive=options.case_sensitive, regex=options.regex)
+    spans = []
+    for start, end in find_spans(folded, wanted, plain):
+        first, last = origin[start], origin[end - 1] + 1
+        while marks and last < len(text) and _vanishes(text[last]) and text[last] not in skip:
+            last += 1
+        if not spans or spans[-1] != (first, last):
+            spans.append((first, last))
+    return spans
+
+
 def match_at(text: str, start: int, end: int, query: str, options: SearchOptions):
     """La correspondance de *query* qui occupe exactement ``text[start:end]``,
-    ou None (l'occurrence surlignée a changé, ou n'est plus à sa place)."""
+    ou None (l'occurrence surlignée a changé, ou n'est plus à sa place).
+    Sans diacritiques (recherche simple) : True plutôt qu'une correspondance."""
     if not query or not 0 <= start < end <= len(text):
         return None
+    if options.ignore_marks and not options.regex:
+        return True if (0, end - start) in find_spans(text[start:end], query, options) else None
     # Dans tout le texte : ^, $ et \b voient ce qui entoure l'occurrence.
     match = compile_search(query, options).match(text, start)
     return match if match is not None and match.end() == end else None
@@ -103,6 +174,13 @@ def replacements(text: str, query: str, template: str,
     l'ordre du texte."""
     if not query:
         return []
+    if options.ignore_marks and not options.regex:
+        edits, last = [], 0
+        for start, end in find_spans(text, query, options):
+            if start >= last:
+                edits.append((start, end, template))
+                last = end
+        return edits
     pattern = compile_search(query, options)
     return [(match.start(), match.end(), replacement_for(match, template, options))
             for match in pattern.finditer(text) if match.end() > match.start()]

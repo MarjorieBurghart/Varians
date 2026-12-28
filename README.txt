@@ -1,4 +1,4 @@
-VARIANS V0.9.4.7 — ÉDITEUR XML TEI POUR L'ECDOTIQUE
+VARIANS V0.9.4.8 — ÉDITEUR XML TEI POUR L'ECDOTIQUE
 
 Varians est un éditeur XML pour l'édition critique de textes transmis par des
 manuscrits, encodés en TEI. Il réunit dans une même fenêtre la transcription,
@@ -51,6 +51,30 @@ Le viewer web d'un projet peut aussi être produit sans ouvrir Varians :
 déposez son project.xml sur generer_viewer_web.bat, ou
   python -m web_viewer.generator chemin/vers/project.xml
 
+
+LICENCE
+-------
+Varians est un logiciel libre, distribué sous la licence GNU GPL, version 3
+ou (à votre choix) toute version ultérieure : voir le fichier LICENSE.
+Identifiant SPDX : GPL-3.0-or-later.
+
+La licence couvre les fichiers de Varians : le code Python, les feuilles
+XSLT et la CSS de rendering/, le viewer web (web_viewer/), l'aide (help/),
+les traductions (i18n/), le modèle de projet et les icônes de
+resources/. Les ressources de tiers livrées avec Varians gardent leur
+licence, notée à côté d'elles :
+• resources/tei-stylesheets : TEI Stylesheets (CC BY-SA 3.0 ou BSD) ;
+• resources/templates/tei : modèles du TEI Consortium (CC BY 3.0 et BSD,
+  LICENCE.txt) ;
+• resources/schxslt2 : SchXslt2 (MIT, en tête de transpile.xsl) ;
+• resources/schemas/schematron : schéma ISO Schematron (notice de l'ISO/IEC
+  en tête du fichier) ;
+• resources/schemas/xslt30 : schéma XSLT 3.0 (BSD, Innovimax).
+Les logos resources/ciham.png et resources/cnrs.png appartiennent à leurs
+institutions : ils ne sont pas sous licence libre. La version prête à
+l'emploi contient aussi Python, Qt et PySide6, lxml, Saxon HE… : leurs
+licences sont dans le dossier licences de l'archive, et le LISEZMOI les
+nomme.
 
 SIGNALER UN PROBLÈME
 --------------------

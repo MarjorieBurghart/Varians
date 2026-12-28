@@ -20,3 +20,7 @@ La fonction `normalize(value, options)` applique la minuscule et éventuellement
 ## Addendum V0.8.5.26.1 (14 octobre 2026)
 
 La case globale « Graphies médiévales » a été supprimée ; le moteur fonctionne en mode exact si u/v, i/j et c/t sont tous désactivés, et en mode médiéval pour les équivalences individuelles cochées, sans contrôle supplémentaire. Voir `PASSATION_V0_8_5_26_1.md`.
+
+## Diacritiques et chasse (V0.9.4.8)
+
+Case « à=a » (`searchMarks`) à côté de u/v, i/j et c/t : `normalize(options.marks)` compare les textes décomposés (NFKD, qui ramène aussi les formes pleine chasse et demi-chasse) sans leurs signes diacritiques (`\p{Mn}`) ni le tatwil, comme `text_search.fold` dans Varians ; l'occurrence garde les signes qui suivent sa dernière lettre.

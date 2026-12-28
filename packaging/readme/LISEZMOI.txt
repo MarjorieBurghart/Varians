@@ -80,6 +80,10 @@ langue de l'interface (Affichage → Langue).
 
 COMPOSANTS
 ----------
+Varians est un logiciel libre, distribué sous la licence GNU GPL, version 3
+ou (à votre choix) toute version ultérieure ; son texte est dans
+licences/GPL-3.0.txt.
+
 Varians est livré avec : Python (licence PSF) ; Qt et PySide6 (LGPL v3 :
 bibliothèques distinctes, que l'on peut remplacer ; sources sur
 https://code.qt.io) ; lxml, libxml2 et libxslt (BSD,
