@@ -8,7 +8,9 @@ le système où il est lancé (Windows, macOS ou Linux) :
    (traductions, aide, ressources, processus de validation et de
    transformation lxml et Saxon, projet ouvert dans la fenêtre) ; la
    construction échoue si elle n'est pas entièrement réussie, ou si elle a
-   laissé des fichiers dans le dossier ;
+   laissé des fichiers dans le dossier ; sous Windows, elle échoue aussi si
+   ``Varians.exe`` ne porte pas son nom et sa version (ressource VERSIONINFO,
+   ``windows_version.py``), qu'exige la signature par SignPath ;
 4. à côté de Varians, le LISEZMOI dans les sept langues
    (``packaging/readme/``) et les textes des licences (``licences/``) ;
 5. archive ``Varians-<version>-<plateforme>.zip`` (liens symboliques et
@@ -205,6 +207,24 @@ def self_test(executable, report_path) -> list:
     return problems
 
 
+def windows_version_problems(executable, version, run=subprocess.run) -> list:
+    """Sous Windows : le nom du produit et les versions inscrits dans
+    l'exécutable construit (ressource VERSIONINFO, ``windows_version.py``),
+    lus par PowerShell. Rend les problèmes ; liste vide si tout va bien."""
+    script = ("(Get-Item -LiteralPath $env:VARIANS_EXECUTABLE).VersionInfo | "
+              "Select-Object ProductName, ProductVersion, FileVersion | ConvertTo-Json")
+    environment = dict(os.environ, VARIANS_EXECUTABLE=str(executable))
+    completed = run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script], env=environment,
+                    capture_output=True, text=True, timeout=120)
+    name = Path(executable).name
+    if completed.returncode != 0:
+        return [f"{name} : informations de version illisibles ({completed.stderr.strip()[-500:]})"]
+    found = json.loads(completed.stdout or "{}")
+    expected = {"ProductName": NAME, "ProductVersion": version, "FileVersion": version}
+    return [f"{name} : {key} vaut {found.get(key)!r} au lieu de {value!r}"
+            for key, value in expected.items() if found.get(key) != value]
+
+
 def build(output) -> Path:
     """Toutes les étapes de la construction (voir la docstring du module),
     dans le dossier ``output`` (``work``, ``dist``, ``stage``, rapport et
@@ -232,6 +252,8 @@ def build(output) -> Path:
     before = _files(folder)
     report = output / f"self-test-{tag}.json"
     problems += self_test(executable_path(folder), report)
+    if sys.platform == "win32":
+        problems += windows_version_problems(executable_path(folder), version)
     added = sorted(set(_files(folder)) - set(before))
     if added:
         problems.append("fichiers laissés dans le dossier : " + ", ".join(added[:20]))

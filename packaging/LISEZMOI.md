@@ -34,7 +34,11 @@ workflow change.
    Dans le workflow, la fenêtre s'ouvre avec le module d'affichage du
    système (windows, cocoa, xcb sous Xvfb) ;
 4. refuse l'archive si une vérification échoue, si un lien symbolique est
-   cassé ou si la vérification a laissé un fichier dans le dossier ;
+   cassé ou si la vérification a laissé un fichier dans le dossier. Sous
+   Windows, elle est aussi refusée si `Varians.exe` ne porte pas son nom et
+   sa version (ressource VERSIONINFO, écrite par `windows_version.py`) :
+   SignPath, qui signera le programme, les exige
+   ([politique de signature](../docs/CODE_SIGNING_POLICY.md)) ;
 5. zippe (liens symboliques et droits gardés ; `ditto` sous macOS) et
    écrit l'empreinte.
 
