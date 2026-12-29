@@ -76,6 +76,13 @@ l'emploi contient aussi Python, Qt et PySide6, lxml, Saxon HE… : leurs
 licences sont dans le dossier licences de l'archive, et le LISEZMOI les
 nomme.
 
+CODE SIGNING POLICY (POLITIQUE DE SIGNATURE)
+-------------------------------------------
+Politique de signature de la version prête à l'emploi, condition de la
+signature gratuite de SignPath Foundation (rôles, ce qui est signé,
+confidentialité) : docs/CODE_SIGNING_POLICY.md
+  https://github.com/MarjorieBurghart/Varians/blob/main/docs/CODE_SIGNING_POLICY.md
+
 SIGNALER UN PROBLÈME
 --------------------
 Sur GitHub, « New issue » ▸ « Signaler un problème / Report a problem » :

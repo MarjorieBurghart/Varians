@@ -508,7 +508,11 @@ aides (`help/*.html`) n'ont plus de section par version : une nouveauté y
 est décrite à sa place, dans les sept langues.
 `tests/test_version.py` et `tests/test_docs_current.py` vérifient
 l'ensemble. Publier la release sur GitHub y joint la version prête à
-l'emploi.
+l'emploi. La description de la release renvoie, sous le titre
+« Code signing policy », à la politique de signature
+(`docs/CODE_SIGNING_POLICY.md`), condition de la signature gratuite de
+SignPath Foundation. Cette page est à revoir si Varians se met à contacter
+le réseau sans que l'utilisateur le demande.
 
 Les décisions arrêtées pour les versions suivantes (éditions assemblées par
 XInclude, choix des onglets affichés) sont consignées dans
