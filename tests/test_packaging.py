@@ -268,3 +268,82 @@ def test_the_build_expects_every_check_of_the_self_test():
     aussi exigée du rapport de la version construite."""
     import self_test
     assert _build().EXPECTED_CHECKS == self_test.CHECKS
+
+
+# --- Informations de version de l'exécutable Windows (SignPath) -------------
+# SignPath exige que le nom du produit et son numéro de version soient inscrits
+# dans tout exécutable signé (ressource VERSIONINFO de Windows), et le contrôle
+# à chaque signature. PyInstaller lit un fichier texte de ressource, qu'il
+# évalue avec ses classes (PyInstaller.utils.win32.versioninfo).
+
+def _windows_version():
+    spec = importlib.util.spec_from_file_location("varians_windows_version",
+                                                  ROOT / "packaging" / "windows_version.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _evaluate_version_file(text):
+    """Évalue le fichier comme PyInstaller, avec des classes qui gardent leurs
+    arguments : ``{"filevers": …, "prodvers": …, "strings": {clé: valeur}}``."""
+    found = {"strings": {}}
+
+    def fixed(**values):
+        found.update(values)
+
+    def string(key, value):
+        found["strings"][key] = value
+
+    names = {"VSVersionInfo": lambda **values: None, "FixedFileInfo": fixed,
+             "StringFileInfo": lambda tables: None, "StringTable": lambda language, strings: None,
+             "StringStruct": string, "VarFileInfo": lambda structs: None,
+             "VarStruct": lambda key, values: None}
+    eval(compile(text, "version_info.txt", "eval"), {"__builtins__": {}}, names)
+    return found
+
+
+def test_the_windows_executable_carries_its_name_and_version():
+    windows = _windows_version()
+    assert windows.version_tuple("0.9.4.8") == (0, 9, 4, 8)
+    assert windows.version_tuple("0.9.4") == (0, 9, 4, 0)
+    found = _evaluate_version_file(windows.version_info_text("Varians", "0.9.4.8"))
+    assert found["filevers"] == found["prodvers"] == (0, 9, 4, 8)
+    strings = found["strings"]
+    assert strings["ProductName"] == strings["FileDescription"] == strings["InternalName"] == "Varians"
+    assert strings["ProductVersion"] == strings["FileVersion"] == "0.9.4.8"
+    assert strings["OriginalFilename"] == "Varians.exe"
+    assert "GPL-3.0-or-later" in strings["LegalCopyright"]
+
+
+def test_the_version_file_is_written_where_asked(tmp_path):
+    windows = _windows_version()
+    path = windows.write_version_file(tmp_path / "build" / "version_info.txt", "Varians", "0.9.4.8")
+    assert Path(path).read_text(encoding="utf-8") == windows.version_info_text("Varians", "0.9.4.8")
+
+
+def test_the_recipe_gives_the_version_file_to_pyinstaller_on_windows():
+    tree = ast.parse((ROOT / "packaging" / "varians.spec").read_text(encoding="utf-8"))
+    calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "EXE"]
+    assert len(calls) == 1
+    assert "version" in {keyword.arg for keyword in calls[0].keywords}
+    source = (ROOT / "packaging" / "varians.spec").read_text(encoding="utf-8")
+    assert "write_version_file(" in source and 'sys.platform == "win32"' in source
+
+
+def test_the_build_checks_the_version_of_the_windows_executable(tmp_path):
+    build = _build()
+    executable = tmp_path / "Varians.exe"
+
+    def reply(text):
+        return lambda *args, **kwargs: type("Done", (), {"returncode": 0, "stdout": text, "stderr": ""})()
+
+    good = '{"ProductName": "Varians", "ProductVersion": "0.9.4.8", "FileVersion": "0.9.4.8"}'
+    assert build.windows_version_problems(executable, "0.9.4.8", run=reply(good)) == []
+    missing = '{"ProductName": null, "ProductVersion": null, "FileVersion": null}'
+    problems = build.windows_version_problems(executable, "0.9.4.8", run=reply(missing))
+    assert len(problems) == 3 and all("Varians.exe" in problem for problem in problems)
+    # La construction le vérifie sous Windows, avant de faire l'archive.
+    source = (ROOT / "packaging" / "build.py").read_text(encoding="utf-8")
+    body = source[source.index("def build(output)"):source.index("def main(")]
+    assert "windows_version_problems(" in body

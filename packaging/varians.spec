@@ -99,6 +99,14 @@ a.binaries = [entry for entry in a.binaries if _wanted(entry)]
 a.datas = [entry for entry in a.datas if _wanted(entry)]
 pyz = PYZ(a.pure)
 icon = str(ROOT / ICON)
+# Sous Windows : nom et version inscrits dans Varians.exe (ressource
+# VERSIONINFO), qu'exige la signature par SignPath (windows_version.py).
+version_file = None
+if sys.platform == "win32":
+    sys.path.insert(0, SPECPATH)
+    from windows_version import write_version_file
+    version_file = write_version_file(Path(globals().get("workpath") or ROOT / "build") / "version_info.txt",
+                                      NAME, VERSION)
 exe = EXE(
     pyz,
     a.scripts,
@@ -109,6 +117,7 @@ exe = EXE(
     upx=False,                      # UPX : fausses alertes des antivirus
     strip=False,
     icon=icon,
+    version=version_file,
     disable_windowed_traceback=False,
 )
 coll = COLLECT(exe, a.binaries, a.datas, name=NAME, upx=False, strip=False)
