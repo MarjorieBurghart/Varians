@@ -14,7 +14,7 @@ import latex_options as lo
 ROOT = Path(__file__).resolve().parents[1]
 XSL = "{http://www.w3.org/1999/XSL/Transform}"
 KINDS = {"xs:boolean": ("bool",), "xs:integer": ("int", "choice"), "xs:decimal": ("decimal",),
-         "xs:string": ("choice", "editable", "witness", "text")}
+         "xs:string": ("choice", "editable", "witness", "text", "code")}
 
 
 def _sheet_params():
@@ -66,6 +66,8 @@ def test_the_texts_have_one_key_each_and_no_jargon():
     assert len(texts) > len(lo.OPTIONS)
     for key, text in texts.items():
         assert text.strip(), key
+        if key.startswith(lo.KEY + "commandes-latex"):               # pour qui connaît LaTeX
+            continue
         assert not re.search(r"XSLT|LaTeX|reledmac|\\[a-z]", text), key
 
 
@@ -84,7 +86,7 @@ def test_the_sample_follows_the_choices():
 def test_the_sample_accepts_every_choice():
     for option in lo.OPTIONS.values():
         choices = ("true", "false") if option.kind == "bool" else tuple(value for value, _label in option.choices)
-        for value in choices or ("0", "7") if option.kind != "text" else ("", "x"):
+        for value in choices or ("0", "7") if option.kind not in ("text", "code") else ("", "x"):
             assert lo.sample_html({**lo.values(()), option.name: value})
 
 

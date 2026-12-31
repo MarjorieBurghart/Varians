@@ -6,9 +6,10 @@ LaTeX."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QGroupBox, QLabel, QLineEdit,
-    QScrollArea, QSpinBox, QTabWidget, QTextBrowser, QVBoxLayout, QWidget,
+    QPlainTextEdit, QScrollArea, QSpinBox, QTabWidget, QTextBrowser, QVBoxLayout, QWidget,
 )
 
 from app_context import tr as _t
@@ -66,7 +67,7 @@ class LatexOptionsDialog(QDialog):
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
                                    parent=self)
         self.reset_button = buttons.addButton(word("reset"), QDialogButtonBox.ButtonRole.ResetRole)
-        self.reset_button.clicked.connect(lambda: self.set_values(values(())))
+        self.reset_button.clicked.connect(self.reset)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         root.addWidget(buttons)
@@ -95,6 +96,14 @@ class LatexOptionsDialog(QDialog):
             elif option.kind == "text":
                 field = QLineEdit(self)
                 field.textChanged.connect(self._changed)
+            elif option.kind == "code":
+                field = QPlainTextEdit(self)
+                font = QFont("Consolas", 10)
+                font.setStyleHint(QFont.StyleHint.Monospace)
+                field.setFont(font)
+                field.setMinimumHeight(180)
+                field.setTabChangesFocus(True)
+                field.textChanged.connect(self._changed)
             else:
                 field = QSpinBox(self) if option.kind == "int" else QDoubleSpinBox(self)
                 if option.kind == "int":
@@ -109,7 +118,11 @@ class LatexOptionsDialog(QDialog):
                 field.valueChanged.connect(self._changed)
             self._labels[option.name] = QLabel(label, self)
             self._labels[option.name].setBuddy(field)
-            form.addRow(self._labels[option.name], field)
+            if option.kind == "code":                       # sur toute la largeur
+                form.addRow(self._labels[option.name])
+                form.addRow(field)
+            else:
+                form.addRow(self._labels[option.name], field)
         if option.help:
             # Écrite sous le champ : une bulle ne se voit que si on la cherche.
             note = QLabel(_t(f"{key}.help", default=option.help), self)
@@ -118,7 +131,11 @@ class LatexOptionsDialog(QDialog):
             small.setPointSizeF(small.pointSizeF() * 0.9)
             small.setItalic(True)
             note.setFont(small)
-            form.addRow("", note)
+            if option.kind == "code":
+                note.setWordWrap(True)
+                form.addRow(note)
+            else:
+                form.addRow("", note)
         self.fields[option.name] = field
 
     def _value(self, name):
@@ -135,6 +152,8 @@ class LatexOptionsDialog(QDialog):
             return page_format(text) if name == "format-page" else text.strip()
         if option.kind == "text":
             return field.text().strip()
+        if option.kind == "code":
+            return field.toPlainText().strip()
         return str(field.value()) if option.kind == "int" else f"{field.value():.2f}".rstrip("0").rstrip(".")
 
     def values(self):
@@ -164,10 +183,17 @@ class LatexOptionsDialog(QDialog):
                     field.setEditText(value)
             elif option.kind == "text":
                 field.setText(value)
+            elif option.kind == "code":
+                field.setPlainText(value)
             else:
                 field.setValue(int(value) if option.kind == "int" else float(value))
             field.blockSignals(False)
         self._changed()
+
+    def reset(self):
+        """« Valeurs par défaut » ; ce qui est écrit à la main (``code``) reste."""
+        written = {name: self._value(name) for name, option in OPTIONS.items() if option.kind == "code"}
+        self.set_values({**values(()), **written})
 
     def _changed(self, *_args):
         chosen = self.values()

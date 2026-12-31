@@ -49,7 +49,7 @@ s'adresse à qui intégrera la fonctionnalité à Varians.
   Linux x86-64 seulement ; à essayer sous Windows et macOS.
 - Tectonic ne garde pas les modules dans le dossier de Varians, mais dans son
   propre cache.
-- `f:etages` règle les notes après `\begin{document}` et réserve une ligne par
+- `f:etages` règle les notes dans `\AtBeginDocument` et réserve une ligne par
   étage : sans cela, reledmac sous-estimait leur hauteur, et dix pages du kit
   débordaient dans la marge du bas, jusqu'à 28 pt.
 
@@ -68,6 +68,11 @@ PDF sans quitter Varians.
   LaTeX modifié, ou repartir de l'édition (`latex_choice`). Dans ce dernier cas,
   le moteur le garde sous le nom `…-modifie.tex`.
 - Les retouches ne sont pas reportées dans un LaTeX refait depuis l'édition.
+  Pour ce qui vaut toute l'édition, le formulaire a un onglet « Avancé »,
+  « Commandes LaTeX personnelles » (`commandes-latex`), écrites telles quelles en
+  fin de préambule à chaque génération. Pour changer l'arrangement des notes, que
+  `f:etages` règle dans `\AtBeginDocument`, les mettre aussi dans un
+  `\AtBeginDocument`. « Valeurs par défaut » ne les efface pas.
 - L'affichage du PDF demande QtPdf, que `packaging/varians.spec` excluait :
   il est maintenant gardé (environ 5 Mo). **Paquets à reconstruire et à vérifier
   sur les trois systèmes.** Sans QtPdf, le PDF s'ouvre dans le lecteur du système.
@@ -149,7 +154,7 @@ notes (18).
 ## Reste à faire
 
 - **Traductions : confiées au compte qui intègre** (décision du 31 décembre 2026).
-  - Formulaire : `latex_options.texts()` donne les 344 clés (`latex.options.…`) et
+  - Formulaire : `latex_options.texts()` donne les 347 clés (`latex.options.…`) et
     le français ; les ajouter aux sept catalogues, et à `CATALOG_SIZE`. Tant
     qu'elles manquent, le français s'affiche dans toutes les langues.
   - Fenêtre LaTeX : `latex_editor.WORDS`, clés `latex.editor.…`, même principe.

@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QDialog
 import latex_options as lo
 from latex_dialog import LatexOptionsDialog
 from project_config import TransformScenario, load_project
+from project_management import update_project_transformations
 from transform_ui import ScenarioDialog, ScenarioListDialog
 
 SHEET = "${varians}/edition-latex.xsl"
@@ -86,3 +87,16 @@ def test_the_button_of_the_scenario_box_fills_its_parameters(open_window, sermon
         form.fields["sigles-italiques"].setChecked(False), QDialog.DialogCode.Accepted)[1])
     dialog.customize_btn.click()
     assert dict(dialog.params())["sigles-italiques"] == "false"
+
+
+def test_personal_commands_keep_their_lines_in_the_project(open_window, sermons_project, qtbot):
+    open_window(sermons_project)
+    code = "\\usepackage{microtype} % gris\n\\setlength{\\parindent}{1em}"
+    dialog = LatexOptionsDialog((("folios", "texte"),))
+    qtbot.addWidget(dialog)
+    dialog.fields["commandes-latex"].setPlainText(code + "\n")
+    dialog.reset_button.click()                                       # ne les efface pas
+    assert dialog.params() == (("commandes-latex", code),)
+    update_project_transformations(sermons_project, [TransformScenario("L", SHEET, "l.pdf", params=dialog.params())])
+    (scenario,) = load_project(sermons_project).transformations
+    assert LatexOptionsDialog(scenario.params).params() == (("commandes-latex", code),)

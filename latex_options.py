@@ -28,8 +28,9 @@ KEY = "latex.options."
 class Option:
     """Un réglage. ``kind`` : ``bool`` (case à cocher), ``choice`` (menu),
     ``editable`` (menu où l'on peut écrire), ``witness`` (menu auquel
-    s'ajoutent les témoins du projet), ``text``, ``int`` ou ``decimal``. ``needs`` : (réglage, valeurs) sans lequel il est sans
-    effet, donc grisé."""
+    s'ajoutent les témoins du projet), ``text``, ``code`` (plusieurs lignes),
+    ``int`` ou ``decimal``. ``needs`` : (réglage, valeurs) sans lequel il est
+    sans effet, donc grisé."""
     name: str
     kind: str
     default: str
@@ -240,6 +241,11 @@ GROUPS = (
         *_index("lieux", "Index des noms de lieux", "l'index des lieux", "Index locorum"),
         Option("renvois-index", "choice", "ligne", "Les index renvoient",
                (("ligne", "À la page et à la ligne"), ("page", "À la page seulement"))),
+    )),
+    Group("advanced", "Avancé", (
+        Option("commandes-latex", "code", "", "Commandes LaTeX personnelles",
+               help="Facultatif, pour qui connaît LaTeX. Elles sont ajoutées à la fin du préambule, donc après les "
+                    "réglages de Varians, chaque fois que le LaTeX est refait. Par exemple : \\usepackage{microtype}"),
     )),
 )
 OPTIONS = {option.name: option for group in GROUPS for option in group.options}

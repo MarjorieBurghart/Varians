@@ -254,8 +254,17 @@ def test_the_separator_and_the_quotation_marks_can_be_chosen(latex):
 def test_the_layers_of_notes_are_set_once_the_page_is_known(latex):
     """Avant \\begin{document}, reledmac sous-estime leur hauteur : la page déborde."""
     whole = "".join(latex(CITE))
-    places = [whole.index(part) for part in ("\\begin{document}", "\\Xarrangement[A]", "\\lignedenote")]
+    places = [whole.index(part) for part in ("\\AtBeginDocument{%", "\\Xarrangement[A]", "\\lignedenote",
+                                             "\\begin{document}")]
     assert places == sorted(places) and whole.count("\\Xarrangement[A]") == 1
+
+
+def test_personal_commands_come_last_and_as_they_are(latex):
+    assert "Commandes personnelles" not in "".join(latex(CITE))
+    code = "\\usepackage{microtype} % 100 %\r\n\\AtBeginDocument{\\Xarrangement[A]{normal}}"
+    whole = "".join(latex(CITE, [("commandes-latex", code)]))
+    place = whole.index(code.replace("\r\n", "\n") + "\n")
+    assert whole.index("\\Xarrangement[A]{paragraph}") < place < whole.index("\\begin{document}")
 
 
 def test_the_included_stylesheet_follows_a_copy():

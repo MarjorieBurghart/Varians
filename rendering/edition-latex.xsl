@@ -145,6 +145,8 @@
   <xsl:param name="prologue-index-interpretations" as="xs:string" select="''"/>
   <xsl:param name="noms-des-livres" as="xs:string" select="'la'"/>
   <xsl:param name="renvois-index" as="xs:string" select="'ligne'"/>
+  <!-- Du LaTeX, écrit tel quel à la fin du préambule. -->
+  <xsl:param name="commandes-latex" as="xs:string" select="''"/>
 
   <!-- ===== Texte et commandes LaTeX ===== -->
 
@@ -1025,11 +1027,19 @@
       <xsl:apply-templates select="/tei:TEI/tei:text | /tei:teiCorpus//tei:TEI/tei:text" mode="plat"/>
     </xsl:variable>
     <xsl:call-template name="f:preambule"/>
+    <xsl:text>&#10;\AtBeginDocument{%&#10;</xsl:text>
+    <xsl:call-template name="f:etages"/>
+    <xsl:text>}&#10;</xsl:text>
+    <!-- En dernier : elles l'emportent sur les réglages, y compris, dans leur
+         propre \AtBeginDocument, sur ceux des étages de notes. -->
+    <xsl:if test="normalize-space($commandes-latex) != ''">
+      <xsl:value-of select="'&#10;% Commandes personnelles (formulaire, onglet « Avancé »)&#10;'
+        || replace($commandes-latex, '\r\n?', '&#10;') || '&#10;'"/>
+    </xsl:if>
     <xsl:text>
 \begin{document}
 \raggedbottom
 </xsl:text>
-    <xsl:call-template name="f:etages"/>
     <xsl:value-of select="'\setcounter{page}{' || $premiere-page || '}&#10;'"/>
     <xsl:if test="not($entete-premiere-page)">\thispagestyle{empty}&#10;</xsl:if>
     <xsl:if test="$imprimer-titre and $f:titre != ''">
@@ -1164,7 +1174,7 @@ delim_2 "\\dotfill "
     <xsl:text>\setlength{\emergencystretch}{3em}</xsl:text>
   </xsl:template>
 
-  <!-- Les étages de notes. Après \begin{document} : pour des notes à la suite,
+  <!-- Les étages de notes. Dans \AtBeginDocument : pour des notes à la suite,
        reledmac déduit leur hauteur de la largeur du texte, fixée seulement là.
        Il ne compte ni leur dernière ligne, incomplète, ni le jambage du texte :
        on réserve une ligne par étage, que le filet rend, sans quoi les pages
