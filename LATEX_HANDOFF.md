@@ -53,6 +53,26 @@ s'adresse à qui intégrera la fonctionnalité à Varians.
   étage : sans cela, reledmac sous-estimait leur hauteur, et dix pages du kit
   débordaient dans la marge du bas, jusqu'à 28 pt.
 
+## Retoucher le LaTeX
+
+Demande de l'autrice : pouvoir modifier le LaTeX intermédiaire, puis en faire le
+PDF sans quitter Varians.
+
+- `latex_editor.py` : une fenêtre par fichier, éditeur à gauche, PDF à droite,
+  « Composer le PDF » (Ctrl+Entrée). On y vient du compte rendu d'un scénario
+  (réussi ou non) et du menu « Transformer ▾ » ▸ « Modifier le LaTeX ». La
+  requête `op: latex` (`xslt_engines.typeset`) compose le `.tex` tel quel.
+- **Un LaTeX modifié n'est jamais remplacé.** Varians termine le sien par une
+  ligne qui en porte l'empreinte (`latex_pdf.stamp`, `is_modified`). S'il a
+  changé, quel que soit le logiciel, relancer le scénario demande : composer le
+  LaTeX modifié, ou repartir de l'édition (`latex_choice`). Dans ce dernier cas,
+  le moteur le garde sous le nom `…-modifie.tex`.
+- Les retouches ne sont pas reportées dans un LaTeX refait depuis l'édition.
+- L'affichage du PDF demande QtPdf, que `packaging/varians.spec` excluait :
+  il est maintenant gardé (environ 5 Mo). **Paquets à reconstruire et à vérifier
+  sur les trois systèmes.** Sans QtPdf, le PDF s'ouvre dans le lecteur du système.
+- Textes en français dans `latex_editor.WORDS` (clés `latex.editor.…`).
+
 ## Les index
 
 D'après le kit de Marjorie Burghart (« Summa Guiotina ») ; `rendering/index-bible.xsl`
@@ -132,11 +152,12 @@ notes (18).
   - Formulaire : `latex_options.texts()` donne les 344 clés (`latex.options.…`) et
     le français ; les ajouter aux sept catalogues, et à `CATALOG_SIZE`. Tant
     qu'elles manquent, le français s'affiche dans toutes les langues.
+  - Fenêtre LaTeX : `latex_editor.WORDS`, clés `latex.editor.…`, même principe.
   - Messages du journal pour l'index biblique : deux `<xsl:message>` en français
     dans `edition-latex.xsl` (référence illisible, chapitre inexistant).
   - À relire, déjà dans les sept catalogues : `transform.predefined.edition-latex`,
     `transform.package.pdf`, `transform.tectonic.*`, `transform.error.latex_*`, et
-    `transform.journal.` `latex`, `latex_unstable`, `glyph_missing`, `font_missing`.
+    `transform.journal.` `latex`, `latex_kept`, `latex_unstable`, `glyph_missing`, `font_missing`.
 - **L'aide attend** que la fonctionnalité soit stable : ne pas la rédiger encore.
 - Aide en sept langues, `CODE_MAP.md`, `XSLT_SCENARIOS.md`, numéro de version.
 - Pas repris de la Toolbox : traduction en regard, et les langues qui ne

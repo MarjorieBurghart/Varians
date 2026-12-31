@@ -1380,6 +1380,7 @@ Files not written (outside the folder of the result, or sources of the project):
   <string key="transform.journal.latex">Typesetting: {detail} runs</string>
   <string key="transform.journal.glyph_missing">Characters missing from the font, to be replaced or typeset in another font: {detail}</string>
   <string key="transform.journal.font_missing">Font not found, replaced: {detail}</string>
+  <string key="transform.journal.latex_kept">Edited LaTeX kept under another name: {detail}</string>
   <string key="transform.journal.latex_unstable">The layout did not settle after {detail} runs: check the line numbers of the apparatus, or slightly change the margins or the text size.</string>
   <string key="transform.error.unknown_engine">Unknown engine: {detail}</string>
   <string key="transform.error.saxon_missing">Saxon is not installed: run installer_dependances.bat, or pip install saxonche.{detail}</string>

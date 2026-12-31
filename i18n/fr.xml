@@ -1380,6 +1380,7 @@ Fichiers non écrits (hors du dossier du résultat, ou sources du projet) :
   <string key="transform.journal.latex">Composition : {detail} passes</string>
   <string key="transform.journal.glyph_missing">Signes absents de la police, à remplacer ou à composer avec une autre police : {detail}</string>
   <string key="transform.journal.font_missing">Police introuvable, remplacée : {detail}</string>
+  <string key="transform.journal.latex_kept">LaTeX modifié gardé sous un autre nom : {detail}</string>
   <string key="transform.journal.latex_unstable">La mise en page ne s’est pas fixée après {detail} passes : vérifier les numéros de ligne de l’apparat, ou changer légèrement les marges ou la taille du texte.</string>
   <string key="transform.error.unknown_engine">Moteur inconnu : {detail}</string>
   <string key="transform.error.saxon_missing">Saxon n’est pas installé : lancer installer_dependances.bat, ou pip install saxonche.{detail}</string>

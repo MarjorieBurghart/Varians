@@ -37,7 +37,7 @@ import tempfile
 from pathlib import Path
 
 import xslt_engines
-from xslt_engines import TransformResult, check, run
+from xslt_engines import TransformResult, check, run, typeset
 
 _APPLICATION_DIR = Path(__file__).resolve().parent
 
@@ -113,7 +113,7 @@ def serve(input_fd=0, output_fd=1):
             previous = xslt_engines.CHECKS_LOCAL_ONLY
             xslt_engines.CHECKS_LOCAL_ONLY = request.get("op") == "check"
             try:
-                result = check(request) if request.get("op") == "check" else run(request)
+                result = {"check": check, "latex": typeset}.get(request.get("op"), run)(request)
             finally:
                 xslt_engines.CHECKS_LOCAL_ONLY = previous
         else:

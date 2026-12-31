@@ -73,7 +73,8 @@ ERROR_CODES = ("unknown_engine", "saxon_missing", "source_missing", "source_malf
                "output_failed", "internal", "worker_failed", "cancelled",
                "latex_missing", "latex_package", "latex_failed")
 JOURNAL_CODES = ("library", "message", "warning", "network_read", "css_copied", "write_refused", "assembly",
-                 "image_skipped", "latex", "glyph_missing", "font_missing", "latex_unstable")
+                 "image_skipped", "latex", "glyph_missing", "font_missing", "latex_unstable",
+                 "latex_kept")
 
 
 @dataclass
@@ -264,15 +265,43 @@ def _write_outputs(request, data, extra, journal):
     return written
 
 
+def _keep_modified_latex(tex, journal):
+    """Un LaTeX modifié depuis que Varians l'a écrit n'est jamais remplacé : il
+    est renommé (« …-modifie.tex », « …-modifie_2.tex »)."""
+    if not latex_pdf.is_modified(tex):
+        return
+    kept, number = tex.with_name(f"{tex.stem}-modifie.tex"), 2
+    while kept.exists():
+        kept, number = tex.with_name(f"{tex.stem}-modifie_{number}.tex"), number + 1
+    try:
+        tex.rename(kept)
+    except OSError as exc:
+        raise TransformError("output_failed", f"{tex}: {exc.strerror or exc}") from exc
+    journal.append(["latex_kept", str(kept)])
+
+
 def _compose_pdf(request, data, extra, result):
     """Écrit le LaTeX *data* à côté du résultat, puis le PDF qu'en fait
     ``latex_pdf``. Le ``.tex`` reste si la composition échoue, avec le
     journal de LaTeX (``.log``)."""
-    output = Path(request["output"])
-    pdf, tex, log = (output.with_suffix(suffix) for suffix in (".pdf", ".tex", ".log"))
-    if _path_key(pdf) in {_path_key(path) for path in request.get("protected", ())}:
-        raise TransformError("write_refused", str(pdf))
-    result.outputs = _write_outputs(dict(request, output=str(tex)), data, extra, result.journal)
+    pdf = Path(request["output"])
+    tex = pdf.with_suffix(".tex")
+    protected = {_path_key(path) for path in request.get("protected", ())}
+    for path in (pdf, tex):
+        if _path_key(path) in protected:
+            raise TransformError("write_refused", str(path))
+    _keep_modified_latex(tex, result.journal)
+    result.outputs = _write_outputs(dict(request, output=str(tex)), latex_pdf.stamp(data), extra, result.journal)
+    source = _typeset(request, data, result)
+    if source != data:                                     # coupures de page fixées
+        _write_outputs(dict(request, output=str(tex), css=None), latex_pdf.stamp(source), [], result.journal)
+
+
+def _typeset(request, data, result):
+    """Compose le LaTeX *data*, écrit le PDF ``request["output"]`` et note le
+    déroulement ; rend le LaTeX composé (``latex_pdf.Composed.source``)."""
+    pdf = Path(request["output"])
+    tex, log = pdf.with_suffix(".tex"), pdf.with_suffix(".log")
     try:
         composed = latex_pdf.compose(data, tex.parent)
     except latex_pdf.LatexError as exc:
@@ -282,8 +311,6 @@ def _compose_pdf(request, data, extra, result):
                 result.outputs += _write_outputs(dict(request, output=str(log), css=None),
                                                  exc.log.encode("utf-8"), [], result.journal)
         raise TransformError(exc.code, detail) from exc
-    if composed.source != data:                            # coupures de page fixées
-        _write_outputs(dict(request, output=str(tex), css=None), composed.source, [], result.journal)
     if not composed.stable:
         result.journal.append(["latex_unstable", str(composed.runs)])
     result.journal.append(["latex", f"{composed.engine} × {composed.runs}"])
@@ -291,6 +318,29 @@ def _compose_pdf(request, data, extra, result):
     if composed.glyphs:
         result.journal.append(["glyph_missing", " ".join(composed.glyphs)])
     result.outputs[:0] = _write_outputs(dict(request, output=str(pdf), css=None), composed.pdf, [], result.journal)
+    return composed.source
+
+
+def typeset(request) -> TransformResult:
+    """Requête ``op: latex`` : compose le ``.tex`` voisin de ``output``, tel que
+    l'utilisateur l'a modifié, sans repasser par l'édition. Le ``.tex`` n'est
+    pas touché."""
+    start = time.perf_counter()
+    result = TransformResult(False, engine="latex")
+    tex = Path(request["output"]).with_suffix(".tex")
+    try:
+        try:
+            data = tex.read_bytes()
+        except OSError as exc:
+            raise TransformError("source_missing", str(tex)) from exc
+        _typeset(request, data, result)
+        result.ok = True
+    except TransformError as exc:
+        result.error_code, result.error = exc.code, exc.detail
+    except Exception as exc:                      # le processus répond toujours
+        result.error_code, result.error = "internal", f"{type(exc).__name__}: {exc}"
+    result.seconds = round(time.perf_counter() - start, 3)
+    return result
 
 
 # --- lxml (XSLT 1.0) ------------------------------------------------------------------------

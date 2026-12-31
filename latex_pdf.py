@@ -60,6 +60,9 @@ _MARK = re.compile(rb"^\\pp@pagectr\{footnoteA\}\{(\d+)\}\{(\d+)\}", re.M)
 _NOTE = b"\\footnoteA{"
 _WIDER = b"\\kern.2em"
 _NUMBERING = b"\\beginnumbering\n"
+# Dernière ligne d'un LaTeX engendré par Varians, après \\end{document}, que
+# LaTeX ne lit pas : l'empreinte de ce qui précède.
+_STAMP = "% Engendré par Varians. Ne pas retirer cette ligne : elle dit si le fichier a été modifié. sha256:".encode()
 _NO_FONT = re.compile(r"Varians: police introuvable: (.+)")
 
 
@@ -83,6 +86,35 @@ class Composed:
     stable: bool = True                             # False : des numéros de ligne peuvent être faux
     glyphs: list = field(default_factory=list)      # signes qu'aucune police n'a
     fonts: list = field(default_factory=list)       # polices introuvables
+
+
+def _unstamped(data):
+    """``(texte sans la dernière ligne de Varians, empreinte ou None)`` ; les
+    fins de ligne et les blancs de la fin ne comptent pas."""
+    text, found, digest = data.replace(b"\r\n", b"\n").rpartition(_STAMP)
+    if not found:
+        return digest.rstrip(), None
+    return text.rstrip(), digest.strip()
+
+
+def _digest(text):
+    return hashlib.sha256(text).hexdigest().encode()
+
+
+def stamp(data):
+    """*data*, avec la ligne qui permet à ``is_modified`` de le reconnaître."""
+    text, _old = _unstamped(data)
+    return text + b"\n" + _STAMP + _digest(text) + b"\n"
+
+
+def is_modified(path):
+    """Le LaTeX *path* n'est-il plus celui que Varians a écrit ? False s'il
+    n'existe pas."""
+    try:
+        text, digest = _unstamped(Path(path).read_bytes())
+    except OSError:
+        return False
+    return digest != _digest(text)
 
 
 def _usual_folders():

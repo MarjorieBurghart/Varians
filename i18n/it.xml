@@ -1392,6 +1392,7 @@ File non scritti (fuori dalla cartella del risultato, o sorgenti del progetto):
   <string key="transform.journal.latex">Composizione: {detail} passaggi</string>
   <string key="transform.journal.glyph_missing">Segni assenti dal carattere, da sostituire o da comporre con un altro carattere: {detail}</string>
   <string key="transform.journal.font_missing">Carattere non trovato, sostituito: {detail}</string>
+  <string key="transform.journal.latex_kept">LaTeX modificato conservato con un altro nome: {detail}</string>
   <string key="transform.journal.latex_unstable">L’impaginazione non si è stabilizzata dopo {detail} passaggi: controllare i numeri di riga dell’apparato, o modificare leggermente i margini o la dimensione del testo.</string>
   <string key="transform.error.unknown_engine">Motore sconosciuto: {detail}</string>
   <string key="transform.error.saxon_missing">Saxon non è installato: avviare installer_dependances.bat, oppure pip install saxonche.{detail}</string>

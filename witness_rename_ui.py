@@ -196,7 +196,7 @@ def run_witness_rename(window, witness_id, tr) -> bool:
     """Changer le sigle de ``witness_id`` depuis la fenêtre ``window`` :
     documents modifiés enregistrés d'abord, boîte d'aperçu, application d'un
     bloc, réglages d'affichage reportés, projet rechargé."""
-    if not window.maybe_save():
+    if not window.maybe_save() or not window.close_latex_windows():
         return False
     dialog = WitnessRenameDialog(tr, window.project, witness_id, window)
     if dialog.exec() != QDialog.DialogCode.Accepted or dialog.plan is None or not dialog.plan.ok:

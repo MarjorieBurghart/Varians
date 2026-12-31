@@ -14,7 +14,7 @@ import pytest
 
 import latex_pdf
 from project_config import TransformScenario, load_project
-from xslt_engines import run
+from xslt_engines import run, typeset
 from xslt_scenarios import predefined_scenarios, saxon_available, scenario_request
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -124,7 +124,7 @@ def test_a_pdf_scenario_writes_the_pdf_and_its_latex(engine, project, scenario):
     folder = project.root_dir / "publications"
     assert result.ok, result.error
     assert result.outputs == [str(folder / "l.pdf"), str(folder / "l.tex")]
-    assert (folder / "l.tex").read_text(encoding="utf-8") == "LATEX é"
+    assert (folder / "l.tex").read_text(encoding="utf-8").startswith("LATEX é\n% ")
     assert (folder / "l.pdf").read_bytes() == b"%PDF " + "LATEX é".encode()
     assert ["latex", "XeLaTeX × 2"] in result.journal and ["glyph_missing", "ꝯ"] in result.journal
 
@@ -167,3 +167,36 @@ def test_tectonic_is_driven_one_run_at_a_time(tmp_path):
     line = latex_pdf.command("tectonic", "/bin/tectonic", tmp_path)
     assert line[line.index("--reruns") + 1] == "0" and f"search-path={tmp_path}" in line
     assert "-Z" not in latex_pdf.command("tectonic", "/bin/tectonic")
+
+
+def test_a_modified_latex_is_recognized(tmp_path):
+    path = tmp_path / "e.tex"
+    assert not latex_pdf.is_modified(path)
+    path.write_bytes(latex_pdf.stamp(b"\\end{document}\n"))
+    assert not latex_pdf.is_modified(path)
+    assert latex_pdf.stamp(path.read_bytes()) == path.read_bytes()
+    path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n") + b"\n")      # un autre éditeur
+    assert not latex_pdf.is_modified(path)
+    path.write_bytes(b"%\n" + path.read_bytes())
+    assert latex_pdf.is_modified(path)
+    path.write_bytes(b"\\end{document}\n")                                    # sans la ligne de Varians
+    assert latex_pdf.is_modified(path)
+
+
+def test_a_modified_latex_is_kept_and_can_be_composed_alone(engine, project, scenario):
+    engine()
+    request = scenario_request(scenario, project)
+    first = run(request)
+    pdf, tex = (Path(path) for path in first.outputs[:2])
+    generated = tex.read_bytes()
+    assert run(request).ok and tex.read_bytes() == generated                 # intact : simplement refait
+    tex.write_bytes(b"% retouche\n" + generated)
+    pdf.unlink()
+    alone = typeset(request)
+    assert alone.ok and pdf.is_file() and tex.read_bytes().startswith(b"% retouche")
+    for name in ("-modifie", "-modifie_2"):
+        again = run(request)
+        kept = tex.with_name(tex.stem + name + ".tex")
+        assert again.ok and ["latex_kept", str(kept)] in again.journal
+        assert kept.read_bytes().startswith(b"% retouche") and tex.read_bytes() == generated
+        tex.write_bytes(b"% retouche\n" + generated)

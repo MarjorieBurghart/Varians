@@ -35,7 +35,7 @@ sys.path[:] = [_CURRENT_DIR] + [
     _entry for _entry in sys.path
     if not _entry or Path(_entry).resolve() != _APPLICATION_DIR
 ]
-_LOCAL_MODULE_NAMES = {"project_config", "project_management", "project_dialogs", "project_widgets", "iiif_canvas_picker", "witness_edit_dialog", "witness_table", "i18n", "relaxng_validation", "schema_resolution", "rng_completion", "xpath_search", "save_io", "custom_completion", "image_sources", "iiif_manifest", "iiif_local", "iiif_selection", "iiif_download_manager", "iiif_page_selection", "alto_import", "tei_facsimile", "xml_tag_pairs", "tei_formatter", "selection_sync", "selection_quote", "mac_message_boxes", "error_log", "error_log_ui", "witness_resource_refresh", "resource_state", "witness_layout", "iiif_resolution", "folio_navigation", "xml_folding", "document_session", "app_context", "formatted_view", "preview_css", "preview_browser", "formatted_views", "fragment_editor", "preview_find", "element_wrap", "image_fetch", "manuscript_panel", "code_editor", "witness_sync", "project_actions", "main_menus", "help_dialogs", "witness_workspace", "document_io", "completion_ui", "validation_panel", "xpath_panel", "document_tabs", "document_display", "document_dialogs", "xml_references", "references_ui", "apparatus_xpath", "apparatus_ui", "relaxng_worker", "validation_worker", "busy_indicator", "xml_assembly", "pivot_lines", "text_alignments", "text_segments", "lacunae", "witness_route", "preview_sources", "segment_model", "xslt_engines", "transform_worker", "xslt_scenarios", "transform_runner", "transform_ui", "latex_options", "latex_dialog", "latex_index", "latex_install", "latex_install_ui", "latex_pdf", "xslt_check_ui", "xslt_completion", "tei_stylesheets", "tei_stylesheets_ui", "schematron", "schematron_check", "schematron_check_ui", "schematron_completion", "xml_roots", "xml_model_edit", "schematron_rules_dialog", "xslt_packages", "text_search", "replace_bar", "help_search", "search_results", "fragment_units", "witness_rename", "witness_rename_plan", "witness_rename_ui", "source_selection", "pivot_line_index", "xml_health", "find_commands", "window_setup", "self_test", "large_files", "document_templates", "tei_templates", "tei_templates_ui", "view_files", "view_dialogs", "saxon_preview", "text_direction", "shortcuts", "tei_reference", "project_translations", "project_translations_ui"}
+_LOCAL_MODULE_NAMES = {"project_config", "project_management", "project_dialogs", "project_widgets", "iiif_canvas_picker", "witness_edit_dialog", "witness_table", "i18n", "relaxng_validation", "schema_resolution", "rng_completion", "xpath_search", "save_io", "custom_completion", "image_sources", "iiif_manifest", "iiif_local", "iiif_selection", "iiif_download_manager", "iiif_page_selection", "alto_import", "tei_facsimile", "xml_tag_pairs", "tei_formatter", "selection_sync", "selection_quote", "mac_message_boxes", "error_log", "error_log_ui", "witness_resource_refresh", "resource_state", "witness_layout", "iiif_resolution", "folio_navigation", "xml_folding", "document_session", "app_context", "formatted_view", "preview_css", "preview_browser", "formatted_views", "fragment_editor", "preview_find", "element_wrap", "image_fetch", "manuscript_panel", "code_editor", "witness_sync", "project_actions", "main_menus", "help_dialogs", "witness_workspace", "document_io", "completion_ui", "validation_panel", "xpath_panel", "document_tabs", "document_display", "document_dialogs", "xml_references", "references_ui", "apparatus_xpath", "apparatus_ui", "relaxng_worker", "validation_worker", "busy_indicator", "xml_assembly", "pivot_lines", "text_alignments", "text_segments", "lacunae", "witness_route", "preview_sources", "segment_model", "xslt_engines", "transform_worker", "xslt_scenarios", "transform_runner", "transform_ui", "latex_options", "latex_dialog", "latex_index", "latex_install", "latex_editor", "latex_install_ui", "latex_pdf", "xslt_check_ui", "xslt_completion", "tei_stylesheets", "tei_stylesheets_ui", "schematron", "schematron_check", "schematron_check_ui", "schematron_completion", "xml_roots", "xml_model_edit", "schematron_rules_dialog", "xslt_packages", "text_search", "replace_bar", "help_search", "search_results", "fragment_units", "witness_rename", "witness_rename_plan", "witness_rename_ui", "source_selection", "pivot_line_index", "xml_health", "find_commands", "window_setup", "self_test", "large_files", "document_templates", "tei_templates", "tei_templates_ui", "view_files", "view_dialogs", "saxon_preview", "text_direction", "shortcuts", "tei_reference", "project_translations", "project_translations_ui"}
 for _module_name, _module in tuple(sys.modules.items()):
     if _module_name not in _LOCAL_MODULE_NAMES and not (
         _module_name == "web_viewer" or _module_name.startswith("web_viewer.")
@@ -527,7 +527,7 @@ class MainWindow(WindowSetupMixin, SourceSelectionMixin, PivotLineIndexMixin, Xm
         démarrage, ce qui distingue explicitement « fermer le projet » de
         « quitter l'application ».
         """
-        if not self.maybe_save():
+        if not self.maybe_save() or not self.close_latex_windows():
             return False
         forget_open_project()
         new_window = WelcomeWindow()
@@ -551,7 +551,7 @@ class MainWindow(WindowSetupMixin, SourceSelectionMixin, PivotLineIndexMixin, Xm
         Varians demande d'abord (``large_files``) ; sans accord, rien ne change."""
         if not confirm_large_files(self, large_project_files(project_path)):
             return False
-        if not self.maybe_save():
+        if not self.maybe_save() or not self.close_latex_windows():
             return False
         # Même projet rouvert : sa nouvelle fenêtre reprend la place du moment.
         self._remember_cursor_places_safely()
@@ -660,7 +660,7 @@ class MainWindow(WindowSetupMixin, SourceSelectionMixin, PivotLineIndexMixin, Xm
             call_later(180, self, self.validate_editor)
 
     def closeEvent(self,event):
-        if self._force_close or self.confirm_close_application():
+        if self._force_close or (self.confirm_close_application() and self.close_latex_windows()):
             self._remember_cursor_places_safely()
             self._closing_workspace = True
             for win in list(self._detached_windows.values()):

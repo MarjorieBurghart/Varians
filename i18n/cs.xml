@@ -1392,6 +1392,7 @@ Nezapsané soubory (mimo složku výsledku nebo zdroje projektu):
   <string key="transform.journal.latex">Sazba, počet průchodů: {detail}</string>
   <string key="transform.journal.glyph_missing">Znaky, které v písmu chybějí; nahraďte je nebo použijte jiné písmo: {detail}</string>
   <string key="transform.journal.font_missing">Písmo nenalezeno, nahrazeno: {detail}</string>
+  <string key="transform.journal.latex_kept">Upravený LaTeX uchován pod jiným názvem: {detail}</string>
   <string key="transform.journal.latex_unstable">Rozvržení se neustálilo (počet průchodů: {detail}): zkontrolujte čísla řádků v aparátu nebo mírně změňte okraje či velikost textu.</string>
   <string key="transform.error.unknown_engine">Neznámý procesor: {detail}</string>
   <string key="transform.error.saxon_missing">Saxon není nainstalován: spusťte installer_dependances.bat nebo pip install saxonche.{detail}</string>

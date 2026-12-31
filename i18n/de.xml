@@ -1392,6 +1392,7 @@ Nicht geschriebene Dateien (außerhalb des Ergebnisordners oder Quellen des Proj
   <string key="transform.journal.latex">Satz: {detail} Durchläufe</string>
   <string key="transform.journal.glyph_missing">In der Schrift fehlende Zeichen, zu ersetzen oder in einer anderen Schrift zu setzen: {detail}</string>
   <string key="transform.journal.font_missing">Schrift nicht gefunden, ersetzt: {detail}</string>
+  <string key="transform.journal.latex_kept">Bearbeitetes LaTeX unter anderem Namen behalten: {detail}</string>
   <string key="transform.journal.latex_unstable">Das Layout hat sich nach {detail} Durchläufen nicht stabilisiert: Zeilennummern des Apparats prüfen oder Ränder bzw. Schriftgröße leicht ändern.</string>
   <string key="transform.error.unknown_engine">Unbekannter Prozessor: {detail}</string>
   <string key="transform.error.saxon_missing">Saxon ist nicht installiert: installer_dependances.bat ausführen oder pip install saxonche.{detail}</string>

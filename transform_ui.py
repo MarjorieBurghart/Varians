@@ -36,6 +36,7 @@ import xslt_packages
 from app_context import _settings, current_i18n, tr as _t
 from document_dialogs import free_path
 from latex_dialog import LatexOptionsDialog, word as latex_word
+from latex_editor import LatexWindowsMixin, scenario_latex, word as latex_editor_word
 from latex_options import uses_options
 from project_config import DocumentConfig, TransformScenario
 from project_management import update_project_transformations
@@ -741,7 +742,7 @@ def _worker_command():
     return None
 
 
-class TransformScenariosMixin:
+class TransformScenariosMixin(LatexWindowsMixin):
     """Méthodes de MainWindow : voir la docstring du module.
 
     Une exécution (``run_transform_scenario``) : vérifier le scénario,
@@ -922,6 +923,7 @@ class TransformScenariosMixin:
             for scenario in tei:
                 add(submenu, scenario)
         menu.addSeparator()
+        self.fill_latex_menu(menu, [*self.project.transformations, *scenarios])
         menu.addAction(self.action_transform_scenarios)
 
     def _transform_current_path(self):
@@ -995,12 +997,17 @@ class TransformScenariosMixin:
             QMessageBox.warning(self, _t("transform.title"), _t(
                 "transform.cannot_run", name=scenario.name, problems="\n".join(problem_text(p) for p in problems)))
             return False
-        if not self._save_for_transform(scenario, current):
+        latex = "generate" if preview else self.latex_choice(scenario)
+        if latex is None:
+            return False
+        if latex == "generate" and not self._save_for_transform(scenario, current):
             return False
         output_dir = self._transform_preview_dir() if preview else None
         i18n = current_i18n()
         request = scenario_request(scenario, self.project, current, output_dir,
                                    language=i18n.language if i18n is not None else None)
+        if latex == "compose":                       # le LaTeX modifié, sans repasser par l'édition
+            request["op"] = "latex"
         if not preview:
             self._remember_transform_scenario(scenario)
         self._transform_running = (scenario, preview, request)
@@ -1064,6 +1071,10 @@ class TransformScenariosMixin:
             self.statusBar().showMessage(_t("transform.cancelled", name=scenario.name), 8000)
             return
         journal = transform_journal(result, request)
+        latex = None if preview else scenario_latex(scenario, self.project)
+        if latex is not None:
+            self.refresh_latex_windows()
+            latex = latex if latex.is_file() else None
         if not result.ok:
             box = QMessageBox(self)
             box.setIcon(QMessageBox.Icon.Warning)
@@ -1071,14 +1082,18 @@ class TransformScenariosMixin:
             box.setText(_t("transform.failed.text", name=scenario.name,
                            error=_t(f"transform.error.{result.error_code}", detail=result.error)))
             box.setDetailedText(journal)
-            install_btn = None
+            install_btn = latex_btn = None
             if result.error_code == "latex_missing" and latex_install.archive():
                 box.setInformativeText(_t("transform.tectonic.offer"))
                 install_btn = box.addButton(_t("transform.tectonic.install"), QMessageBox.ButtonRole.AcceptRole)
+            elif latex is not None and result.error_code in ("latex_failed", "latex_package"):
+                latex_btn = box.addButton(latex_editor_word("open"), QMessageBox.ButtonRole.ActionRole)
             box.addButton(_t("common.close"), QMessageBox.ButtonRole.RejectRole)
             box.exec()
             if install_btn is not None and box.clickedButton() is install_btn:   # puis le scénario reprend
                 latex_install_ui.install(self, lambda: self.run_transform_scenario(scenario, preview))
+            elif latex_btn is not None and box.clickedButton() is latex_btn:
+                self.open_latex(latex)
             return
         output = result.outputs[0]
         if preview:
@@ -1090,7 +1105,7 @@ class TransformScenariosMixin:
         if refused:
             text += _t("transform.done.refused", files="\n".join(refused))
         for code, detail in result.journal:                # un PDF à relire
-            if code in ("latex_unstable", "glyph_missing", "font_missing"):
+            if code in ("latex_kept", "latex_unstable", "glyph_missing", "font_missing"):
                 text += "\n\n" + _t(f"transform.journal.{code}", detail=detail)
         box = QMessageBox(self)
         box.setWindowTitle(_t("transform.done.title"))
@@ -1098,12 +1113,17 @@ class TransformScenariosMixin:
         box.setDetailedText(journal)
         open_btn = box.addButton(_t("common.open"), QMessageBox.ButtonRole.AcceptRole)
         folder_btn = box.addButton(_t("common.open_folder"), QMessageBox.ButtonRole.ActionRole)
+        latex_btn = None
+        if latex is not None:
+            latex_btn = box.addButton(latex_editor_word("open"), QMessageBox.ButtonRole.ActionRole)
         box.addButton(_t("common.close"), QMessageBox.ButtonRole.RejectRole)
         box.exec()
         if box.clickedButton() is open_btn:
             QDesktopServices.openUrl(QUrl.fromLocalFile(output))
         elif box.clickedButton() is folder_btn:                 # le dossier du résultat
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(output).parent)))
+        elif latex_btn is not None and box.clickedButton() is latex_btn:
+            self.open_latex(latex)
 
 
 def transform_journal(result, request):

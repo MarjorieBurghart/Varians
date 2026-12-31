@@ -1392,6 +1392,7 @@ TEI Consortium のスタイルシート {name} をインポートします。こ
   <string key="transform.journal.latex">組版の回数：{detail}</string>
   <string key="transform.journal.glyph_missing">フォントにない文字（置き換えるか、別のフォントを使ってください）：{detail}</string>
   <string key="transform.journal.font_missing">フォントが見つからないため代替しました：{detail}</string>
+  <string key="transform.journal.latex_kept">編集済みの LaTeX を別名で保存しました：{detail}</string>
   <string key="transform.journal.latex_unstable">{detail} 回組版してもレイアウトが安定しませんでした。校勘記の行番号を確認するか、余白または文字サイズを少し変更してください。</string>
   <string key="transform.error.unknown_engine">不明なプロセッサ：{detail}</string>
   <string key="transform.error.saxon_missing">Saxon がインストールされていません：installer_dependances.bat を実行するか、pip install saxonche。{detail}</string>

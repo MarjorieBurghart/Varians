@@ -64,7 +64,7 @@ a = Analysis(
         "tkinter", "_tkinter", "pytest", "_pytest", "pytestqt", "IPython", "matplotlib", "numpy",
         "PySide6.QtTest", "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtQml",
         "PySide6.QtQuick", "PySide6.QtQuickWidgets", "PySide6.Qt3DCore", "PySide6.QtMultimedia",
-        "PySide6.QtPdf", "PySide6.QtCharts", "PySide6.QtDataVisualization", "PySide6.QtBluetooth",
+        "PySide6.QtCharts", "PySide6.QtDataVisualization", "PySide6.QtBluetooth",
     ],
     noarchive=False,
 )
@@ -80,7 +80,7 @@ a = Analysis(
 UNUSED_QT = re.compile(
     r"plugins/(platforminputcontexts/[^/]*virtualkeyboard|imageformats/[^/]*qpdf|platformthemes/[^/]*gtk3"
     r"|platforms/[^/]*(eglfs|linuxfb|vnc|minimal|vkkhrdisplay)|egldeviceintegrations/|generic/)"
-    r"|Qt6?(VirtualKeyboard|Qml|Quick|Pdf|EglFS|EglFsKms)")
+    r"|Qt6?(VirtualKeyboard|Qml|Quick|PdfQuick|EglFS|EglFsKms)")
 UNUSED_LINUX = re.compile(
     r"^lib(gtk-3|gdk-3|atk-1\.0|atk-bridge-2\.0|atspi|gdk_pixbuf-2\.0|cairo-gobject|cairo|pangocairo-1\.0"
     r"|pangoft2-1\.0|pango-1\.0|epoxy|pixman-1|thai|datrie|fribidi|Xcomposite|Xdamage|Xinerama|Xi|Xrandr"

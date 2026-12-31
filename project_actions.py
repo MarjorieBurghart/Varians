@@ -231,7 +231,7 @@ class ProjectActionsMixin:
     def project_settings_dialog(self):
         """Modifie graphiquement project.xml puis recharge le projet."""
         I18N = current_i18n()
-        if not self.maybe_save():
+        if not self.maybe_save() or not self.close_latex_windows():
             return
         languages = [(info.code, info.label) for info in I18N.available_languages()]
         dlg = ProjectSettingsDialog(_t, self.project, languages, self)

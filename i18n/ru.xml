@@ -1392,6 +1392,7 @@ Varians создаст в проекте таблицу настройки, ко
   <string key="transform.journal.latex">Вёрстка, число проходов: {detail}</string>
   <string key="transform.journal.glyph_missing">Знаки, которых нет в шрифте; замените их или выберите другой шрифт: {detail}</string>
   <string key="transform.journal.font_missing">Шрифт не найден и заменён: {detail}</string>
+  <string key="transform.journal.latex_kept">Изменённый LaTeX сохранён под другим именем: {detail}</string>
   <string key="transform.journal.latex_unstable">Вёрстка не стабилизировалась (число проходов: {detail}): проверьте номера строк в аппарате или немного измените поля или размер текста.</string>
   <string key="transform.error.unknown_engine">Неизвестный процессор: {detail}</string>
   <string key="transform.error.saxon_missing">Saxon не установлен: запустите installer_dependances.bat или pip install saxonche.{detail}</string>
