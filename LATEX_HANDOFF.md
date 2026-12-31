@@ -128,11 +128,16 @@ notes (18).
 
 ## Reste à faire
 
-- Traduire le formulaire : `latex_options.texts()` donne les clés
-  (`latex.options.…`) et le français. Tant qu'elles manquent aux catalogues,
-  le français s'affiche dans toutes les langues. Seul le nom du scénario
-  (`transform.predefined.edition-latex`) est dans les sept catalogues, et ses
-  traductions sont à relire.
+- **Traductions : confiées au compte qui intègre** (décision du 31 décembre 2026).
+  - Formulaire : `latex_options.texts()` donne les 344 clés (`latex.options.…`) et
+    le français ; les ajouter aux sept catalogues, et à `CATALOG_SIZE`. Tant
+    qu'elles manquent, le français s'affiche dans toutes les langues.
+  - Messages du journal pour l'index biblique : deux `<xsl:message>` en français
+    dans `edition-latex.xsl` (référence illisible, chapitre inexistant).
+  - À relire, déjà dans les sept catalogues : `transform.predefined.edition-latex`,
+    `transform.package.pdf`, `transform.tectonic.*`, `transform.error.latex_*`, et
+    `transform.journal.` `latex`, `latex_unstable`, `glyph_missing`, `font_missing`.
+- **L'aide attend** que la fonctionnalité soit stable : ne pas la rédiger encore.
 - Aide en sept langues, `CODE_MAP.md`, `XSLT_SCENARIOS.md`, numéro de version.
 - Pas repris de la Toolbox : traduction en regard, et les langues qui ne
   s'écrivent pas en alphabet latin, grec ou cyrillique (sens d'écriture, polices).
