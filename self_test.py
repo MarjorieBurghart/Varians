@@ -39,6 +39,7 @@ CHECKS = ("translations", "help", "resources", "project", "relaxng_worker", "tra
 # Ressources sans lesquelles une fonction de Varians ne marche pas.
 RESOURCES = (
     "rendering/tei-to-html.xsl", "rendering/tei.css", "rendering/edition-critique.xsl",
+    "rendering/edition-latex.xsl",
     "rendering/apparat-en-notes.xsl", "rendering/custom-elements.xml",
     "resources/templates/project-template.xml", "resources/templates/tei/All.xml",
     "resources/schxslt2", "resources/schemas",

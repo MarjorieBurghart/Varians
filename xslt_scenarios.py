@@ -257,7 +257,7 @@ TEI_SCENARIOS = (("tei-html", "html", "publications/tei/edition.html", ""),
 
 def predefined_scenarios(translate=None, language=None) -> tuple[TransformScenario, ...]:
     """Scénarios fournis par Varians, non écrits dans project.xml : l'édition
-    HTML de Varians, l'édition critique (V0.9.2.7), puis les scénarios
+    HTML de Varians, l'édition critique (V0.9.2.7), l'édition imprimée, puis les scénarios
     « TEI : … » (``TEI_SCENARIOS``).
     ``translate`` donne, dans la langue de l'interface, le nom d'après la clé
     du scénario, et le titre du sommaire d'après la clé ``toc`` (sinon : la
@@ -277,6 +277,10 @@ def predefined_scenarios(translate=None, language=None) -> tuple[TransformScenar
                                        params=(("temoin-de-base", PIVOT), ("montrer-folios", "true"),
                                                ("montrer-numeros-de-vers", "true"), ("sauts-lb", "false"),
                                                ("surligner-hors-lemme", "false"), ("langue", LANGUAGE))))
+    # L'édition imprimée (LaTeX) ; ses réglages : « Personnaliser… » (latex_options).
+    scenarios.append(TransformScenario(name("edition-latex"), VARIANS_PREFIX + "edition-latex.xsl",
+                                       "publications/edition-imprimee.tex", engine="saxon",
+                                       params=(("temoin-de-base", PIVOT), ("langue", LANGUAGE))))
     languages = (("lang", language), ("documentationLanguage", language)) if language else ()
     for key, profile, output, package in TEI_SCENARIOS:
         css, params = "", ()

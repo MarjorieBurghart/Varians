@@ -33,6 +33,8 @@ from PySide6.QtWidgets import (
 import xslt_packages
 from app_context import _settings, current_i18n, tr as _t
 from document_dialogs import free_path
+from latex_dialog import LatexOptionsDialog, word as latex_word
+from latex_options import uses_options
 from project_config import DocumentConfig, TransformScenario
 from project_management import update_project_transformations
 from tei_stylesheets_ui import TeiStylesheetsDialog
@@ -226,6 +228,13 @@ class ScenarioDialog(QDialog):
         param_buttons.addWidget(self.add_param_btn)
         param_buttons.addWidget(self.remove_param_btn)
         param_buttons.addStretch(1)
+        # L'édition imprimée : ses paramètres dans un formulaire.
+        self.customize_btn = QPushButton(latex_word("customize"), self)
+        self.customize_btn.setToolTip(latex_word("customize.tip"))
+        self.customize_btn.clicked.connect(self.customize)
+        self.customize_btn.setVisible(uses_options(scenario.xslt))
+        self.xslt_field.edit.textChanged.connect(lambda text: self.customize_btn.setVisible(uses_options(text.strip())))
+        param_buttons.addWidget(self.customize_btn)
         params = QVBoxLayout()
         params.addWidget(self.params_table)
         params.addLayout(param_buttons)
@@ -370,6 +379,24 @@ class ScenarioDialog(QDialog):
         if 0 <= row < self.params_table.rowCount():
             self.params_table.removeRow(row)
 
+    def customize(self):
+        """« Personnaliser… » : les réglages de l'édition imprimée, puis le
+        tableau des paramètres refait d'après eux."""
+        params = self.params()
+        given = dict(params)
+        dialog = LatexOptionsDialog(params, {
+            WITNESS_PARAM: (latex_word("base_text"), latex_word("base_text.help"),
+                            self._witness_combo(given.get(WITNESS_PARAM, ""))),
+            LANGUAGE_PARAM: (latex_word("language"), latex_word("language.help"),
+                             self._language_combo(given.get(LANGUAGE_PARAM, "")))}, self,
+            witnesses=[(w.id, w.display_siglum) for w in self._project.witnesses])
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return False
+        self.params_table.setRowCount(0)
+        for name, value in dialog.params():
+            self.add_param_row(name, value)
+        return True
+
     def params(self):
         """Paramètres du tableau ; une ligne sans nom est ignorée, à nom égal
         la première est gardée."""
@@ -462,11 +489,14 @@ class ScenarioListDialog(QDialog):
         self.edit_btn = QPushButton(_t("transform.edit"), self)
         self.duplicate_btn = QPushButton(_t("transform.duplicate"), self)
         self.remove_btn = QPushButton(_t("transform.remove"), self)
+        self.customize_btn = QPushButton(latex_word("customize"), self)
+        self.customize_btn.setToolTip(latex_word("customize.tip"))
+        self.customize_btn.clicked.connect(self.customize_scenario)
         self.add_btn.clicked.connect(self.add_scenario)
         self.edit_btn.clicked.connect(self.edit_scenario)
         self.duplicate_btn.clicked.connect(self.duplicate_scenario)
         self.remove_btn.clicked.connect(self.remove_scenario)
-        for button in (self.add_btn, self.edit_btn, self.duplicate_btn, self.remove_btn):
+        for button in (self.add_btn, self.edit_btn, self.duplicate_btn, self.remove_btn, self.customize_btn):
             row.addWidget(button)
         row.addStretch(1)
         self.open_stylesheet_btn = QPushButton(_t("transform.open_stylesheet"), self)
@@ -567,6 +597,7 @@ class ScenarioListDialog(QDialog):
         own = chosen is not None and chosen[0] == "project"
         self.edit_btn.setEnabled(own)
         self.remove_btn.setEnabled(own)
+        self.customize_btn.setEnabled(chosen is not None and uses_options(chosen[2].xslt))
         for button in (self.duplicate_btn, self.preview_btn, self.run_btn):
             button.setEnabled(chosen is not None)
         stylesheet = stylesheet_path(chosen[2], self._project) if own else None
@@ -648,17 +679,41 @@ class ScenarioListDialog(QDialog):
         scenarios[index] = scenario
         return self._store(scenarios, index) and self._then_open(scenario)
 
+    def customize_scenario(self):
+        """« Personnaliser… » : le formulaire de l'édition imprimée, directement.
+        Un scénario prédéfini réglé ainsi devient un scénario du projet. False
+        si rien n'est changé ou que l'enregistrement échoue."""
+        chosen = self.selected()
+        if chosen is None or not uses_options(chosen[2].xslt):
+            return False
+        group, index, old = chosen
+        # La boîte du scénario, non montrée, fournit les menus du projet et les paramètres.
+        form = ScenarioDialog(old, self._project, parent=self)
+        accepted = form.customize()
+        form.deleteLater()
+        if not accepted:
+            return False
+        if group == "project":
+            scenarios = list(self._scenarios)
+            scenarios[index] = replace(old, params=form.params())
+            return self._store(scenarios, index)
+        scenario = replace(old, name=self._free_name(old.name), params=form.params())
+        return self._store(self._scenarios + [scenario], len(self._scenarios))
+
+    def _free_name(self, original):
+        names, name, rank = set(self._names()), original, 1
+        while name in names:
+            name = _t("transform.copy_name", name=original) + (f" {rank}" if rank > 1 else "")
+            rank += 1
+        return name
+
     def duplicate_scenario(self):
         """« Dupliquer… » : copie dans le projet, sous un nom libre."""
         chosen = self.selected()
         if chosen is None:
             return False
         original = chosen[2]
-        names, name, rank = set(self._names()), original.name, 1
-        while name in names:
-            name = _t("transform.copy_name", name=original.name) + (f" {rank}" if rank > 1 else "")
-            rank += 1
-        scenario = self._ask(replace(original, name=name))
+        scenario = self._ask(replace(original, name=self._free_name(original.name)))
         if scenario is None:
             return False
         return self._store(self._scenarios + [scenario], len(self._scenarios)) and self._then_open(scenario)

@@ -1286,6 +1286,7 @@ Save anyway?</string>
   <string key="transform.engine.missing">{engine} — not installed</string>
   <string key="transform.predefined.varians-html">HTML edition (Varians stylesheet)</string>
   <string key="transform.predefined.edition-critique">Critical edition (HTML)</string>
+  <string key="transform.predefined.edition-latex">Print edition (LaTeX)</string>
   <string key="transform.predefined.tei-html">TEI: HTML</string>
   <string key="transform.predefined.tei-pages">TEI: HTML in several files</string>
   <string key="transform.predefined.tei-docx">TEI: DOCX (Word)</string>

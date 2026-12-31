@@ -64,9 +64,10 @@ def test_the_file_menu_lists_the_scenarios_of_the_project_and_the_predefined_one
     assert _rows(dialog, "predefined") == [
         [tr("transform.predefined.varians-html"), tr("transform.source.edition"), tr("transform.engine.lxml"), ""],
         [tr("transform.predefined.edition-critique"), tr("transform.source.edition"), tr("transform.engine.saxon"), ""],
+        [tr("transform.predefined.edition-latex"), tr("transform.source.edition"), tr("transform.engine.saxon"), ""],
         [tr("transform.group.tei"), "", "", ""]]
     # V0.9.2.7 : les scénarios des TEI Stylesheets, dans un sous-groupe replié.
-    assert dialog.predefined_group.child(2) is dialog.tei_group and not dialog.tei_group.isExpanded()
+    assert dialog.predefined_group.child(3) is dialog.tei_group and not dialog.tei_group.isExpanded()
     assert _rows(dialog, "tei") == [
         [tr(f"transform.predefined.{key}"), tr("transform.source.edition"), tr("transform.engine.saxon"), ""]
         for key in ("tei-html", "tei-pages", "tei-docx", "tei-odt", "tei-epub", "tei-txt", "tei-markdown",
@@ -82,10 +83,10 @@ def test_a_tei_scenario_is_chosen_in_its_sub_group(open_window, sermons_project,
         assert not dialog.tei_group.flags() & Qt.ItemFlag.ItemIsSelectable
         dialog.tree.setCurrentItem(dialog.tei_group)
         assert dialog.selected() is None and not dialog.run_btn.isEnabled()
-        item = dialog.item_for("predefined", 2)
+        item = dialog.item_for("predefined", 3)
         assert item.parent() is dialog.tei_group
         dialog.tree.setCurrentItem(item)
-        assert dialog.selected() == ("predefined", 2, predefined()[2]) and dialog.run_btn.isEnabled()
+        assert dialog.selected() == ("predefined", 3, predefined()[3]) and dialog.run_btn.isEnabled()
         assert dialog.item_for("predefined", 0).parent() is dialog.predefined_group
 
     listing = _in_list(check)
