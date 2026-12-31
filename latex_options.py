@@ -70,6 +70,14 @@ _CONTENTS = (("edition", "Le titre de l'édition"), ("division", "Le titre de la
              ("texte", "Un autre texte"), ("aucun", "Rien"))
 
 
+def _index(name, label, short, title, text=""):
+    """Les réglages d'un index : la case, le titre, le texte d'introduction."""
+    needs = ("index-" + name, _ON)
+    return (Option("index-" + name, "bool", "false", label, help=text),
+            Option("titre-index-" + name, "text", title, f"Titre de {short}", needs=needs),
+            Option("prologue-index-" + name, "text", "", f"Texte d'introduction de {short}", needs=needs))
+
+
 def _space(name, default, label, unit=" mm", **more):
     return Option(name, "decimal", default, label, minimum=0, maximum=100, unit=unit, **more)
 
@@ -216,17 +224,20 @@ GROUPS = (
         Option("notes-par-page", "bool", "true", "Recommencer les appels de note à chaque page"),
     )),
     Group("indexes", "Index", (
-        Option("index-noms", "bool", "false", "Index des noms de personnes",
-               help="Les noms balisés qui ont un attribut key, ou un ref vers une fiche."),
-        Option("titre-index-noms", "text", "Index nominum", "Titre de l'index des personnes",
-               needs=("index-noms", _ON)),
-        Option("prologue-index-noms", "text", "", "Texte d'introduction de l'index des personnes",
-               needs=("index-noms", _ON)),
-        Option("index-lieux", "bool", "false", "Index des noms de lieux"),
-        Option("titre-index-lieux", "text", "Index locorum", "Titre de l'index des lieux",
-               needs=("index-lieux", _ON)),
-        Option("prologue-index-lieux", "text", "", "Texte d'introduction de l'index des lieux",
-               needs=("index-lieux", _ON)),
+        *_index("bible", "Index des sources bibliques", "l'index biblique", "Index locorum Sacrae Scripturae",
+                "Dans l'ordre des livres de la Bible. Les références sont lues dans le texte (« Mt. 22, 21 ») "
+                "ou les attributs."),
+        Option("noms-des-livres", "choice", "la", "Noms des livres de la Bible",
+               (("la", "En latin"), ("fr", "En français"), ("en", "En anglais")), needs=("index-bible", _ON)),
+        *_index("sources", "Index des autres sources", "l'index des sources", "Index fontium",
+                "Auteur, œuvre et passage des citations qui ne sont pas bibliques."),
+        *_index("exempla", "Index des exempla", "l'index des exempla", "Index exemplorum",
+                "Les citations <cit type=\"exemplum\"> dont le bibl a un numéro (n)."),
+        *_index("interpretations", "Index des interprétations de noms", "l'index des interprétations",
+                "Index interpretationum nominum", "Les <cit type=\"interp\" n=\"Esther = abscondita\">."),
+        *_index("noms", "Index des noms de personnes", "l'index des personnes", "Index nominum",
+                "Les noms balisés qui ont un attribut key, ou un ref vers une fiche."),
+        *_index("lieux", "Index des noms de lieux", "l'index des lieux", "Index locorum"),
         Option("renvois-index", "choice", "ligne", "Les index renvoient",
                (("ligne", "À la page et à la ligne"), ("page", "À la page seulement"))),
     )),

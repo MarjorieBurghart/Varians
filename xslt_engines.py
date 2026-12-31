@@ -61,6 +61,7 @@ import urllib.request
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+import latex_pdf
 import xslt_packages
 
 NETWORK_TIMEOUT = 30
@@ -69,9 +70,10 @@ NETWORK_TIMEOUT = 30
 # client du processus (transform_runner).
 ERROR_CODES = ("unknown_engine", "saxon_missing", "source_missing", "source_malformed", "xslt_missing",
                "xslt_malformed", "xslt_invalid", "transform_failed", "network_failed", "write_refused",
-               "output_failed", "internal", "worker_failed", "cancelled")
+               "output_failed", "internal", "worker_failed", "cancelled",
+               "latex_missing", "latex_package", "latex_failed")
 JOURNAL_CODES = ("library", "message", "warning", "network_read", "css_copied", "write_refused", "assembly",
-                 "image_skipped")
+                 "image_skipped", "latex", "glyph_missing", "font_missing", "latex_unstable")
 
 
 @dataclass
@@ -151,7 +153,10 @@ def run(request) -> TransformResult:
         if request.get("library"):
             result.journal.append(["library", str(request["library"])])
         data, extra = transform(request, result.journal)
-        result.outputs = _write_outputs(request, data, extra, result.journal)
+        if request.get("package") == "pdf":
+            _compose_pdf(request, data, extra, result)
+        else:
+            result.outputs = _write_outputs(request, data, extra, result.journal)
         result.ok = True
     except TransformError as exc:
         result.error_code, result.error = exc.code, exc.detail
@@ -257,6 +262,35 @@ def _write_outputs(request, data, extra, journal):
     except OSError as exc:
         raise TransformError("output_failed", f"{exc.filename or output}: {exc.strerror or exc}") from exc
     return written
+
+
+def _compose_pdf(request, data, extra, result):
+    """Écrit le LaTeX *data* à côté du résultat, puis le PDF qu'en fait
+    ``latex_pdf``. Le ``.tex`` reste si la composition échoue, avec le
+    journal de LaTeX (``.log``)."""
+    output = Path(request["output"])
+    pdf, tex, log = (output.with_suffix(suffix) for suffix in (".pdf", ".tex", ".log"))
+    if _path_key(pdf) in {_path_key(path) for path in request.get("protected", ())}:
+        raise TransformError("write_refused", str(pdf))
+    result.outputs = _write_outputs(dict(request, output=str(tex)), data, extra, result.journal)
+    try:
+        composed = latex_pdf.compose(data, tex.parent)
+    except latex_pdf.LatexError as exc:
+        detail = f"{exc.detail}\n{tex}" if exc.detail else str(tex)
+        if exc.log:
+            with contextlib.suppress(OSError, TransformError):
+                result.outputs += _write_outputs(dict(request, output=str(log), css=None),
+                                                 exc.log.encode("utf-8"), [], result.journal)
+        raise TransformError(exc.code, detail) from exc
+    if composed.source != data:                            # coupures de page fixées
+        _write_outputs(dict(request, output=str(tex), css=None), composed.source, [], result.journal)
+    if not composed.stable:
+        result.journal.append(["latex_unstable", str(composed.runs)])
+    result.journal.append(["latex", f"{composed.engine} × {composed.runs}"])
+    result.journal += [["font_missing", font] for font in composed.fonts]
+    if composed.glyphs:
+        result.journal.append(["glyph_missing", " ".join(composed.glyphs)])
+    result.outputs[:0] = _write_outputs(dict(request, output=str(pdf), css=None), composed.pdf, [], result.journal)
 
 
 # --- lxml (XSLT 1.0) ------------------------------------------------------------------------

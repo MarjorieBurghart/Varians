@@ -1298,7 +1298,7 @@ Trotzdem speichern?</string>
   <string key="transform.engine.missing">{engine} — nicht installiert</string>
   <string key="transform.predefined.varians-html">HTML-Edition (Varians-Stylesheet)</string>
   <string key="transform.predefined.edition-critique">Kritische Edition (HTML)</string>
-  <string key="transform.predefined.edition-latex">Druckausgabe (LaTeX)</string>
+  <string key="transform.predefined.edition-latex">Druckausgabe (PDF)</string>
   <string key="transform.predefined.tei-html">TEI: HTML</string>
   <string key="transform.predefined.tei-pages">TEI: HTML in mehreren Dateien</string>
   <string key="transform.predefined.tei-docx">TEI: DOCX (Word)</string>
@@ -1317,6 +1317,7 @@ Trotzdem speichern?</string>
   <string key="transform.package.docx">DOCX (Word)</string>
   <string key="transform.package.odt">ODT (LibreOffice)</string>
   <string key="transform.package.epub">EPUB</string>
+  <string key="transform.package.pdf">PDF (über LaTeX)</string>
   <string key="transform.scenario.xslt">XSLT-Stylesheet:</string>
   <string key="transform.scenario.css">CSS (optional):</string>
   <string key="transform.scenario.prepare">Vorlauf TEI → TEI (optional):</string>
@@ -1354,7 +1355,7 @@ Trotzdem speichern?</string>
   <string key="transform.problem.output_is_source">Das Ergebnis würde eine Quelle des Projekts ersetzen: {detail}</string>
   <string key="transform.problem.css_overwrites_source">Die Kopie der CSS würde eine Quelle des Projekts ersetzen: {detail}</string>
   <string key="transform.problem.tei_missing">TEI Stylesheets nicht installiert: {detail} (siehe Datei ▸ TEI Stylesheets…)</string>
-  <string key="transform.problem.package_invalid">Unbekanntes Ausgabeformat oder ohne Saxon: {detail} (pages, docx, odt oder epub, mit dem Saxon-Prozessor)</string>
+  <string key="transform.problem.package_invalid">Unbekanntes Ausgabeformat oder ohne Saxon: {detail} (pages, docx, odt, epub oder pdf, mit dem Saxon-Prozessor)</string>
   <string key="transform.problem.prepare_invalid">Der Vorlauf erfordert den Saxon-Prozessor: {detail}</string>
   <string key="toolbar.transform">Transformieren</string>
   <string key="toolbar.transform.tip">Letztes Transformationsszenario ausführen (Strg+Umschalt+T); der Pfeil listet die Szenarien auf</string>
@@ -1388,6 +1389,10 @@ Nicht geschriebene Dateien (außerhalb des Ergebnisordners oder Quellen des Proj
   <string key="transform.journal.write_refused">Schreiben verweigert: {detail}</string>
   <string key="transform.journal.assembly">Zusammenführung: {detail}</string>
   <string key="transform.journal.image_skipped">Bild nicht übernommen (entfernt oder nicht gefunden): {detail}</string>
+  <string key="transform.journal.latex">Satz: {detail} Durchläufe</string>
+  <string key="transform.journal.glyph_missing">In der Schrift fehlende Zeichen, zu ersetzen oder in einer anderen Schrift zu setzen: {detail}</string>
+  <string key="transform.journal.font_missing">Schrift nicht gefunden, ersetzt: {detail}</string>
+  <string key="transform.journal.latex_unstable">Das Layout hat sich nach {detail} Durchläufen nicht stabilisiert: Zeilennummern des Apparats prüfen oder Ränder bzw. Schriftgröße leicht ändern.</string>
   <string key="transform.error.unknown_engine">Unbekannter Prozessor: {detail}</string>
   <string key="transform.error.saxon_missing">Saxon ist nicht installiert: installer_dependances.bat ausführen oder pip install saxonche.{detail}</string>
   <string key="transform.error.source_missing">Quelle nicht lesbar: {detail}</string>
@@ -1401,6 +1406,11 @@ Nicht geschriebene Dateien (außerhalb des Ergebnisordners oder Quellen des Proj
 
 Ein Stylesheet schreibt nur sein Ergebnis und, mit Saxon, weitere Dateien im Ergebnisordner.</string>
   <string key="transform.error.output_failed">Ergebnis kann nicht geschrieben werden: {detail}</string>
+  <string key="transform.error.latex_missing">Auf diesem Computer ist kein LaTeX installiert: Das PDF kann nicht gesetzt werden. TeX Live (Windows, Linux), MacTeX (macOS) oder MiKTeX (Windows) installieren und das Szenario erneut ausführen.
+Die LaTeX-Datei wurde geschrieben: {detail}</string>
+  <string key="transform.error.latex_package">LaTeX fehlt ein Paket; mit der Paketverwaltung von TeX Live oder MiKTeX hinzufügen: {detail}</string>
+  <string key="transform.error.latex_failed">LaTeX hat bei einem Fehler angehalten: {detail}
+Das Protokoll (.log) liegt neben der LaTeX-Datei.</string>
   <string key="transform.error.worker_failed">Der Transformationsprozess wurde beendet: {detail}</string>
   <string key="transform.error.internal">Interner Fehler: {detail}</string>
   <string key="transform.error.cancelled">Transformation abgebrochen.{detail}</string>

@@ -189,7 +189,7 @@ class TransformScenario:
     (les feuilles fournies avec Varians) ; ``xslt_scenarios`` les résout.
     ``source`` vaut edition, current (le document affiché) ou file ;
     ``engine`` lxml (XSLT 1.0) ou saxon (XSLT 3.0). ``package`` (V0.9.2.7) :
-    vide pour un seul fichier, ou pages, docx, odt, epub (``xslt_packages``).
+    vide pour un seul fichier, ou pages, docx, odt, epub, pdf (``xslt_packages``).
     ``prepare`` (V0.9.2.7) : une feuille TEI → TEI appliquée à la source
     avant ``xslt``, avec les mêmes paramètres (Saxon). Une valeur inconnue
     est gardée : le scénario est signalé, et non exécuté."""

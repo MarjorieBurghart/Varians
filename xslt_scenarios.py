@@ -277,9 +277,9 @@ def predefined_scenarios(translate=None, language=None) -> tuple[TransformScenar
                                        params=(("temoin-de-base", PIVOT), ("montrer-folios", "true"),
                                                ("montrer-numeros-de-vers", "true"), ("sauts-lb", "false"),
                                                ("surligner-hors-lemme", "false"), ("langue", LANGUAGE))))
-    # L'édition imprimée (LaTeX) ; ses réglages : « Personnaliser… » (latex_options).
+    # L'édition imprimée (LaTeX, puis PDF) ; ses réglages : « Personnaliser… » (latex_options).
     scenarios.append(TransformScenario(name("edition-latex"), VARIANS_PREFIX + "edition-latex.xsl",
-                                       "publications/edition-imprimee.tex", engine="saxon",
+                                       "publications/edition-imprimee.pdf", engine="saxon", package="pdf",
                                        params=(("temoin-de-base", PIVOT), ("langue", LANGUAGE))))
     languages = (("lang", language), ("documentationLanguage", language)) if language else ()
     for key, profile, output, package in TEI_SCENARIOS:

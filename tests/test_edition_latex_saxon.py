@@ -150,6 +150,68 @@ def test_the_indexes(latex):
     assert r"Eligius\index[noms]{eloi@Éloi} Romam\index[lieux]{roma@Roma}" in text
 
 
+def _bible(latex, *citations, params=()):
+    """Les entrées de l'index biblique : [(livre, passage)]."""
+    body = "<p>" + " ".join(citations) + "</p>"
+    text = latex(body, [("index-bible", "true"), ("renvois-index", "page"), *params])[1]
+    return re.findall(r"\\index\[bible\]\{[^@]*@\\textbf\{([^}]*)\}(?:![^@]*@([^}]*))?\}", text)
+
+
+def _cit(reference, kind=' type="bible"'):
+    return f"<cit{kind}><quote>x</quote>{reference}</cit>"
+
+
+@pytest.mark.parametrize("reference, expected", [
+    ("Mt. 22:21, uel Mc. 12:17", [("Matthaeus", "22, 21"), ("Marcus", "12, 17")]),
+    ("1 Mcc. 1:5-6", [("Machabaeorum I", "1, 5-6")]), ("I Cor. 4, 2.", [("Ad Corinthios I", "4, 2")]),
+    ("Prov. XIX, 3", [("Proverbia", "19, 3")]), ("Ps. XLIX", [("Psalmi", "49")]),
+    ("Mt. 4:3 et 6", [("Matthaeus", "4, 3"), ("Matthaeus", "4, 6")]),
+    ("Ps. 84, 2 ; 94, 7", [("Psalmi", "84, 2"), ("Psalmi", "94, 7")]), ("Iudic. 2:12", [("Iudicum", "2, 12")]),
+    ("Gn 1, 26-2, 3", [("Genesis", "1, 26-2, 3")]), ("Jude 3", [("Iudae", "1, 3")]), ("in Psalmos", [("Psalmi", "")]),
+    ("Is. 5, 3 (PL 207, col. 145)", [("Isaias", "5, 3")]),
+])
+def test_a_biblical_reference_is_read_in_its_text(latex, reference, expected):
+    assert _bible(latex, _cit(f"<ref>{reference}</ref>")) == expected
+
+
+def test_a_biblical_reference_is_read_in_its_attributes(latex):
+    cit = _cit('<bibl type="Rm" subtype="15" n="31">Rom.</bibl>', ' type="biblia"')
+    assert _bible(latex, cit, params=[("noms-des-livres", "fr")]) == [("Romains", "15, 31")]
+    assert _bible(latex, _cit('<ref cRef="Lc_2:7">infra</ref>')) == [("Lucas", "2, 7")]
+
+
+def test_a_citation_without_type_is_biblical_when_its_source_reads_so(latex):
+    for reference, biblical in (("Cf. Os. 4:8", True), ("Aug., Ep. 5, 3", False), ("Hugo, Is. 5, 3", False),
+                                ("Mt. 99, 1", False), ("Verg., Aen. 1, 1", False)):
+        text = latex(f"<p>{_cit(f'<ref>{reference}</ref>', '')}</p>")[1]
+        assert (r"\langle" in text) == biblical, reference
+
+
+def test_the_books_follow_the_bible_and_the_chapters_their_number(latex):
+    text = latex("<p>" + "".join(_cit(f"<ref>{r}</ref>") for r in ("Apc 1, 1", "Gn 10, 2", "Gn 2, 11", "Gn 2, 9")) + "</p>",
+                 [("index-bible", "true")])[1]
+    keys = re.findall(r"\\edindex\[bible\]\{([^@]*)@[^!]*!([^@]*)@([^}]*)\}", text)
+    assert [passage for _book, _key, passage in sorted(keys)] == ["2, 9", "2, 11", "10, 2", "1, 1"]
+
+
+def test_the_index_of_the_other_sources(latex):
+    def entries(source, kind=""):
+        text = latex(f"<p>{_cit(source, kind)}</p>", [("index-sources", "true"), ("renvois-index", "page")])[1]
+        return [re.sub(r"[^!@{}]*@|\\\\text\\w+", "", e) for e in re.findall(r"\\index\[sources\]\{(.*?)\}(?= |x|\\|$)", text)]
+    assert entries("<bibl>Cf. Verg., Aen. I, 12.</bibl>") == [r"\textbf{Verg.}!\textit{Aen.}!I, 12"]
+    assert entries("<bibl><author>Verg.</author> <title>Aen.</title> <biblScope>1, 1</biblScope></bibl>") == [
+        r"\textbf{Verg.}!\textit{Aen.}!1, 1"]
+    assert entries("<ref>Gn 1, 1</ref>") == []
+
+
+def test_the_exempla_and_the_interpretations(latex):
+    body = ('<p><cit type="exemplum"><quote>x</quote><bibl n="12">T.</bibl></cit> '
+            '<cit type="interp" n="Esther = abscondita"><quote>y</quote><bibl>Thiel</bibl></cit></p>')
+    text = latex(body, [("index-exempla", "true"), ("index-interpretations", "true"), ("renvois-index", "page")])[1]
+    assert r"\index[exempla]{x0012@Ex. 12}" in text
+    assert r"\index[interpretations]{esther@\textbf{Esther}!abscondita@abscondita}" in text
+
+
 FOLIOS = ('<p><pb edRef="#A" n="1r"/>a <pb ed="#B" n="7v"/>b <app><lem wit="#A">c</lem>'
           '<rdg wit="#B"><pb edRef="#B" n="8r"/>d</rdg></app></p>')
 
@@ -189,13 +251,20 @@ def test_the_separator_and_the_quotation_marks_can_be_chosen(latex):
     assert r"\Xlemmaseparator{\%}" in head and "»~arma~«" in text
 
 
+def test_the_layers_of_notes_are_set_once_the_page_is_known(latex):
+    """Avant \\begin{document}, reledmac sous-estime leur hauteur : la page déborde."""
+    whole = "".join(latex(CITE))
+    places = [whole.index(part) for part in ("\\begin{document}", "\\Xarrangement[A]", "\\lignedenote")]
+    assert places == sorted(places) and whole.count("\\Xarrangement[A]") == 1
+
+
 def test_the_included_stylesheet_follows_a_copy():
-    assert included_stylesheets(VARIANS_STYLESHEETS / lo.STYLESHEET) == ["apparat-commun.xsl"]
+    assert included_stylesheets(VARIANS_STYLESHEETS / lo.STYLESHEET) == ["apparat-commun.xsl", "index-bible.xsl"]
 
 
 def test_every_choice_of_the_form_is_known_to_the_stylesheet(latex):
     """Une valeur sans correspondance laisserait une commande vide."""
-    empty = re.compile(r"\\(?:lineation|linenummargin|sidenotemargin|Xarrangement\[A\]|Xlemmaseparator)\{\}")
+    empty = re.compile(r"\\(?:lineation|linenummargin|sidenotemargin|Xarrangement\[A\]|Xlemmaseparator|Xbeforenotes\[A\])\{\}")
     menus = [option for option in lo.OPTIONS.values() if option.kind in ("choice", "editable")]
     for rank in range(max(len(option.choices) for option in menus)):
         head, text = latex(CITE, [(o.name, o.choices[rank % len(o.choices)][0]) for o in menus])
@@ -204,7 +273,7 @@ def test_every_choice_of_the_form_is_known_to_the_stylesheet(latex):
 
 
 @pytest.mark.skipif(shutil.which("xelatex") is None, reason="XeLaTeX n'est pas installé")
-@pytest.mark.parametrize("params", [(), (("index-noms", "true"), ("table-matieres", "true"), ("recto-verso", "false"),
+@pytest.mark.parametrize("params", [(), (("index-noms", "true"), ("index-bible", "true"), ("index-sources", "true"), ("table-matieres", "true"), ("recto-verso", "false"),
                                          ("disposition-apparat", "deux-colonnes"), ("references-bibliques", "notes"),
                                          ("style-pagination", "romain"), ("prologue-index-noms", "Voici 100 %"),
                                          ("langue-notes", "fr"), ("style-titre", "capitales"))])
@@ -221,3 +290,9 @@ def test_xelatex_composes_the_edition(latex, project, params):
         pytest.skip(f"paquet LaTeX absent : {missing.group(1)}")
     assert done.returncode == 0, done.stdout[-2000:]
     assert (folder / "l.pdf").stat().st_size > 1000
+
+
+def test_a_heading_moves_to_the_next_page_only_for_want_of_room(latex):
+    r"""``\needspace`` coupait la page dès le premier tiers ; ``\Needspace``, non."""
+    _head, text = latex("<div><head>De arte</head>" + CITE + "</div>")
+    assert r"\Needspace{" in text and r"\needspace{" not in text

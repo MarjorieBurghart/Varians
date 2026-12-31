@@ -1298,7 +1298,7 @@ Přesto uložit?</string>
   <string key="transform.engine.missing">{engine} — není nainstalován</string>
   <string key="transform.predefined.varians-html">Edice HTML (styl Varians)</string>
   <string key="transform.predefined.edition-critique">Kritická edice (HTML)</string>
-  <string key="transform.predefined.edition-latex">Tištěná edice (LaTeX)</string>
+  <string key="transform.predefined.edition-latex">Tištěná edice (PDF)</string>
   <string key="transform.predefined.tei-html">TEI: HTML</string>
   <string key="transform.predefined.tei-pages">TEI: HTML ve více souborech</string>
   <string key="transform.predefined.tei-docx">TEI: DOCX (Word)</string>
@@ -1317,6 +1317,7 @@ Přesto uložit?</string>
   <string key="transform.package.docx">DOCX (Word)</string>
   <string key="transform.package.odt">ODT (LibreOffice)</string>
   <string key="transform.package.epub">EPUB</string>
+  <string key="transform.package.pdf">PDF (přes LaTeX)</string>
   <string key="transform.scenario.xslt">Styl XSLT:</string>
   <string key="transform.scenario.css">CSS (nepovinné):</string>
   <string key="transform.scenario.prepare">Předběžný průchod TEI → TEI (volitelný):</string>
@@ -1354,7 +1355,7 @@ Přesto uložit?</string>
   <string key="transform.problem.output_is_source">Výsledek by nahradil zdroj projektu: {detail}</string>
   <string key="transform.problem.css_overwrites_source">Kopie CSS by nahradila zdroj projektu: {detail}</string>
   <string key="transform.problem.tei_missing">TEI Stylesheets nejsou nainstalovány: {detail} (viz Soubor ▸ TEI Stylesheets…)</string>
-  <string key="transform.problem.package_invalid">Neznámý formát výstupu nebo bez Saxonu: {detail} (pages, docx, odt nebo epub, s procesorem Saxon)</string>
+  <string key="transform.problem.package_invalid">Neznámý formát výstupu nebo bez Saxonu: {detail} (pages, docx, odt, epub nebo pdf, s procesorem Saxon)</string>
   <string key="transform.problem.prepare_invalid">Předběžný průchod vyžaduje procesor Saxon: {detail}</string>
   <string key="toolbar.transform">Transformovat</string>
   <string key="toolbar.transform.tip">Spustit poslední scénář transformace (Ctrl+Shift+T); šipka zobrazí seznam scénářů</string>
@@ -1388,6 +1389,10 @@ Nezapsané soubory (mimo složku výsledku nebo zdroje projektu):
   <string key="transform.journal.write_refused">Zápis odmítnut: {detail}</string>
   <string key="transform.journal.assembly">Sestavení: {detail}</string>
   <string key="transform.journal.image_skipped">Obrázek nebyl převzat (vzdálený nebo nenalezený): {detail}</string>
+  <string key="transform.journal.latex">Sazba, počet průchodů: {detail}</string>
+  <string key="transform.journal.glyph_missing">Znaky, které v písmu chybějí; nahraďte je nebo použijte jiné písmo: {detail}</string>
+  <string key="transform.journal.font_missing">Písmo nenalezeno, nahrazeno: {detail}</string>
+  <string key="transform.journal.latex_unstable">Rozvržení se neustálilo (počet průchodů: {detail}): zkontrolujte čísla řádků v aparátu nebo mírně změňte okraje či velikost textu.</string>
   <string key="transform.error.unknown_engine">Neznámý procesor: {detail}</string>
   <string key="transform.error.saxon_missing">Saxon není nainstalován: spusťte installer_dependances.bat nebo pip install saxonche.{detail}</string>
   <string key="transform.error.source_missing">Zdroj nelze přečíst: {detail}</string>
@@ -1401,6 +1406,11 @@ Nezapsané soubory (mimo složku výsledku nebo zdroje projektu):
 
 Styl zapisuje jen svůj výsledek a se Saxonem i další soubory ve složce výsledku.</string>
   <string key="transform.error.output_failed">Výsledek nelze zapsat: {detail}</string>
+  <string key="transform.error.latex_missing">Na tomto počítači není nainstalován LaTeX: PDF nelze vysázet. Nainstalujte TeX Live (Windows, Linux), MacTeX (macOS) nebo MiKTeX (Windows) a spusťte scénář znovu.
+Soubor LaTeX byl zapsán: {detail}</string>
+  <string key="transform.error.latex_package">LaTeXu chybí balíček; přidejte jej správcem balíčků TeX Live nebo MiKTeX: {detail}</string>
+  <string key="transform.error.latex_failed">LaTeX se zastavil na chybě: {detail}
+Jeho protokol (.log) je vedle souboru LaTeX.</string>
   <string key="transform.error.worker_failed">Proces transformace se zastavil: {detail}</string>
   <string key="transform.error.internal">Interní chyba: {detail}</string>
   <string key="transform.error.cancelled">Transformace zrušena.{detail}</string>

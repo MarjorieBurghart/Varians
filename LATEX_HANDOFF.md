@@ -18,9 +18,57 @@ s'adresse à qui intégrera la fonctionnalité à Varians.
 - **Enregistrement** : les réglages sont les paramètres du scénario, dans
   `project.xml`. Seuls ceux qui diffèrent du défaut sont écrits.
 
-LaTeX vers PDF n'est pas commencé : le résultat est un `.tex`, à composer avec
-XeLaTeX ou LuaLaTeX, quatre fois (numéros de ligne et appels de note par page ;
-trois ne suffisaient pas sur les 53 pages des sermons).
+## Du LaTeX au PDF
+
+- **Format de résultat `pdf`** (`TransformScenario.package`, à côté de docx,
+  odt, epub) : `xslt_engines._compose_pdf` écrit le `.tex`, puis
+  `latex_pdf.compose` le compose dans le processus de transformation (la
+  fenêtre reste libre, « Annuler » marche). Le scénario prédéfini
+  `edition-latex` l'emploie : `publications/edition-imprimee.pdf` et `.tex`.
+  « Un seul fichier », avec un résultat `.tex`, donne le LaTeX seul.
+- **Moteur** : XeLaTeX, sinon LuaLaTeX, sinon Tectonic, dans le PATH ou dans
+  les dossiers habituels ; `VARIANS_LATEX` en impose un.
+- **Passes** : jusqu'à ce que les fichiers auxiliaires ne changent plus. Une
+  mise en page peut osciller sans fin (appel de note qui change de largeur en
+  changeant de page) : `latex_pdf._settle` la fixe dans le `.tex`. Si rien n'y
+  fait, `latex_unstable` le dit : des numéros de ligne seraient faux.
+- **Échecs** : `latex_missing`, `latex_package`, `latex_failed` ; le `.tex`
+  reste, avec le `.log`. Signes et polices absents sont dits à l'utilisateur
+  dans la fenêtre du résultat (`glyph_missing`, `font_missing`).
+
+### Tectonic, et la hauteur des notes
+
+- Tectonic 0.15 compose l'exemple (53 pages) et le kit (40 pages) comme XeLaTeX.
+  Il télécharge ses modules au premier usage (environ 55 Mo, depuis
+  `relay.fullyjustified.net`). Varians le conduit passe par passe
+  (`--reruns 0`) : ses propres reprises ne vont pas jusqu'à la stabilité.
+- `f:etages` règle les notes après `\begin{document}` et réserve une ligne par
+  étage : sans cela, reledmac sous-estimait leur hauteur, et dix pages du kit
+  débordaient dans la marge du bas, jusqu'à 28 pt.
+
+## Les index
+
+D'après le kit de Marjorie Burghart (« Summa Guiotina ») ; `rendering/index-bible.xsl`
+et `f:index-de-citation`. Six index : bible, autres sources, exempla,
+interprétations de noms, personnes, lieux.
+
+- **Bible** : dans l'ordre de la Vulgate, trié par chapitre et verset. La
+  référence est lue dans `<bibl type="Rm" subtype="15" n="31">`, `@cRef`, ou le
+  texte (« Mt. 22:21, uel Mc. 12:17 », « I Cor. 4, 2 », « Prov. XIX »). Une liste
+  `<item n="Gn" sortKey="01">` du `sourceDesc` remplace noms et ordre.
+  Une référence illisible, ou un chapitre qui n'existe pas, est dit dans le
+  journal de la transformation (en français seulement pour l'instant).
+- « I Reg. » est le premier livre des Règnes (1 Samuel) ; « 1 R », « 1 Rois »,
+  « 1 Kings », le troisième.
+- **Une citation sans `@type` dont la source se lit comme une référence
+  biblique est biblique** : elle suit le réglage « Références bibliques ».
+- **Sources** : `<index corresp="#fiche" n="048@\textbf{ep.48}"/>`, un renvoi à
+  une fiche de `<listBibl>`, `<author>`/`<title>`/`<biblScope>`, ou le texte
+  (« Verg., Aen. 1, 1 »).
+- **Exempla** : `<cit type="exemplum">` et `bibl/@n` ; **interprétations** :
+  `<cit type="interp" n="Esther = abscondita">`.
+- makeindex ne tourne pas avec Tectonic : `latex_index.py` le remplace, avec le
+  même résultat (comparé par un test).
 
 ## Décisions de l'auteur de Varians
 
@@ -79,7 +127,7 @@ notes (18).
   (`transform.predefined.edition-latex`) est dans les sept catalogues, et ses
   traductions sont à relire.
 - Aide en sept langues, `CODE_MAP.md`, `XSLT_SCENARIOS.md`, numéro de version.
-- LaTeX vers PDF. Pistes : le LaTeX installé, sinon Tectonic.
+- Proposer le téléchargement de Tectonic à qui n'a pas de LaTeX.
 - Pas repris de la Toolbox : traduction en regard, et les langues qui ne
   s'écrivent pas en alphabet latin, grec ou cyrillique (sens d'écriture, polices).
 - Tableaux et figures : une rangée par ligne, et pas d'image.

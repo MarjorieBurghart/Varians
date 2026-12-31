@@ -15,6 +15,9 @@ Un scénario peut demander un *paquet* (``TransformScenario.package``) :
   le résultat du scénario : ``mimetype`` en tête et non compressé (ODT,
   EPUB), sans les fichiers de travail.
 
+- ``pdf`` : la feuille produit du LaTeX, écrit à côté du résultat (même nom,
+  ``.tex``), que ``latex_pdf`` compose ; le PDF est le résultat.
+
 C'est ce que font, pour les TEI Stylesheets, leurs tâches ant
 (``common/teianttasks.xml`` : ``builddocx``, ``buildodt``, ``buildepub``),
 sans Java : les images sont copiées sous leur nom ``resource{N}.{ext}``, et
@@ -31,7 +34,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-PACKAGES = ("pages", "docx", "odt", "epub")
+PACKAGES = ("pages", "docx", "odt", "epub", "pdf")
 ARCHIVES = ("docx", "odt", "epub")
 # Paramètre qui reçoit l'adresse (file:) du dossier de travail.
 FOLDER_PARAMS = {"docx": "word-directory", "odt": "outputDir", "epub": "directory"}

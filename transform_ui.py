@@ -1081,6 +1081,9 @@ class TransformScenariosMixin:
         refused = [detail for code, detail in result.journal if code == "write_refused"]
         if refused:
             text += _t("transform.done.refused", files="\n".join(refused))
+        for code, detail in result.journal:                # un PDF à relire
+            if code in ("latex_unstable", "glyph_missing", "font_missing"):
+                text += "\n\n" + _t(f"transform.journal.{code}", detail=detail)
         box = QMessageBox(self)
         box.setWindowTitle(_t("transform.done.title"))
         box.setText(text)

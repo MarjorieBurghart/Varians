@@ -99,7 +99,7 @@
   </xsl:function>
 
   <xsl:variable name="f:temoins" as="xs:string*"
-    select="(/tei:TEI/tei:teiHeader//tei:listWit//tei:witness/@xml:id) ! string()"/>
+    select="(/*/tei:teiHeader//tei:listWit//tei:witness/@xml:id) ! string()"/>
   <xsl:variable name="f:sans-temoin" as="xs:boolean"
     select="lower-case(normalize-space($temoin-de-base)) = 'aucun'"/>
   <xsl:variable name="f:temoin" as="xs:string"
@@ -117,9 +117,9 @@
   <!-- Arrêt si le témoin choisi n'est pas déclaré, ou si « aucun » laisse
        un apparat sans lemme. -->
   <xsl:template name="f:verifier">
-    <xsl:if test="$f:sans-temoin and exists(/tei:TEI/tei:text//tei:app[not(tei:lem or tei:rdgGrp//tei:lem)])">
+    <xsl:if test="$f:sans-temoin and exists(/*//tei:text//tei:app[not(tei:lem or tei:rdgGrp//tei:lem)])">
       <xsl:message terminate="yes"><xsl:value-of select="f:libelle('publication.error.no_lemma',
-        map {'count': count(/tei:TEI/tei:text//tei:app[not(tei:lem or tei:rdgGrp//tei:lem)])})"/></xsl:message>
+        map {'count': count(/*//tei:text//tei:app[not(tei:lem or tei:rdgGrp//tei:lem)])})"/></xsl:message>
     </xsl:if>
     <xsl:if test="not($f:sans-temoin) and exists($f:temoins) and not($f:temoin = $f:temoins)">
       <xsl:message terminate="yes"><xsl:value-of select="f:libelle('publication.error.unknown_witness',
@@ -132,7 +132,7 @@
   <xsl:variable name="f:racine" select="/"/>
   <xsl:function name="f:sigle" as="xs:string">
     <xsl:param name="id" as="xs:string"/>
-    <xsl:sequence select="string(($f:racine/tei:TEI/tei:teiHeader//tei:listWit//tei:witness[@xml:id = $id]
+    <xsl:sequence select="string(($f:racine/*/tei:teiHeader//tei:listWit//tei:witness[@xml:id = $id]
                                    /tei:idno[@type = 'siglum'][normalize-space()], $id)[1]) => normalize-space()"/>
   </xsl:function>
 

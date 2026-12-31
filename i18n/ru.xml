@@ -1298,7 +1298,7 @@ Varians создаст в проекте таблицу настройки, ко
   <string key="transform.engine.missing">{engine} — не установлен</string>
   <string key="transform.predefined.varians-html">HTML-издание (таблица стилей Varians)</string>
   <string key="transform.predefined.edition-critique">Критическое издание (HTML)</string>
-  <string key="transform.predefined.edition-latex">Печатное издание (LaTeX)</string>
+  <string key="transform.predefined.edition-latex">Печатное издание (PDF)</string>
   <string key="transform.predefined.tei-html">TEI: HTML</string>
   <string key="transform.predefined.tei-pages">TEI: HTML в нескольких файлах</string>
   <string key="transform.predefined.tei-docx">TEI: DOCX (Word)</string>
@@ -1317,6 +1317,7 @@ Varians создаст в проекте таблицу настройки, ко
   <string key="transform.package.docx">DOCX (Word)</string>
   <string key="transform.package.odt">ODT (LibreOffice)</string>
   <string key="transform.package.epub">EPUB</string>
+  <string key="transform.package.pdf">PDF (через LaTeX)</string>
   <string key="transform.scenario.xslt">Таблица XSLT:</string>
   <string key="transform.scenario.css">CSS (необязательно):</string>
   <string key="transform.scenario.prepare">Предварительный проход TEI → TEI (необязательно):</string>
@@ -1354,7 +1355,7 @@ Varians создаст в проекте таблицу настройки, ко
   <string key="transform.problem.output_is_source">Результат заменил бы исходный файл проекта: {detail}</string>
   <string key="transform.problem.css_overwrites_source">Копия CSS заменила бы исходный файл проекта: {detail}</string>
   <string key="transform.problem.tei_missing">TEI Stylesheets не установлены: {detail} (см. Файл ▸ TEI Stylesheets…)</string>
-  <string key="transform.problem.package_invalid">Неизвестный формат результата или без Saxon: {detail} (pages, docx, odt или epub, с процессором Saxon)</string>
+  <string key="transform.problem.package_invalid">Неизвестный формат результата или без Saxon: {detail} (pages, docx, odt, epub или pdf, с процессором Saxon)</string>
   <string key="transform.problem.prepare_invalid">Предварительному проходу нужен процессор Saxon: {detail}</string>
   <string key="toolbar.transform">Преобразовать</string>
   <string key="toolbar.transform.tip">Выполнить последний сценарий преобразования (Ctrl+Shift+T); стрелка открывает список сценариев</string>
@@ -1388,6 +1389,10 @@ Varians создаст в проекте таблицу настройки, ко
   <string key="transform.journal.write_refused">Запись отклонена: {detail}</string>
   <string key="transform.journal.assembly">Сборка: {detail}</string>
   <string key="transform.journal.image_skipped">Изображение не включено (удалённое или не найдено): {detail}</string>
+  <string key="transform.journal.latex">Вёрстка, число проходов: {detail}</string>
+  <string key="transform.journal.glyph_missing">Знаки, которых нет в шрифте; замените их или выберите другой шрифт: {detail}</string>
+  <string key="transform.journal.font_missing">Шрифт не найден и заменён: {detail}</string>
+  <string key="transform.journal.latex_unstable">Вёрстка не стабилизировалась (число проходов: {detail}): проверьте номера строк в аппарате или немного измените поля или размер текста.</string>
   <string key="transform.error.unknown_engine">Неизвестный процессор: {detail}</string>
   <string key="transform.error.saxon_missing">Saxon не установлен: запустите installer_dependances.bat или pip install saxonche.{detail}</string>
   <string key="transform.error.source_missing">Не удаётся прочитать источник: {detail}</string>
@@ -1401,6 +1406,11 @@ Varians создаст в проекте таблицу настройки, ко
 
 Таблица стилей записывает только свой результат, а с Saxon — и другие файлы в папке результата.</string>
   <string key="transform.error.output_failed">Не удаётся записать результат: {detail}</string>
+  <string key="transform.error.latex_missing">На этом компьютере не установлен LaTeX: PDF нельзя сверстать. Установите TeX Live (Windows, Linux), MacTeX (macOS) или MiKTeX (Windows) и запустите сценарий снова.
+Файл LaTeX записан: {detail}</string>
+  <string key="transform.error.latex_package">В LaTeX не хватает пакета; добавьте его менеджером пакетов TeX Live или MiKTeX: {detail}</string>
+  <string key="transform.error.latex_failed">LaTeX остановился на ошибке: {detail}
+Его журнал (.log) находится рядом с файлом LaTeX.</string>
   <string key="transform.error.worker_failed">Процесс преобразования остановился: {detail}</string>
   <string key="transform.error.internal">Внутренняя ошибка: {detail}</string>
   <string key="transform.error.cancelled">Преобразование отменено.{detail}</string>

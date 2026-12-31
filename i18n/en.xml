@@ -1286,7 +1286,7 @@ Save anyway?</string>
   <string key="transform.engine.missing">{engine} — not installed</string>
   <string key="transform.predefined.varians-html">HTML edition (Varians stylesheet)</string>
   <string key="transform.predefined.edition-critique">Critical edition (HTML)</string>
-  <string key="transform.predefined.edition-latex">Print edition (LaTeX)</string>
+  <string key="transform.predefined.edition-latex">Print edition (PDF)</string>
   <string key="transform.predefined.tei-html">TEI: HTML</string>
   <string key="transform.predefined.tei-pages">TEI: HTML in several files</string>
   <string key="transform.predefined.tei-docx">TEI: DOCX (Word)</string>
@@ -1305,6 +1305,7 @@ Save anyway?</string>
   <string key="transform.package.docx">DOCX (Word)</string>
   <string key="transform.package.odt">ODT (LibreOffice)</string>
   <string key="transform.package.epub">EPUB</string>
+  <string key="transform.package.pdf">PDF (through LaTeX)</string>
   <string key="transform.scenario.xslt">XSLT stylesheet:</string>
   <string key="transform.scenario.css">CSS (optional):</string>
   <string key="transform.scenario.prepare">TEI → TEI pre-pass (optional):</string>
@@ -1342,7 +1343,7 @@ Save it anyway?</string>
   <string key="transform.problem.output_is_source">The result would replace a source of the project: {detail}</string>
   <string key="transform.problem.css_overwrites_source">The copy of the CSS would replace a source of the project: {detail}</string>
   <string key="transform.problem.tei_missing">TEI Stylesheets not installed: {detail} (see File ▸ TEI Stylesheets…)</string>
-  <string key="transform.problem.package_invalid">Unknown output format, or without Saxon: {detail} (pages, docx, odt or epub, with the Saxon engine)</string>
+  <string key="transform.problem.package_invalid">Unknown output format, or without Saxon: {detail} (pages, docx, odt, epub or pdf, with the Saxon engine)</string>
   <string key="transform.problem.prepare_invalid">The pre-pass needs the Saxon engine: {detail}</string>
   <string key="toolbar.transform">Transform</string>
   <string key="toolbar.transform.tip">Run the last transformation scenario (Ctrl+Shift+T); the arrow lists the scenarios</string>
@@ -1376,6 +1377,10 @@ Files not written (outside the folder of the result, or sources of the project):
   <string key="transform.journal.write_refused">Writing refused: {detail}</string>
   <string key="transform.journal.assembly">Assembly: {detail}</string>
   <string key="transform.journal.image_skipped">Image not included (remote or not found): {detail}</string>
+  <string key="transform.journal.latex">Typesetting: {detail} runs</string>
+  <string key="transform.journal.glyph_missing">Characters missing from the font, to be replaced or typeset in another font: {detail}</string>
+  <string key="transform.journal.font_missing">Font not found, replaced: {detail}</string>
+  <string key="transform.journal.latex_unstable">The layout did not settle after {detail} runs: check the line numbers of the apparatus, or slightly change the margins or the text size.</string>
   <string key="transform.error.unknown_engine">Unknown engine: {detail}</string>
   <string key="transform.error.saxon_missing">Saxon is not installed: run installer_dependances.bat, or pip install saxonche.{detail}</string>
   <string key="transform.error.source_missing">Source cannot be read: {detail}</string>
@@ -1389,6 +1394,11 @@ Files not written (outside the folder of the result, or sources of the project):
 
 A stylesheet writes only its result and, with Saxon, other files in the folder of the result.</string>
   <string key="transform.error.output_failed">The result cannot be written: {detail}</string>
+  <string key="transform.error.latex_missing">No LaTeX is installed on this computer: the PDF cannot be typeset. Install TeX Live (Windows, Linux), MacTeX (macOS) or MiKTeX (Windows), then run the scenario again.
+The LaTeX file has been written: {detail}</string>
+  <string key="transform.error.latex_package">LaTeX lacks a package; add it with the package manager of TeX Live or MiKTeX: {detail}</string>
+  <string key="transform.error.latex_failed">LaTeX stopped on an error: {detail}
+Its log (.log) is next to the LaTeX file.</string>
   <string key="transform.error.worker_failed">The transformation process stopped: {detail}</string>
   <string key="transform.error.internal">Internal error: {detail}</string>
   <string key="transform.error.cancelled">Transformation cancelled.{detail}</string>

@@ -208,7 +208,7 @@ def test_a_chosen_path_is_written_relative_to_the_project_or_to_the_stylesheets_
 def test_a_package_needs_saxon_and_a_known_format(project):
     assert _codes(scenario_problems(replace(BASE, engine="saxon", package="docx"), project)) == []
     assert _codes(scenario_problems(replace(BASE, package="docx"), project)) == ["package_invalid"]
-    assert _codes(scenario_problems(replace(BASE, engine="saxon", package="pdf"), project)) == ["package_invalid"]
+    assert _codes(scenario_problems(replace(BASE, engine="saxon", package="mobi"), project)) == ["package_invalid"]
     request = scenario_request(replace(BASE, engine="saxon", package="docx"), project)
     assert request["package"] == "docx" and Path(request["package_template"]).name == "template.docx"
     assert Path(request["package_fixstyle"]).name == "fixstyle.xsl"

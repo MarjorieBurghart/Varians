@@ -1298,7 +1298,7 @@ Salvare comunque?</string>
   <string key="transform.engine.missing">{engine} — non installato</string>
   <string key="transform.predefined.varians-html">Edizione HTML (foglio di stile di Varians)</string>
   <string key="transform.predefined.edition-critique">Edizione critica (HTML)</string>
-  <string key="transform.predefined.edition-latex">Edizione a stampa (LaTeX)</string>
+  <string key="transform.predefined.edition-latex">Edizione a stampa (PDF)</string>
   <string key="transform.predefined.tei-html">TEI: HTML</string>
   <string key="transform.predefined.tei-pages">TEI: HTML in più file</string>
   <string key="transform.predefined.tei-docx">TEI: DOCX (Word)</string>
@@ -1317,6 +1317,7 @@ Salvare comunque?</string>
   <string key="transform.package.docx">DOCX (Word)</string>
   <string key="transform.package.odt">ODT (LibreOffice)</string>
   <string key="transform.package.epub">EPUB</string>
+  <string key="transform.package.pdf">PDF (tramite LaTeX)</string>
   <string key="transform.scenario.xslt">Foglio XSLT:</string>
   <string key="transform.scenario.css">CSS (facoltativo):</string>
   <string key="transform.scenario.prepare">Pre-passaggio TEI → TEI (facoltativo):</string>
@@ -1354,7 +1355,7 @@ Salvarlo comunque?</string>
   <string key="transform.problem.output_is_source">Il risultato sostituirebbe una sorgente del progetto: {detail}</string>
   <string key="transform.problem.css_overwrites_source">La copia del CSS sostituirebbe una sorgente del progetto: {detail}</string>
   <string key="transform.problem.tei_missing">TEI Stylesheets non installati: {detail} (vedere File ▸ TEI Stylesheets…)</string>
-  <string key="transform.problem.package_invalid">Formato del risultato sconosciuto o senza Saxon: {detail} (pages, docx, odt o epub, con il motore Saxon)</string>
+  <string key="transform.problem.package_invalid">Formato del risultato sconosciuto o senza Saxon: {detail} (pages, docx, odt, epub o pdf, con il motore Saxon)</string>
   <string key="transform.problem.prepare_invalid">Il pre-passaggio richiede il motore Saxon: {detail}</string>
   <string key="toolbar.transform">Trasforma</string>
   <string key="toolbar.transform.tip">Esegui l’ultimo scenario di trasformazione (Ctrl+Maiusc+T); la freccia elenca gli scenari</string>
@@ -1388,6 +1389,10 @@ File non scritti (fuori dalla cartella del risultato, o sorgenti del progetto):
   <string key="transform.journal.write_refused">Scrittura rifiutata: {detail}</string>
   <string key="transform.journal.assembly">Assemblaggio: {detail}</string>
   <string key="transform.journal.image_skipped">Immagine non inclusa (remota o non trovata): {detail}</string>
+  <string key="transform.journal.latex">Composizione: {detail} passaggi</string>
+  <string key="transform.journal.glyph_missing">Segni assenti dal carattere, da sostituire o da comporre con un altro carattere: {detail}</string>
+  <string key="transform.journal.font_missing">Carattere non trovato, sostituito: {detail}</string>
+  <string key="transform.journal.latex_unstable">L’impaginazione non si è stabilizzata dopo {detail} passaggi: controllare i numeri di riga dell’apparato, o modificare leggermente i margini o la dimensione del testo.</string>
   <string key="transform.error.unknown_engine">Motore sconosciuto: {detail}</string>
   <string key="transform.error.saxon_missing">Saxon non è installato: avviare installer_dependances.bat, oppure pip install saxonche.{detail}</string>
   <string key="transform.error.source_missing">Sorgente illeggibile: {detail}</string>
@@ -1401,6 +1406,11 @@ File non scritti (fuori dalla cartella del risultato, o sorgenti del progetto):
 
 Un foglio scrive solo il suo risultato e, con Saxon, altri file nella cartella del risultato.</string>
   <string key="transform.error.output_failed">Impossibile scrivere il risultato: {detail}</string>
+  <string key="transform.error.latex_missing">Nessun LaTeX è installato su questo computer: il PDF non può essere composto. Installare TeX Live (Windows, Linux), MacTeX (macOS) o MiKTeX (Windows), poi rilanciare lo scenario.
+Il file LaTeX è stato scritto: {detail}</string>
+  <string key="transform.error.latex_package">A LaTeX manca un pacchetto; aggiungerlo con il gestore di pacchetti di TeX Live o MiKTeX: {detail}</string>
+  <string key="transform.error.latex_failed">LaTeX si è fermato per un errore: {detail}
+Il suo registro (.log) è accanto al file LaTeX.</string>
   <string key="transform.error.worker_failed">Il processo di trasformazione si è arrestato: {detail}</string>
   <string key="transform.error.internal">Errore interno: {detail}</string>
   <string key="transform.error.cancelled">Trasformazione annullata.{detail}</string>

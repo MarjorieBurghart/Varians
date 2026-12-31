@@ -40,6 +40,7 @@
   exclude-result-prefixes="#all">
 
   <xsl:include href="apparat-commun.xsl"/>
+  <xsl:include href="index-bible.xsl"/>
   <xsl:output method="text" encoding="UTF-8"/>
   <xsl:strip-space elements="tei:TEI tei:teiHeader tei:text tei:front tei:body tei:back tei:div tei:div1
     tei:div2 tei:div3 tei:div4 tei:div5 tei:div6 tei:div7 tei:lg tei:list tei:table tei:row tei:app
@@ -130,6 +131,19 @@
   <xsl:param name="index-lieux" as="xs:boolean" select="false()"/>
   <xsl:param name="titre-index-lieux" as="xs:string" select="'Index locorum'"/>
   <xsl:param name="prologue-index-lieux" as="xs:string" select="''"/>
+  <xsl:param name="index-bible" as="xs:boolean" select="false()"/>
+  <xsl:param name="titre-index-bible" as="xs:string" select="'Index locorum Sacrae Scripturae'"/>
+  <xsl:param name="prologue-index-bible" as="xs:string" select="''"/>
+  <xsl:param name="index-sources" as="xs:boolean" select="false()"/>
+  <xsl:param name="titre-index-sources" as="xs:string" select="'Index fontium'"/>
+  <xsl:param name="prologue-index-sources" as="xs:string" select="''"/>
+  <xsl:param name="index-exempla" as="xs:boolean" select="false()"/>
+  <xsl:param name="titre-index-exempla" as="xs:string" select="'Index exemplorum'"/>
+  <xsl:param name="prologue-index-exempla" as="xs:string" select="''"/>
+  <xsl:param name="index-interpretations" as="xs:boolean" select="false()"/>
+  <xsl:param name="titre-index-interpretations" as="xs:string" select="'Index interpretationum nominum'"/>
+  <xsl:param name="prologue-index-interpretations" as="xs:string" select="''"/>
+  <xsl:param name="noms-des-livres" as="xs:string" select="'la'"/>
   <xsl:param name="renvois-index" as="xs:string" select="'ligne'"/>
 
   <!-- ===== Texte et commandes LaTeX ===== -->
@@ -407,7 +421,7 @@
   <!-- La place de la source : texte, etage ou notes. -->
   <xsl:function name="f:place-source" as="xs:string">
     <xsl:param name="cit" as="element(tei:cit)"/>
-    <xsl:sequence select="if (f:chaine($cit) ! f:biblique(.) = true()) then $references-bibliques else $autres-references"/>
+    <xsl:sequence select="if (f:chaine($cit) ! f:citation-biblique(.) = true()) then $references-bibliques else $autres-references"/>
   </xsl:function>
 
   <!-- ===== Passe 1 : mode « plat » ===== -->
@@ -570,6 +584,7 @@
     <xsl:variable name="source" select="string-join($chaine[exists(f:source(.))] ! f:tex-source(.), '; ')"/>
     <xsl:variable name="place" select="if ($source = '') then 'aucune' else f:place-source(.)"/>
     <xsl:variable name="id" select="generate-id($chaine[1])"/>
+    <xsl:if test=". is $chaine[1]"><xsl:sequence select="f:index-de-citation($chaine)"/></xsl:if>
     <xsl:if test="$place = 'etage' and . is $chaine[1]"><f:d n="{$id}"/></xsl:if>
     <xsl:apply-templates select="f:corps-de-cit(.)" mode="plat"/>
     <xsl:if test=". is $chaine[last()]">
@@ -634,6 +649,140 @@
       <xsl:if test="$entree != ''"><f:i index="{$index}"><xsl:value-of select="$entree"/></f:i></xsl:if>
     </xsl:if>
   </xsl:template>
+
+  <!-- Les index voulus, dans l'ordre d'impression. « nombres » : les entrées
+       finissent par des nombres, que des points séparent de ceux des pages. -->
+  <xsl:variable name="f:index" as="map(*)*" select="(
+    map {'nom': 'bible', 'voulu': $index-bible, 'titre': $titre-index-bible, 'prologue': $prologue-index-bible, 'nombres': true()},
+    map {'nom': 'sources', 'voulu': $index-sources, 'titre': $titre-index-sources, 'prologue': $prologue-index-sources, 'nombres': true()},
+    map {'nom': 'exempla', 'voulu': $index-exempla, 'titre': $titre-index-exempla, 'prologue': $prologue-index-exempla, 'nombres': true()},
+    map {'nom': 'interpretations', 'voulu': $index-interpretations, 'titre': $titre-index-interpretations,
+         'prologue': $prologue-index-interpretations, 'nombres': false()},
+    map {'nom': 'noms', 'voulu': $index-noms, 'titre': $titre-index-noms, 'prologue': $prologue-index-noms, 'nombres': false()},
+    map {'nom': 'lieux', 'voulu': $index-lieux, 'titre': $titre-index-lieux, 'prologue': $prologue-index-lieux, 'nombres': false()}
+    )[?voulu]"/>
+
+  <!-- Le début d'un élément, pour un message. -->
+  <xsl:function name="f:extrait" as="xs:string">
+    <xsl:param name="element" as="element()"/>
+    <xsl:variable name="texte" select="normalize-space($element)"/>
+    <xsl:sequence select="if (string-length($texte) gt 70) then substring($texte, 1, 69) || '…' else $texte"/>
+  </xsl:function>
+  <!-- Les entrées d'index d'une citation (de tous ses morceaux). -->
+  <xsl:function name="f:index-de-citation" as="element(f:i)*">
+    <xsl:param name="chaine" as="element(tei:cit)+"/>
+    <xsl:variable name="types" select="$chaine ! tokenize(lower-case(string(@type)))"/>
+    <xsl:choose>
+      <xsl:when test="$types = 'interp'">
+        <!-- <cit type="interp" n="Esther = abscondita"> -->
+        <xsl:for-each select="if ($index-interpretations) then $chaine/@n[contains(., '=')] else ()">
+          <f:i index="interpretations" tex="{f:niveau((), normalize-space(substring-before(., '=')), '\textbf')}!{
+            f:niveau((), normalize-space(substring-after(., '=')), '')}"/>
+        </xsl:for-each>
+      </xsl:when>
+      <xsl:when test="$types = 'exemplum'">
+        <xsl:for-each select="if ($index-exempla) then $chaine/tei:bibl/@n[normalize-space()] else ()">
+          <f:i index="exempla" tex="{f:niveau('x' || f:cle-numerique(.), 'Ex. ' || normalize-space(.), '')}"/>
+        </xsl:for-each>
+      </xsl:when>
+      <xsl:when test="$chaine ! f:citation-biblique(.) = true()">
+        <xsl:if test="$index-bible">
+          <xsl:variable name="references" select="$chaine ! f:references(.)"/>
+          <xsl:if test="empty($references)">
+            <xsl:message select="'Index biblique : citation sans référence lisible : « ' || f:extrait(($chaine ! f:source(.), $chaine)[1]) || ' »'"/>
+          </xsl:if>
+          <xsl:for-each select="$references">
+            <xsl:if test="f:hors-du-livre(.)">
+              <xsl:message select="'Index biblique : ' || f:nom-du-livre(?livre, $noms-des-livres) || ' n''a pas de chapitre ' || ?chapitre
+                || ' : « ' || f:extrait(($chaine ! f:source(.), $chaine)[1]) || ' »'"/>
+            </xsl:if>
+            <xsl:variable name="livre" select="f:niveau('l' || f:rang-du-livre(?livre), f:nom-du-livre(?livre, $noms-des-livres), '\textbf')"/>
+            <f:i index="bible" tex="{$livre}{if (?chapitre = 0) then '' else '!' || f:niveau(
+              'c' || format-integer(?chapitre, '0000') || 'v' || f:cle-numerique(?versets), string-join((?chapitres, ?versets[. != '']), ', '), '')}"/>
+          </xsl:for-each>
+        </xsl:if>
+      </xsl:when>
+      <xsl:when test="$index-sources">
+        <xsl:for-each select="$chaine ! f:source(.)"><xsl:sequence select="f:sources-indexees(.)"/></xsl:for-each>
+      </xsl:when>
+    </xsl:choose>
+  </xsl:function>
+
+  <!-- Une source non biblique : auteur, œuvre, passage. L'auteur et l'œuvre
+       viennent de sa fiche (<listBibl>), que montre <index corresp="#…"
+       n="passage"/>, ou l'attribut de la référence, ou de ses balises, ou à
+       défaut du texte : « Verg., Aen. 1, 1 ». -->
+  <xsl:function name="f:sources-indexees" as="element(f:i)*">
+    <xsl:param name="source" as="element()"/>
+    <xsl:variable name="renvois" select="$source//tei:index[@corresp]"/>
+    <xsl:choose>
+      <xsl:when test="exists($renvois)">
+        <xsl:for-each select="$renvois">
+          <xsl:variable name="fiche" select="f:fiche-de-source(@corresp)"/>
+          <!-- « 048@\textbf{ep.48} » : clé de tri et texte, à la façon de makeindex. -->
+          <xsl:variable name="passage" select="replace(replace(@n, '^[^@]*@', ''), '\\\w+\{([^}]*)\}', '$1')"/>
+          <xsl:sequence select="f:entree-source(f:auteur-de-fiche($fiche), f:titre-de-fiche($fiche), $passage, substring-before(@n, '@'))"/>
+        </xsl:for-each>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="fiche" select="($source/descendant-or-self::*/(@corresp | @sameAs | @target | @ref)[starts-with(., '#')] ! f:fiche-de-source(.))[1]"/>
+        <xsl:variable name="passage" select="normalize-space(string-join($source//(tei:biblScope | tei:citedRange), ', '))"/>
+        <xsl:variable name="auteur" select="normalize-space(string(($source//tei:author)[1]))"/>
+        <xsl:variable name="titre" select="normalize-space(string(($source//tei:title)[1]))"/>
+        <xsl:variable name="texte" select="replace(normalize-space($source), '^[Cc]f\.?\s+|[.\s]+$', '')"/>
+        <xsl:choose>
+          <xsl:when test="exists($fiche)">
+            <xsl:sequence select="f:entree-source(f:auteur-de-fiche($fiche), f:titre-de-fiche($fiche), $passage, '')"/>
+          </xsl:when>
+          <xsl:when test="$auteur != '' or $titre != ''"><xsl:sequence select="f:entree-source($auteur, $titre, $passage, '')"/></xsl:when>
+          <xsl:when test="matches($texte, '^[^,\d]+,\s*[^\d]*\p{L}[^\d]*\d.*$')">
+            <xsl:variable name="suite" select="normalize-space(substring-after($texte, ','))"/>
+            <xsl:variable name="oeuvre" select="replace($suite, '^(.*?)[\s,]+([IVXLC]+\W.*|\d.*)$', '$1')"/>
+            <xsl:sequence select="f:entree-source(normalize-space(substring-before($texte, ',')), $oeuvre,
+              replace(substring($suite, string-length($oeuvre) + 1), '^[\s,]+', ''), '')"/>
+          </xsl:when>
+          <xsl:when test="matches($texte, '^[^,\d]+,[^,\d]+$')">
+            <xsl:sequence select="f:entree-source(normalize-space(substring-before($texte, ',')), normalize-space(substring-after($texte, ',')), '', '')"/>
+          </xsl:when>
+          <xsl:otherwise><xsl:sequence select="f:entree-source($texte, '', '', '')"/></xsl:otherwise>
+        </xsl:choose>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+  <xsl:function name="f:fiche-de-source" as="element()?">
+    <xsl:param name="renvoi" as="attribute()"/>
+    <xsl:sequence select="(root($renvoi)//(tei:bibl | tei:biblStruct | tei:biblFull)[@xml:id = substring-after(tokenize($renvoi)[1], '#')])[1]"/>
+  </xsl:function>
+  <!-- L'auteur d'une fiche : le sien, sinon le titre de sa liste. -->
+  <xsl:function name="f:auteur-de-fiche" as="xs:string">
+    <xsl:param name="fiche" as="element()?"/>
+    <xsl:sequence select="normalize-space(string(($fiche//tei:author, $fiche/parent::tei:listBibl/tei:head)[1]))"/>
+  </xsl:function>
+  <xsl:function name="f:titre-de-fiche" as="xs:string">
+    <xsl:param name="fiche" as="element()?"/>
+    <xsl:sequence select="normalize-space(string(($fiche//tei:title, $fiche)[1]))"/>
+  </xsl:function>
+  <xsl:function name="f:entree-source" as="element(f:i)?">
+    <xsl:param name="auteur" as="xs:string"/>
+    <xsl:param name="titre" as="xs:string"/>
+    <xsl:param name="passage" as="xs:string"/>
+    <xsl:param name="cle" as="xs:string"/>
+    <xsl:variable name="niveaux" select="(
+      if ($auteur = '') then () else f:niveau((), $auteur, '\textbf'),
+      if ($titre = '') then () else f:niveau((), $titre, '\textit'),
+      if ($passage = '') then () else f:niveau('p' || f:cle-numerique(if ($cle != '') then $cle else f:romains-en-chiffres($passage)), $passage, ''))"/>
+    <xsl:if test="exists($niveaux)"><f:i index="sources" tex="{string-join($niveaux, '!')}"/></xsl:if>
+  </xsl:function>
+  <xsl:function name="f:romains-en-chiffres" as="xs:string">
+    <xsl:param name="texte" as="xs:string"/>
+    <xsl:variable name="mots" as="xs:string*">
+      <xsl:analyze-string select="$texte" regex="\p{{L}}+">
+        <xsl:matching-substring><xsl:sequence select="if (matches(., '^[IVXLC]+$')) then string(f:nombre(.)) else ."/></xsl:matching-substring>
+        <xsl:non-matching-substring><xsl:sequence select="string(.)"/></xsl:non-matching-substring>
+      </xsl:analyze-string>
+    </xsl:variable>
+    <xsl:sequence select="string-join($mots)"/>
+  </xsl:function>
 
   <!-- ===== Passe 2 : les blocs ===== -->
   <xsl:function name="f:blocs" as="element(f:bloc)*">
@@ -754,7 +903,7 @@
           </xsl:when>
           <xsl:when test="self::f:n"><xsl:sequence select="'\footnoteA{' || (if ($f:langue-des-notes != '') then '\text' || $f:langue-des-notes || '{' || @tex || '}' else @tex) || '}'"/><xsl:next-iteration/></xsl:when>
           <xsl:when test="self::f:i">
-            <xsl:sequence select="(if ($renvois-index = 'ligne') then '\edindex[' else '\index[') || @index || ']{' || f:tex-index(.)
+            <xsl:sequence select="(if ($renvois-index = 'ligne') then '\edindex[' else '\index[') || @index || ']{' || (@tex, f:tex-index(.))[1]
               || (if ($style-pagination = 'arabe') then '' else '|numeropage') || '}'"/>
             <xsl:next-iteration/>
           </xsl:when>
@@ -785,8 +934,16 @@
   <!-- « clé de tri@entrée » : les accents ne comptent pas dans le tri. -->
   <xsl:function name="f:tex-index" as="xs:string">
     <xsl:param name="entree" as="xs:string"/>
-    <xsl:variable name="cle" select="replace(lower-case(replace(normalize-unicode($entree, 'NFD'), '\p{M}', '')), '[^\p{L}\p{N} ,.\-]', '')"/>
-    <xsl:sequence select="$cle || '@' || replace(f:tex($entree), '([!@|&quot;])', '&quot;$1')"/>
+    <xsl:sequence select="f:niveau((), $entree, '')"/>
+  </xsl:function>
+  <!-- Un niveau d'une entrée : sa clé (à défaut, son texte), sa mise en forme. -->
+  <xsl:function name="f:niveau" as="xs:string">
+    <xsl:param name="cle" as="xs:string?"/>
+    <xsl:param name="texte" as="xs:string"/>
+    <xsl:param name="commande" as="xs:string"/>
+    <xsl:variable name="tex" select="replace(f:tex($texte), '([!@|&quot;])', '&quot;$1')"/>
+    <xsl:sequence select="replace(lower-case(replace(normalize-unicode(($cle, $texte)[1], 'NFD'), '\p{M}', '')), '[^\p{L}\p{N} ,.\-]', '')
+      || '@' || (if ($commande = '') then $tex else $commande || '{' || $tex || '}')"/>
   </xsl:function>
 
   <xsl:variable name="f:tailles" as="map(xs:string, xs:string)" select="map {'tres-petite': '\footnotesize', 'petite': '\small',
@@ -807,7 +964,7 @@
         </xsl:when>
         <xsl:when test="@type = 'titre'">
           <xsl:variable name="simple" select="f:tex(normalize-space(string-join(f:t, '')))"/>
-          <xsl:text>&#10;\pstart[][\needspace{5\baselineskip}</xsl:text>
+          <xsl:text>&#10;\pstart[][\Needspace{5\baselineskip}</xsl:text>
           <xsl:value-of select="'\vspace{' || $espace-avant-titres || 'mm}'"/>
           <!-- Avant \pstart : une marque dans le paragraphe décalerait les numéros de ligne. -->
           <xsl:value-of select="'\titrecourant{' || $simple || '}'"/>
@@ -818,7 +975,7 @@
           <xsl:value-of select="'&#10;\pend[][\nopagebreak\vspace{' || $espace-apres-titres || 'mm}]&#10;'"/>
         </xsl:when>
         <xsl:otherwise>
-          <xsl:value-of select="'&#10;\pstart' || (if (@type = 'titre-strophe') then '[][\needspace{3\baselineskip}\smallskip]' else '') || '&#10;'"/>
+          <xsl:value-of select="'&#10;\pstart' || (if (@type = 'titre-strophe') then '[][\Needspace{3\baselineskip}\smallskip]' else '') || '&#10;'"/>
           <xsl:value-of select="map {'p': '', 'suite': '\noindent ', 'titre-strophe': '\noindent\itshape ', 'locuteur': '\noindent\scshape ',
             'item': '\noindent\hangindent=1.5em\hangafter=1 '}(string(@type)) || @avant"/>
           <xsl:value-of select="f:tex-bloc(.)"/>
@@ -829,7 +986,7 @@
   </xsl:template>
 
   <!-- ===== Le document ===== -->
-  <xsl:variable name="f:titre" select="normalize-space(string((/tei:TEI/tei:teiHeader/tei:fileDesc/tei:titleStmt/tei:title)[1]))"/>
+  <xsl:variable name="f:titre" select="normalize-space(string((/*/tei:teiHeader/tei:fileDesc/tei:titleStmt/tei:title)[1]))"/>
   <xsl:variable name="f:langues" as="map(xs:string, xs:string)" select="map {
     'la': 'latin', 'fr': 'french', 'fro': 'french', 'frm': 'french', 'en': 'english', 'de': 'german', 'gmh': 'german',
     'it': 'italian', 'es': 'spanish', 'pt': 'portuguese', 'ca': 'catalan', 'oc': 'occitan', 'pro': 'occitan', 'nl': 'dutch',
@@ -839,7 +996,7 @@
     'no': 'norwegian', 'ro': 'romanian', 'sk': 'slovak', 'sl': 'slovenian', 'sr': 'serbian', 'sv': 'swedish',
     'tr': 'turkish', 'uk': 'ukrainian'}"/>
   <xsl:variable name="f:code-langue" as="xs:string" select="if ($langue-texte = 'auto')
-    then lower-case(string(tokenize(string((/tei:TEI/tei:text/@xml:lang, /tei:TEI/@xml:lang)[1]), '-')[1])) else $langue-texte"/>
+    then lower-case(string(tokenize(string((/tei:TEI/tei:text/@xml:lang, /*/@xml:lang, //tei:text/@xml:lang)[1]), '-')[1])) else $langue-texte"/>
   <xsl:variable name="f:langue-latex" as="xs:string" select="string($f:langues($f:code-langue))"/>
   <!-- La langue des notes, si elle n'est pas celle du texte. -->
   <xsl:variable name="f:langue-des-notes" as="xs:string" select="string($f:langues($langue-notes)[. != $f:langue-latex])"/>
@@ -855,12 +1012,6 @@
           'executive': '184.2x266.7', 'legal': '215.9x355.6'},
         $mesures := ($noms($format-page), $format-page)[1]
     return if (matches($mesures, '^\d+(\.\d+)?x\d+(\.\d+)?$')) then $mesures else '210x297'"/>
-  <xsl:function name="f:index" as="xs:string">
-    <xsl:param name="nom" as="xs:string"/>
-    <xsl:param name="prologue" as="xs:string"/>
-    <xsl:sequence select="(if (normalize-space($prologue) != '') then '\indexprologue{' || f:tex($prologue) || '}' else '')
-      || '\printindex[' || $nom || ']&#10;'"/>
-  </xsl:function>
   <xsl:function name="f:style-courant" as="xs:string">
     <xsl:param name="tex" as="xs:string"/>
     <xsl:sequence select="if ($style-titres-courants = 'petites-capitales') then '\textsc{' || $tex || '}'
@@ -870,20 +1021,22 @@
   <xsl:template match="/">
     <xsl:call-template name="f:verifier"/>
     <xsl:variable name="plat" as="element()*">
-      <xsl:apply-templates select="/tei:TEI/tei:text" mode="plat"/>
+      <!-- Un <teiCorpus> est imprimé comme une seule édition. -->
+      <xsl:apply-templates select="/tei:TEI/tei:text | /tei:teiCorpus//tei:TEI/tei:text" mode="plat"/>
     </xsl:variable>
     <xsl:call-template name="f:preambule"/>
     <xsl:text>
 \begin{document}
 \raggedbottom
 </xsl:text>
+    <xsl:call-template name="f:etages"/>
     <xsl:value-of select="'\setcounter{page}{' || $premiere-page || '}&#10;'"/>
     <xsl:if test="not($entete-premiere-page)">\thispagestyle{empty}&#10;</xsl:if>
     <xsl:if test="$imprimer-titre and $f:titre != ''">
       <xsl:value-of select="'\begin{center}{' || $f:tailles($taille-titre) || ' ' || (
         if ($style-titre = 'capitales') then f:tex(upper-case($f:titre)) else
         map {'romain': '', 'italique': '\itshape ', 'gras': '\bfseries ', 'petites-capitales': '\scshape '}($style-titre) || f:tex($f:titre)) || '\par}'"/>
-      <xsl:for-each select="/tei:TEI/tei:teiHeader/tei:fileDesc/tei:titleStmt/(tei:author | tei:editor)[normalize-space()]">
+      <xsl:for-each select="/*/tei:teiHeader/tei:fileDesc/tei:titleStmt/(tei:author | tei:editor)[normalize-space()]">
         <xsl:value-of select="'\medskip ' || f:tex(normalize-space(.)) || '\par'"/>
       </xsl:for-each>
       <xsl:text>\end{center}\bigskip&#10;</xsl:text>
@@ -896,13 +1049,14 @@
     <xsl:text>&#10;\beginnumbering&#10;</xsl:text>
     <xsl:call-template name="f:ecrire"><xsl:with-param name="blocs" select="f:blocs($plat)"/></xsl:call-template>
     <xsl:text>&#10;\endnumbering&#10;</xsl:text>
-    <xsl:if test="$index-noms"><xsl:value-of select="f:index('noms', $prologue-index-noms)"/></xsl:if>
-    <xsl:if test="$index-lieux"><xsl:value-of select="f:index('lieux', $prologue-index-lieux)"/></xsl:if>
+    <xsl:for-each select="$f:index">
+      <xsl:value-of select="(if (normalize-space(?prologue) != '') then '\indexprologue{' || f:tex(?prologue) || '}' else '') || '\printindex[' || ?nom || ']&#10;'"/>
+    </xsl:for-each>
     <xsl:text>\end{document}&#10;</xsl:text>
   </xsl:template>
 
   <xsl:template name="f:temoins">
-    <xsl:variable name="temoins" select="/tei:TEI/tei:teiHeader//tei:listWit//tei:witness[@xml:id]"/>
+    <xsl:variable name="temoins" select="/*/tei:teiHeader//tei:listWit//tei:witness[@xml:id]"/>
     <xsl:if test="exists($temoins)">
       <xsl:value-of select="'\begin{center}' || f:it(f:tex(f:libelle('publication.critique.sigla'))) || '\end{center}&#10;\begin{description}&#10;'"/>
       <xsl:for-each select="$temoins">
@@ -949,14 +1103,39 @@
     <xsl:if test="exists(//tei:text//(tei:del | tei:surplus | tei:hi[f:styles(.) = 'soul']))">\usepackage[normalem]{ulem}&#10;</xsl:if>
     <xsl:text>\usepackage{setspace,needspace,alphalph,perpage}&#10;</xsl:text>
     <xsl:value-of select="'\setstretch{' || $interligne || '}&#10;'"/>
-    <xsl:if test="$index-noms or $index-lieux">
+    <xsl:if test="exists($f:index)">
+      <!-- Les styles de makeindex : page et ligne séparées par un point (15.30).
+           « varians-ref » : un livre se détache, ne quitte pas sa première
+           référence, et des points mènent aux pages : « 1, 26-30 … 8 ». -->
+      <xsl:text>\begin{filecontents*}[overwrite]{varians.ist}
+page_compositor "."
+\end{filecontents*}
+\begin{filecontents*}[overwrite]{varians-ref.ist}
+page_compositor "."
+item_0 "\n \\par\\addvspace{3pt plus 2pt}\\item "
+item_x1 "\n \\nopagebreak\\subitem "
+item_x2 "\n \\nopagebreak\\subsubitem "
+delim_0 "\\dotfill "
+delim_1 "\\dotfill "
+delim_2 "\\dotfill "
+\end{filecontents*}
+</xsl:text>
+    </xsl:if>
+    <xsl:if test="exists($f:index)">
       <xsl:text>\usepackage[innote]{indextools}&#10;</xsl:text>
     </xsl:if>
     <xsl:call-template name="f:entetes"/>
     <xsl:text>\usepackage[series={A,B},noend,noeledsec,noledgroup]{reledmac}&#10;</xsl:text>
     <!-- Après reledmac : c'est \makeindex qui y définit \edindex. -->
-    <xsl:if test="$index-noms"><xsl:value-of select="'\makeindex[name=noms,title={' || f:tex($titre-index-noms) || '},columns=2,intoc]&#10;'"/></xsl:if>
-    <xsl:if test="$index-lieux"><xsl:value-of select="'\makeindex[name=lieux,title={' || f:tex($titre-index-lieux) || '},columns=2,intoc]&#10;'"/></xsl:if>
+    <xsl:for-each select="$f:index">
+      <xsl:value-of select="'\makeindex[name=' || ?nom || ',title={' || f:tex(?titre) || '},columns=2,intoc'
+        || ',options={-s ' || (if (?nombres) then 'varians-ref' else 'varians') || '.ist}]&#10;'"/>
+    </xsl:for-each>
+    <xsl:if test="exists($f:index)">
+      <!-- Le titre d'un index a le style des titres de l'édition, et passe en titre courant. -->
+      <xsl:value-of select="'\renewcommand{\pagelinesep}{.}&#10;\newcommand{\titreindex}[1]{\titrecourant{#1}{' || $f:commande-titre
+        || '\noindent #1\par}\nopagebreak\bigskip}&#10;\indexsetup{level=\titreindex,headers={\leftmark}{\rightmark}}&#10;'"/>
+    </xsl:if>
     <xsl:value-of select="'\lineation{' || map {'page': 'page', 'continue': 'section', 'paragraphe': 'pstart'}($numerotation-lignes) || '}&#10;'"/>
     <!-- « aucune » n'existe pas : l'apparat renvoie aux lignes ; pas = 0 les
          compte sans les montrer. -->
@@ -967,12 +1146,8 @@
     <xsl:value-of select="'\linenummargin{' || $marges($marge-lignes) || '}\sidenotemargin{'
       || (if ($marge-folios = 'opposee') then $opposees($marge-lignes) else $marges($marge-folios)) || '}&#10;'"/>
     <xsl:text>\setlength{\stanzaindentbase}{1em}\setstanzaindents{3,2}\setcounter{stanzaindentsrepetition}{1}&#10;</xsl:text>
-    <xsl:value-of select="'\Xbeforenotes[A]{' || $espace-avant-apparat || 'pt plus 2pt}\Xbeforenotes[B]{' || $espace-avant-sources
-      || 'pt plus 2pt}\beforenotesX{' || $espace-avant-sources || 'pt plus 2pt}&#10;'"/>
     <!-- Dans la même marge que les numéros de ligne, les folios sont au-delà. -->
     <xsl:if test="$marge-folios = $marge-lignes">\setlength{\ledlsnotesep}{9mm}\setlength{\ledrsnotesep}{9mm}&#10;</xsl:if>
-    <xsl:variable name="disposition" select="map {'suite': 'paragraph', 'lignes': 'normal', 'deux-colonnes': 'twocol', 'trois-colonnes': 'threecol'}($disposition-apparat)"/>
-    <xsl:value-of select="'\Xarrangement[A]{' || $disposition || '}\Xarrangement[B]{paragraph}\arrangementX[A]{paragraph}&#10;'"/>
     <xsl:text>\Xnotefontsize{\footnotesize}\notefontsizeX{\footnotesize}
 \Xlemmadisablefontselection
 \Xlinerangeseparator{\textendash}
@@ -987,6 +1162,26 @@
     <xsl:value-of select="'\renewcommand{\thefootnoteA}{' || (if ($appels-notes = 'lettres') then '\alphalph{\value{footnoteA}}' else '\arabic{footnoteA}') || '}&#10;'"/>
     <xsl:if test="$notes-par-page">\MakePerPage{footnoteA}&#10;</xsl:if>
     <xsl:text>\setlength{\emergencystretch}{3em}</xsl:text>
+  </xsl:template>
+
+  <!-- Les étages de notes. Après \begin{document} : pour des notes à la suite,
+       reledmac déduit leur hauteur de la largeur du texte, fixée seulement là.
+       Il ne compte ni leur dernière ligne, incomplète, ni le jambage du texte :
+       on réserve une ligne par étage, que le filet rend, sans quoi les pages
+       débordent dans la marge du bas. \Xarrangement rétablit le filet : avant. -->
+  <xsl:template name="f:etages">
+    <xsl:variable name="disposition" select="map {'suite': 'paragraph', 'lignes': 'normal', 'deux-colonnes': 'twocol', 'trois-colonnes': 'threecol'}($disposition-apparat)"/>
+    <xsl:value-of select="'\Xarrangement[A]{' || $disposition || '}\Xarrangement[B]{paragraph}\arrangementX[A]{paragraph}&#10;'"/>
+    <xsl:text>\newlength{\lignedenote}{\footnotesize\global\lignedenote=\baselineskip}&#10;</xsl:text>
+    <xsl:for-each select="
+        map {'espace': '\Xbeforenotes[A]', 'filet': 'Afootnoterule', 'pt': $espace-avant-apparat, 'suite': $disposition = 'paragraph'},
+        map {'espace': '\Xbeforenotes[B]', 'filet': 'Bfootnoterule', 'pt': $espace-avant-sources, 'suite': true()},
+        map {'espace': '\beforenotesX[A]', 'filet': 'footnoteruleA', 'pt': $espace-avant-sources, 'suite': true()}">
+      <xsl:value-of select="if (?suite)
+        then ?espace || '{\dimexpr' || ?pt || 'pt+\lignedenote\relax}\let\varians' || ?filet || '\' || ?filet
+          || '\renewcommand{\' || ?filet || '}{\kern-\lignedenote\varians' || ?filet || '}&#10;'
+        else ?espace || '{' || ?pt || 'pt plus 2pt}&#10;'"/>
+    </xsl:for-each>
   </xsl:template>
 
   <!-- La police : par son nom, sinon par les fichiers de TeX Live, sinon

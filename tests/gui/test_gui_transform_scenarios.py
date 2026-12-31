@@ -155,8 +155,8 @@ def test_a_scenario_is_edited_and_keeps_an_unknown_engine(open_window, sermons_p
 def test_the_package_of_a_scenario_is_chosen_and_an_unknown_one_is_kept(open_window, sermons_project, dialogs):
     book = TransformScenario("Livre", "rendering/personnes.xsl", "publications/livre.docx", engine="saxon",
                              package="docx")
-    future = TransformScenario("Futur", "rendering/personnes.xsl", "publications/futur.pdf", engine="saxon",
-                               package="pdf")
+    future = TransformScenario("Futur", "rendering/personnes.xsl", "publications/futur.mobi", engine="saxon",
+                               package="mobi")
     window = open_window(_with_scenarios(sermons_project, book, future))
     seen = {}
 
@@ -172,7 +172,7 @@ def test_the_package_of_a_scenario_is_chosen_and_an_unknown_one_is_kept(open_win
         dialog.package_combo.setCurrentIndex(dialog.package_combo.findData("odt"))
 
     def keep(dialog):
-        seen["pdf"] = dialog.package_combo.currentData()
+        seen["mobi"] = dialog.package_combo.currentData()
 
     answers = [] if saxon_available() else [("question", QMessageBox.StandardButton.Yes)]
     dialogs.expect("dialog", _in_list(select_and_edit(0)))
@@ -182,10 +182,10 @@ def test_the_package_of_a_scenario_is_chosen_and_an_unknown_one_is_kept(open_win
     window.transform_scenarios_dialog()
     dialogs.expect("dialog", _in_list(select_and_edit(1)))
     dialogs.expect("dialog", _scenario(keep))
-    dialogs.expect("question", QMessageBox.StandardButton.Yes)           # « Paquet inconnu : pdf »
+    dialogs.expect("question", QMessageBox.StandardButton.Yes)           # « Paquet inconnu : mobi »
     window.transform_scenarios_dialog()
-    assert seen == {"choices": ["", "pages", "docx", "odt", "epub"], "docx": "docx", "pdf": "pdf"}
-    assert [s.package for s in load_project(sermons_project).transformations] == ["odt", "pdf"]
+    assert seen == {"choices": ["", "pages", "docx", "odt", "epub", "pdf"], "docx": "docx", "mobi": "mobi"}
+    assert [s.package for s in load_project(sermons_project).transformations] == ["odt", "mobi"]
 
 
 def test_the_witness_parameter_is_chosen_in_a_list(open_window, sermons_project, dialogs):
