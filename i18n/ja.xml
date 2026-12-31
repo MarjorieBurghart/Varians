@@ -1408,6 +1408,12 @@ TEI Consortium のスタイルシート {name} をインポートします。こ
   <string key="transform.error.output_failed">出力を書き出せません：{detail}</string>
   <string key="transform.error.latex_missing">このコンピューターには LaTeX がインストールされていないため、PDF を組版できません。TeX Live（Windows、Linux）、MacTeX（macOS）または MiKTeX（Windows）をインストールして、シナリオを再実行してください。
 LaTeX ファイルは書き出されました：{detail}</string>
+  <string key="transform.tectonic.offer">Varians から、軽量で自由な LaTeX である Tectonic をインストールすることもできます。ダウンロードは約 20 MB、さらに最初の組版時にパッケージ約 55 MB を取得します。その後、シナリオを再開します。</string>
+  <string key="transform.tectonic.install">Tectonic をインストール</string>
+  <string key="transform.tectonic.downloading">Tectonic をダウンロードしています…</string>
+  <string key="transform.tectonic.cancelled">Tectonic のインストールを中止しました。</string>
+  <string key="transform.tectonic.failed">Tectonic をインストールできませんでした：{detail}</string>
+  <string key="transform.tectonic.digest">ダウンロードしたアーカイブが想定のものと異なります（SHA-256 が不一致）。Tectonic はインストールされていません。</string>
   <string key="transform.error.latex_package">LaTeX のパッケージが不足しています。TeX Live または MiKTeX のパッケージマネージャーで追加してください：{detail}</string>
   <string key="transform.error.latex_failed">LaTeX がエラーで停止しました：{detail}
 ログ（.log）は LaTeX ファイルの隣にあります。</string>

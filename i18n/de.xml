@@ -1408,6 +1408,12 @@ Ein Stylesheet schreibt nur sein Ergebnis und, mit Saxon, weitere Dateien im Erg
   <string key="transform.error.output_failed">Ergebnis kann nicht geschrieben werden: {detail}</string>
   <string key="transform.error.latex_missing">Auf diesem Computer ist kein LaTeX installiert: Das PDF kann nicht gesetzt werden. TeX Live (Windows, Linux), MacTeX (macOS) oder MiKTeX (Windows) installieren und das Szenario erneut ausführen.
 Die LaTeX-Datei wurde geschrieben: {detail}</string>
+  <string key="transform.tectonic.offer">Varians kann auch Tectonic installieren, ein schlankes, freies LaTeX: etwa 20 MB Download, dann 55 MB Pakete beim ersten Setzen. Danach wird das Szenario fortgesetzt.</string>
+  <string key="transform.tectonic.install">Tectonic installieren</string>
+  <string key="transform.tectonic.downloading">Tectonic wird heruntergeladen…</string>
+  <string key="transform.tectonic.cancelled">Installation von Tectonic abgebrochen.</string>
+  <string key="transform.tectonic.failed">Tectonic konnte nicht installiert werden: {detail}</string>
+  <string key="transform.tectonic.digest">Das heruntergeladene Archiv ist nicht das erwartete (abweichender SHA-256-Wert): Tectonic wurde nicht installiert.</string>
   <string key="transform.error.latex_package">LaTeX fehlt ein Paket; mit der Paketverwaltung von TeX Live oder MiKTeX hinzufügen: {detail}</string>
   <string key="transform.error.latex_failed">LaTeX hat bei einem Fehler angehalten: {detail}
 Das Protokoll (.log) liegt neben der LaTeX-Datei.</string>

@@ -1408,6 +1408,12 @@ Styl zapisuje jen svůj výsledek a se Saxonem i další soubory ve složce výs
   <string key="transform.error.output_failed">Výsledek nelze zapsat: {detail}</string>
   <string key="transform.error.latex_missing">Na tomto počítači není nainstalován LaTeX: PDF nelze vysázet. Nainstalujte TeX Live (Windows, Linux), MacTeX (macOS) nebo MiKTeX (Windows) a spusťte scénář znovu.
 Soubor LaTeX byl zapsán: {detail}</string>
+  <string key="transform.tectonic.offer">Varians může také nainstalovat Tectonic, malý a svobodný LaTeX: asi 20 MB ke stažení a poté 55 MB balíčků při první sazbě. Scénář pak bude pokračovat.</string>
+  <string key="transform.tectonic.install">Nainstalovat Tectonic</string>
+  <string key="transform.tectonic.downloading">Stahování programu Tectonic…</string>
+  <string key="transform.tectonic.cancelled">Instalace programu Tectonic byla zrušena.</string>
+  <string key="transform.tectonic.failed">Tectonic se nepodařilo nainstalovat: {detail}</string>
+  <string key="transform.tectonic.digest">Stažený archiv není ten očekávaný (jiný otisk SHA-256): Tectonic nebyl nainstalován.</string>
   <string key="transform.error.latex_package">LaTeXu chybí balíček; přidejte jej správcem balíčků TeX Live nebo MiKTeX: {detail}</string>
   <string key="transform.error.latex_failed">LaTeX se zastavil na chybě: {detail}
 Jeho protokol (.log) je vedle souboru LaTeX.</string>

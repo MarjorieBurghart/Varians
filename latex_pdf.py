@@ -5,7 +5,8 @@
 l'ordinateur (``find_engine``) : XeLaTeX, LuaLaTeX, ou Tectonic, cherchés dans
 le PATH puis là où TeX Live, MacTeX et MiKTeX s'installent (une application
 macOS lancée depuis le Finder n'a pas le PATH du terminal). La variable
-d'environnement ``VARIANS_LATEX`` impose un exécutable.
+d'environnement ``VARIANS_LATEX`` impose un exécutable. À défaut de tout
+LaTeX, le Tectonic que Varians a installé (``latex_install``).
 
 Le travail se fait dans un dossier temporaire, sous un nom sans espace ni
 accent. reledmac apprend les numéros de ligne d'une passe à l'autre : on
@@ -42,6 +43,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import latex_index
+import latex_install
 
 ENVIRONMENT = "VARIANS_LATEX"
 ENGINES = {"xelatex": "XeLaTeX", "lualatex": "LuaLaTeX", "tectonic": "Tectonic"}
@@ -109,7 +111,8 @@ def find_engine():
             path = shutil.which(name, path=where)
             if path:
                 return name, path
-    return None
+    own = latex_install.installed()
+    return ("tectonic", str(own)) if own else None
 
 
 def command(name, path, near=None):
@@ -212,6 +215,9 @@ def compose(source, near=None, engine=None):
     name, path = engine
     # Lignes du journal entières : par défaut, TeX les coupe à 79 octets.
     environment = dict(os.environ, max_print_line="10000", error_line="254", half_error_line="238")
+    # Varians empaqueté pour Linux impose ses bibliothèques : pas au moteur.
+    if getattr(sys, "frozen", False) and "LD_LIBRARY_PATH" in environment:
+        environment["LD_LIBRARY_PATH"] = environment.get("LD_LIBRARY_PATH_ORIG", "")
     if near is not None:
         environment["TEXINPUTS"] = os.pathsep.join([".", str(near), environment.get("TEXINPUTS", "")])
     with tempfile.TemporaryDirectory(prefix="varians-latex-") as temp:

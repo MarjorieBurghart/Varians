@@ -1408,6 +1408,12 @@ Varians создаст в проекте таблицу настройки, ко
   <string key="transform.error.output_failed">Не удаётся записать результат: {detail}</string>
   <string key="transform.error.latex_missing">На этом компьютере не установлен LaTeX: PDF нельзя сверстать. Установите TeX Live (Windows, Linux), MacTeX (macOS) или MiKTeX (Windows) и запустите сценарий снова.
 Файл LaTeX записан: {detail}</string>
+  <string key="transform.tectonic.offer">Varians может также установить Tectonic — небольшой свободный LaTeX: около 20 МБ для загрузки, затем 55 МБ пакетов при первой вёрстке. После этого сценарий продолжится.</string>
+  <string key="transform.tectonic.install">Установить Tectonic</string>
+  <string key="transform.tectonic.downloading">Загрузка Tectonic…</string>
+  <string key="transform.tectonic.cancelled">Установка Tectonic отменена.</string>
+  <string key="transform.tectonic.failed">Не удалось установить Tectonic: {detail}</string>
+  <string key="transform.tectonic.digest">Загруженный архив не совпадает с ожидаемым (другая контрольная сумма SHA-256): Tectonic не установлен.</string>
   <string key="transform.error.latex_package">В LaTeX не хватает пакета; добавьте его менеджером пакетов TeX Live или MiKTeX: {detail}</string>
   <string key="transform.error.latex_failed">LaTeX остановился на ошибке: {detail}
 Его журнал (.log) находится рядом с файлом LaTeX.</string>

@@ -30,6 +30,8 @@ from PySide6.QtWidgets import (
     QHBoxLayout, QHeaderView, QLineEdit, QMenu, QMessageBox, QProgressDialog, QPushButton, QRadioButton, QTableWidget,
     QTableWidgetItem, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
+import latex_install
+import latex_install_ui
 import xslt_packages
 from app_context import _settings, current_i18n, tr as _t
 from document_dialogs import free_path
@@ -1069,8 +1071,14 @@ class TransformScenariosMixin:
             box.setText(_t("transform.failed.text", name=scenario.name,
                            error=_t(f"transform.error.{result.error_code}", detail=result.error)))
             box.setDetailedText(journal)
+            install_btn = None
+            if result.error_code == "latex_missing" and latex_install.archive():
+                box.setInformativeText(_t("transform.tectonic.offer"))
+                install_btn = box.addButton(_t("transform.tectonic.install"), QMessageBox.ButtonRole.AcceptRole)
             box.addButton(_t("common.close"), QMessageBox.ButtonRole.RejectRole)
             box.exec()
+            if install_btn is not None and box.clickedButton() is install_btn:   # puis le scénario reprend
+                latex_install_ui.install(self, lambda: self.run_transform_scenario(scenario, preview))
             return
         output = result.outputs[0]
         if preview:

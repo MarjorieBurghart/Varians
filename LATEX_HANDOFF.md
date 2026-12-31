@@ -38,10 +38,17 @@ s'adresse à qui intégrera la fonctionnalité à Varians.
 
 ### Tectonic, et la hauteur des notes
 
-- Tectonic 0.15 compose l'exemple (53 pages) et le kit (40 pages) comme XeLaTeX.
+- Tectonic 0.15 compose l'exemple (53 pages) et le kit (36 pages) comme XeLaTeX.
   Il télécharge ses modules au premier usage (environ 55 Mo, depuis
   `relay.fullyjustified.net`). Varians le conduit passe par passe
   (`--reruns 0`) : ses propres reprises ne vont pas jusqu'à la stabilité.
+- Sans aucun LaTeX, la boîte d'erreur propose « Installer Tectonic »
+  (`latex_install.py`, `latex_install_ui.py`), puis relance le scénario. La
+  version et les empreintes SHA-256 sont inscrites dans `latex_install.py` :
+  les changer ensemble, après avoir recomposé l'exemple. Essayé en vrai sous
+  Linux x86-64 seulement ; à essayer sous Windows et macOS.
+- Tectonic ne garde pas les modules dans le dossier de Varians, mais dans son
+  propre cache.
 - `f:etages` règle les notes après `\begin{document}` et réserve une ligne par
   étage : sans cela, reledmac sous-estimait leur hauteur, et dix pages du kit
   débordaient dans la marge du bas, jusqu'à 28 pt.
@@ -127,7 +134,6 @@ notes (18).
   (`transform.predefined.edition-latex`) est dans les sept catalogues, et ses
   traductions sont à relire.
 - Aide en sept langues, `CODE_MAP.md`, `XSLT_SCENARIOS.md`, numéro de version.
-- Proposer le téléchargement de Tectonic à qui n'a pas de LaTeX.
 - Pas repris de la Toolbox : traduction en regard, et les langues qui ne
   s'écrivent pas en alphabet latin, grec ou cyrillique (sens d'écriture, polices).
 - Tableaux et figures : une rangée par ligne, et pas d'image.

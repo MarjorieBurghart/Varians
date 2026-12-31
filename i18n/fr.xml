@@ -1396,6 +1396,12 @@ Une feuille n’écrit que son résultat, et, avec Saxon, d’autres fichiers da
   <string key="transform.error.output_failed">Écriture du résultat impossible : {detail}</string>
   <string key="transform.error.latex_missing">Aucun LaTeX n’est installé sur cet ordinateur : le PDF ne peut pas être composé. Installer TeX Live (Windows, Linux), MacTeX (macOS) ou MiKTeX (Windows), puis relancer le scénario.
 Le fichier LaTeX, lui, a été écrit : {detail}</string>
+  <string key="transform.tectonic.offer">Varians peut aussi installer Tectonic, un LaTeX léger et libre : environ 20 Mo à télécharger, puis 55 Mo de modules pendant la première composition. Le scénario reprendra ensuite.</string>
+  <string key="transform.tectonic.install">Installer Tectonic</string>
+  <string key="transform.tectonic.downloading">Téléchargement de Tectonic…</string>
+  <string key="transform.tectonic.cancelled">Installation de Tectonic annulée.</string>
+  <string key="transform.tectonic.failed">Tectonic n’a pas pu être installé : {detail}</string>
+  <string key="transform.tectonic.digest">L’archive téléchargée n’est pas celle attendue (empreinte SHA-256 différente) : Tectonic n’est pas installé.</string>
   <string key="transform.error.latex_package">Il manque un module à LaTeX ; l’ajouter avec le gestionnaire de modules de TeX Live ou de MiKTeX : {detail}</string>
   <string key="transform.error.latex_failed">LaTeX s’est arrêté sur une erreur : {detail}
 Son journal (.log) est à côté du fichier LaTeX.</string>
