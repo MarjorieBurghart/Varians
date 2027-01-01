@@ -1,0 +1,60 @@
+# -*- coding: utf-8 -*-
+"""L'édition pour InDesign (essai) : lecture du LaTeX intermédiaire, et
+cohérence interne de l'archive. Aucun test n'ouvre InDesign."""
+from __future__ import annotations
+
+import io
+import zipfile
+from pathlib import Path
+
+import pytest
+from lxml import etree
+
+import idml
+
+ROOT = Path(__file__).resolve().parents[1]
+REFERENCES = ("ParentStory", "NextTextFrame", "PreviousTextFrame", "AppliedMaster", "ReferencedTopic", "AppliedParagraphStyle",
+              "AppliedCharacterStyle", "AssociatedTextVariable", "PageStart", "ItemLayer", "NextStyle", "PrimaryTextFrame")
+
+
+def test_the_intermediate_latex_becomes_styled_text():
+    assert idml.runs(r"\textit{a \textbf{b}} 5\,\% \signe{ꝯ} \ensuremath{\langle}{[}x{]}~\ldots{}") == [
+        ("a ", ("it",)), ("b", ("it", "gras")), (" 5\u202f% ꝯ \u27e8[x]\u00a0…", ())]
+
+
+@pytest.mark.parametrize("tex", [r"\section{x}", r"\textit{x", "x}"])
+def test_an_unknown_command_is_never_printed(tex):
+    with pytest.raises(ValueError):
+        idml.runs(tex)
+
+
+@pytest.fixture(scope="module")
+def package():
+    saxonche = pytest.importorskip("saxonche")
+    with saxonche.PySaxonProcessor(license=False) as processor:
+        sheet = processor.new_xslt30_processor().compile_stylesheet(stylesheet_file=str(ROOT / "rendering" / "edition-idml.xsl"))
+        for name, value in (("index-bible", "true"), ("format-page", "170x240")):
+            sheet.set_parameter(name, processor.make_atomic_value("untypedAtomic", value))
+        document = sheet.transform_to_string(source_file=str(ROOT / "tests" / "data" / "exemple" / "xml" / "edition.xml"))
+    return zipfile.ZipFile(io.BytesIO(idml.build(document.encode("utf-8"))))
+
+
+def test_every_reference_of_the_package_exists(package):
+    first = package.infolist()[0]
+    assert first.filename == "mimetype" and first.compress_type == zipfile.ZIP_STORED
+    parts = {name: etree.fromstring(package.read(name)) for name in package.namelist() if name.endswith(".xml")}
+    elements = [e for root in parts.values() for e in root.iter(etree.Element)]
+    identifiers = [e.get("Self") for e in elements if e.get("Self")]
+    assert len(identifiers) == len(set(identifiers))
+    wanted = {e.get(name) for e in elements for name in REFERENCES} - {None, "n"}
+    assert wanted <= set(identifiers)
+    sources = {e.get("src") for e in parts["designmap.xml"] if e.get("src")}
+    assert sources == set(parts) - {"designmap.xml", "META-INF/container.xml"}
+
+
+def test_an_entry_of_the_apparatus_is_a_footnote(package):
+    story = etree.fromstring(package.read("Stories/Story_vartext.xml"))
+    notes = ["".join(note.itertext()) for note in story.iter("Footnote")]
+    assert "\u2002quod\u00a0] quia T2" in notes and "\u2002seruos\u00a0] suos add. T2" in notes
+    assert all(len(note) == 1 and not note.findall(".//Footnote") for note in story.iter("Footnote"))
+    assert story.findall(".//PageReference")
