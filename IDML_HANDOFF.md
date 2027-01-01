@@ -22,10 +22,15 @@ relié à l'interface, ni ajouté à `_LOCAL_MODULE_NAMES`.
 - `tests/test_indesign_script.py` fait tourner le script sur un InDesign
   factice (`tests/indesign_factice.js`, Node ; ignoré si Node manque) : numéros
   justes, rien ne déborde, même résultat si on le relance.
-- Le script marche dans le vrai InDesign (essai de l'utilisateur, sans détail
-  sur ce qui a été regardé).
-- **Pas encore confirmé dans InDesign** : les corrections de l'index (pages au
-  bout de la ligne, titre courant « Indices »).
+- Le script et l'index marchent dans le vrai InDesign : PDF de 35 pages envoyé
+  par l'utilisateur, lemmes de l'apparat trouvés à la ligne annoncée, étages
+  séparés, numéros en marge extérieure, titre courant « Indices ».
+
+## Défauts connus
+
+- Une page blanche peut rester après l'index, et une avant lui.
+- Une espace simple avant « : » laisse ce signe passer au début d'une ligne.
+- Les notes de l'éditeur, natives, sont toujours au-dessus de l'apparat.
 
 ## Ce qui manque
 
