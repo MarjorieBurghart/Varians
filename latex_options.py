@@ -7,6 +7,9 @@ défaut, ses choix et leurs libellés. Rien n'y demande de connaître XSLT ou
 LaTeX. Les noms et les valeurs par défaut sont ceux de la feuille :
 ``tests/test_latex_options.py`` compare les deux.
 
+L'édition pour InDesign (``rendering/edition-idml.xsl``) a le même formulaire,
+moins ce qui se règle dans InDesign : ``groups(True)``, ``options(True)``.
+
 Dans project.xml, un réglage laissé à sa valeur par défaut n'est pas écrit
 (``to_params``) : le scénario ne porte que les choix de l'utilisateur.
 
@@ -18,9 +21,10 @@ from __future__ import annotations
 
 import html
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 STYLESHEET = "edition-latex.xsl"
+INDESIGN_STYLESHEET = "edition-idml.xsl"
 KEY = "latex.options."
 
 
@@ -250,9 +254,57 @@ GROUPS = (
 )
 OPTIONS = {option.name: option for group in GROUPS for option in group.options}
 
+# Sans effet sur un fichier InDesign : les gabarits, les styles et l'index s'y règlent.
+_NOT_IN_INDESIGN = {
+    "table-matieres", "titre-table", "contenu-courant-gauche", "titre-courant-gauche", "contenu-courant-droite",
+    "titre-courant-droite", "position-titres-courants", "style-titres-courants", "taille-titres-courants",
+    "place-pagination", "position-pagination", "style-pagination", "taille-pagination", "entete-premiere-page",
+    "langue-notes", "marge-folios", "marque-folio", "disposition-apparat", "renvois-index", "commandes-latex"}
+_IN_INDESIGN = {
+    "police": {"default": "Minion Pro", "choices": (("Minion Pro", "Minion Pro"), ("EB Garamond", "EB Garamond"),
+                                                    ("Junicode", "Junicode"), ("Times New Roman", "Times New Roman")),
+               "help": "Une police que connaît l'ordinateur où est InDesign."},
+    "folios": {"default": "texte", "choices": (("texte", "Dans le texte, entre chevrons"),
+                                               ("aucun", "Ne pas les montrer"))},
+}
+_INDESIGN_APPARATUS = Option("apparat-indesign", "choice", "lignes", "Renvois de l'apparat", (
+    ("lignes", "Aux numéros de ligne, avec le script de Varians"), ("notes", "Par des notes de bas de page d'InDesign")),
+    help="Le script est à côté du fichier. Le relancer après chaque correction.")
+
+
+def _indesign_groups():
+    found = []
+    for group in GROUPS:
+        kept = tuple(replace(option, **_IN_INDESIGN.get(option.name, {})) for option in group.options
+                     if option.name not in _NOT_IN_INDESIGN and not option.name.startswith("prologue-"))
+        if group.key == "apparatus":
+            kept = (_INDESIGN_APPARATUS, *kept)
+        if group.key == "headers":                      # il n'en reste que le premier numéro de page
+            found[0] = replace(found[0], options=found[0].options + kept)
+        elif kept:
+            found.append(replace(group, options=kept))
+    return tuple(found)
+
+
+_INDESIGN_GROUPS = _indesign_groups()
+_INDESIGN_OPTIONS = {option.name: option for group in _INDESIGN_GROUPS for option in group.options}
+
+
+def groups(indesign=False) -> tuple[Group, ...]:
+    """Les onglets du formulaire, pour le PDF ou pour InDesign."""
+    return _INDESIGN_GROUPS if indesign else GROUPS
+
+
+def options(indesign=False) -> dict[str, Option]:
+    """Les réglages par nom, pour le PDF ou pour InDesign."""
+    return _INDESIGN_OPTIONS if indesign else OPTIONS
+
 # Autres textes du formulaire.
 WORDS = {
     "title": "Personnaliser l'édition imprimée",
+    "title.indesign": "Personnaliser l'édition pour InDesign",
+    "from_pdf": "Reprendre les réglages du PDF",
+    "from_pdf.tip": "Ceux du scénario « {name} ». La police et ce qui se règle dans InDesign ne changent pas.",
     "customize": "Personnaliser…",
     "customize.tip": "Régler la mise en page de l'édition imprimée",
     "base_text": "Texte de base",
@@ -280,13 +332,36 @@ def texts() -> dict[str, str]:
                 found[f"{KEY}{option.name}.unit"] = option.unit
             for value, label in option.choices:
                 found[f"{KEY}{option.name}.{value}"] = label
+    for name, option in _INDESIGN_OPTIONS.items():          # ce qu'InDesign a de propre
+        if name not in OPTIONS:
+            found[f"{KEY}{name}"] = option.label
+            found.update({f"{KEY}{name}.{value}": label for value, label in option.choices})
+        if name not in OPTIONS or option.help != OPTIONS[name].help:
+            found[help_key(option, True)] = option.help
+    for value, label in _INDESIGN_OPTIONS["police"].choices:
+        found.setdefault(f"{KEY}police.{value}", label)
     return found
 
 
+def help_key(option: Option, indesign=False) -> str:
+    """La clé i18n de l'aide d'un réglage : la sienne si elle diffère pour InDesign."""
+    own = indesign and (option.name not in OPTIONS or option.help != OPTIONS[option.name].help)
+    return f"{KEY}{option.name}.help" + (".indesign" if own else "")
+
+
 def uses_options(xslt: str) -> bool:
-    """Vrai si la feuille *xslt* d'un scénario est l'édition imprimée, celle de
-    Varians ou une copie du même nom dans le projet."""
-    return re.split(r"[\\/]", xslt or "")[-1] == STYLESHEET
+    """Vrai si la feuille *xslt* d'un scénario est l'édition imprimée, ou pour InDesign, celle
+    de Varians ou une copie du même nom dans le projet."""
+    return _file_name(xslt) in (STYLESHEET, INDESIGN_STYLESHEET)
+
+
+def for_indesign(xslt: str) -> bool:
+    """Vrai si la feuille *xslt* est celle de l'édition pour InDesign."""
+    return _file_name(xslt) == INDESIGN_STYLESHEET
+
+
+def _file_name(xslt):
+    return re.split(r"[\\/]", xslt or "")[-1]
 
 
 def valid(option: Option, value: str) -> bool:
@@ -311,20 +386,29 @@ def page_format(text: str) -> str:
     return "x".join(match.groups()).replace(",", ".") if match else text.strip()
 
 
-def values(params) -> dict[str, str]:
+def values(params, indesign=False) -> dict[str, str]:
     """La valeur de chaque réglage d'après les paramètres d'un scénario ; une
     valeur absente ou que la feuille ne saurait pas lire est celle par
     défaut."""
     given = dict(reversed(tuple(params)))       # à nom égal, la première compte
     return {name: given[name] if name in given and valid(option, given[name]) else option.default
-            for name, option in OPTIONS.items()}
+            for name, option in options(indesign).items()}
 
 
-def to_params(chosen, params=()) -> tuple[tuple[str, str], ...]:
+def from_pdf(params, chosen) -> dict[str, str]:
+    """Les réglages InDesign *chosen*, avec ceux du scénario PDF *params* ; la
+    police reste celle d'InDesign."""
+    pdf = values(params)
+    return {name: pdf[name] if name in pdf and name != "police" and valid(option, pdf[name]) else chosen[name]
+            for name, option in options(True).items()}
+
+
+def to_params(chosen, params=(), indesign=False) -> tuple[tuple[str, str], ...]:
     """Les paramètres du scénario pour les réglages *chosen* : ceux qui ne sont
     pas du formulaire, gardés tels quels, puis ceux qui diffèrent du défaut."""
-    kept = tuple((name, value) for name, value in params if name not in OPTIONS)
-    return kept + tuple((name, chosen[name]) for name, option in OPTIONS.items()
+    known = options(indesign)
+    kept = tuple((name, value) for name, value in params if name not in known)
+    return kept + tuple((name, chosen[name]) for name, option in known.items()
                         if chosen.get(name, option.default) != option.default)
 
 

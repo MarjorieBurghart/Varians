@@ -100,3 +100,26 @@ def test_personal_commands_keep_their_lines_in_the_project(open_window, sermons_
     update_project_transformations(sermons_project, [TransformScenario("L", SHEET, "l.pdf", params=dialog.params())])
     (scenario,) = load_project(sermons_project).transformations
     assert LatexOptionsDialog(scenario.params).params() == (("commandes-latex", code),)
+
+
+def test_the_form_for_indesign_takes_the_settings_of_the_pdf(open_window, sermons_project, qtbot, monkeypatch):
+    update_project_transformations(sermons_project, [TransformScenario(
+        "Mon PDF", SHEET, "publications/mon.pdf", engine="saxon", package="pdf",
+        params=(("temoin-de-base", "${pivot}"), ("langue", "en"), ("corps", "12"), ("folios", "aucun")))])
+    open_window(sermons_project)
+    saved = []
+    project = load_project(sermons_project)
+    dialog = ScenarioListDialog(project, project.transformations, lambda scenarios: saved.append(scenarios) or True)
+    qtbot.addWidget(dialog)
+    rank = next(i for i, s in enumerate(dialog._predefined) if s.package == "idml")
+    dialog.tree.setCurrentItem(dialog.item_for("predefined", rank))
+
+    def answer(form):
+        assert set(form.fields) == set(lo.options(True)) and form.values()["police"] == "Minion Pro"
+        assert "Mon PDF" in form.pdf_button.toolTip()
+        form.pdf_button.click()
+        return QDialog.DialogCode.Accepted
+    monkeypatch.setattr(LatexOptionsDialog, "exec", answer)
+    dialog.customize_btn.click()
+    assert dict(saved[-1][-1].params) == {"temoin-de-base": "${pivot}", "langue": "en", "corps": "12", "folios": "aucun"}
+    assert saved[-1][-1].package == "idml"

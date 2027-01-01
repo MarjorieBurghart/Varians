@@ -5,17 +5,19 @@
 des pages chaînées au format voulu, des styles nommés en français que
 l'on règle dans InDesign, des marques d'index, et l'apparat de deux façons :
 
-- ``lines`` faux : chaque entrée est une note de bas de page d'InDesign, dans
-  la même série que les notes de l'éditeur ;
-- ``lines`` vrai : chaque passage annoté est entre deux repères, des notes
-  d'InDesign (objets ``<Note>``, non imprimés). Le script
+- ``lines`` faux (réglage « apparat-indesign » à ``notes``) : chaque entrée
+  est une note de bas de page d'InDesign, dans la même série que les notes de
+  l'éditeur ;
+- ``lines`` vrai (par défaut) : chaque passage annoté est entre deux repères,
+  des notes d'InDesign (objets ``<Note>``, non imprimés). Le script
   ``rendering/varians-apparat.jsx``, lancé dans InDesign, écrit l'apparat et
   les sources au bas des pages d'après les lignes. Un repère s'écrit
   « v|A|12|D » au début et « v|A|12|F|lemme ] leçon <i>B</i> » à la fin (A :
   apparat, B : sources). Seules les notes de l'éditeur sont des notes de bas
   de page.
 
-Essai : la structure suit celle de fichiers écrits par InDesign.
+La structure suit celle de fichiers écrits par InDesign. ``export`` rend ce
+qu'un scénario écrit : l'archive, et le script à côté s'il sert.
 
 Les index de l'édition deviennent un seul index, car InDesign n'en a qu'un
 par document : le titre de chacun en est le premier niveau.
@@ -26,12 +28,14 @@ import io
 import math
 import re
 import zipfile
+from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
 from lxml import etree
 
 from latex_index import _levels
 
+SCRIPT = Path(__file__).resolve().parent / "rendering" / "varians-apparat.jsx"
 MIMETYPE = "application/vnd.adobe.indesign-idml-package"
 _NS = 'xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="8.0"'
 _HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
@@ -136,7 +140,9 @@ def _split_angles(text, styles):
     """Les morceaux de *text*, les chevrons à part, dans leur propre style."""
     for part in re.split("([\u27e8\u27e9])", text):
         if part:
-            yield (part.translate(_GLYPHS), ("chevron",)) if part in "\u27e8\u27e9" else (part, styles)
+            # L'espace d'un deux-points ou d'un guillemet ne coupe pas une ligne.
+            yield ((part.translate(_GLYPHS), ("chevron",)) if part in "\u27e8\u27e9"
+                   else (re.sub(r" (?=[:;?!»])|(?<=«) ", "\u00a0", part), styles))
 
 
 def _text(text, styles=()):
@@ -324,6 +330,8 @@ def _paragraph_styles(root, page):
     title = size * _SIZES[root.get("taille-titre")]
     face = {"italique": ' FontStyle="Italic"', "gras": ' FontStyle="Bold"',
             "petites-capitales": ' Capitalization="SmallCaps"'}.get(root.get("style-titres"), "")
+    main = {"italique": ' FontStyle="Italic"', "gras": ' FontStyle="Bold"',
+            "petites-capitales": ' Capitalization="SmallCaps"'}.get(root.get("style-titre"), "")
     centre = ' Justification="CenterAlign"'
     between = float(root.get("espace-paragraphes")) * _MM
     # Un filet court au-dessus de chaque étage.
@@ -339,7 +347,7 @@ def _paragraph_styles(root, page):
         ("Vers, fin de strophe", "Vers", f'SpaceAfter="{leading / 2:g}"', None),
         ("Liste", "Base", f'LeftIndent="{size * 1.5:g}" FirstLineIndent="{-size * 1.5:g}"', None),
         ("Locuteur", "Base", 'Capitalization="SmallCaps" KeepWithNext="1"', None),
-        ("Titre de l'édition", "Base", f'PointSize="{title:g}" SpaceAfter="{leading:g}" Hyphenation="false"{centre}', title * 1.2),
+        ("Titre de l'édition", "Base", f'PointSize="{title:g}" SpaceAfter="{leading:g}" Hyphenation="false"{centre}{main}', title * 1.2),
         ("Auteur", "Base", f'SpaceAfter="{leading:g}"{centre}', None),
         ("Titre", "Base", f'PointSize="{head:g}" KeepWithNext="2" Hyphenation="false" '
          f'SpaceBefore="{float(root.get("espace-avant-titres")) * _MM:.3f}" '
@@ -545,10 +553,21 @@ def _label(root):
             + quoteattr(value) + "/></Label></Properties>")
 
 
-def build(document: bytes, pages: int = 0, lines: bool = False) -> bytes:
+def export(document: bytes) -> tuple[bytes, dict[str, bytes]]:
+    """L'archive IDML, et les fichiers à mettre à côté ({nom: contenu}) : le
+    script d'InDesign, si l'apparat est par numéros de ligne."""
+    script = {} if _in_footnotes(etree.fromstring(document)) else {SCRIPT.name: SCRIPT.read_bytes()}
+    return build(document), script
+
+
+def _in_footnotes(root):
+    return root.get("apparat") == "notes"
+
+
+def build(document: bytes, pages: int = 0, lines: bool | None = None) -> bytes:
     """L'archive IDML du document intermédiaire *document*. *pages* : leur
     nombre, s'il est connu (sinon, une estimation). *lines* : des repères
-    pour l'apparat par numéros de ligne, au lieu de notes de bas de page."""
+    pour l'apparat par numéros de ligne, au lieu de notes de bas de page ; None : ce que dit le document."""
     root = etree.fromstring(document)
     page = _Page(root)
     titles = {index.get("nom"): index.get("titre") for index in root.iter("index")}
@@ -559,6 +578,8 @@ def build(document: bytes, pages: int = 0, lines: bool = False) -> bytes:
         paragraphs.append(("Titre des sigles", _text(witnesses.get("titre"))))
         paragraphs += [("Sigles", _text(e.get("sigle"), ("it",)) + _text("\u2003" + (e.text or "")))
                        for e in witnesses.iter("temoin")]
+    if lines is None:
+        lines = not _in_footnotes(root)
     blocks = list(root.iter("bloc"))
     numbers = {}
     if lines:

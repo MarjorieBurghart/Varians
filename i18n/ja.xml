@@ -1299,6 +1299,7 @@ TEI Consortium のスタイルシート {name} をインポートします。こ
   <string key="transform.predefined.varians-html">HTML 版（Varians のスタイルシート）</string>
   <string key="transform.predefined.edition-critique">校訂版（HTML）</string>
   <string key="transform.predefined.edition-latex">印刷版（PDF）</string>
+  <string key="transform.predefined.edition-idml">InDesign 用の版（IDML）</string>
   <string key="transform.predefined.tei-html">TEI：HTML</string>
   <string key="transform.predefined.tei-pages">TEI：複数ファイルの HTML</string>
   <string key="transform.predefined.tei-docx">TEI：DOCX（Word）</string>
@@ -1318,6 +1319,7 @@ TEI Consortium のスタイルシート {name} をインポートします。こ
   <string key="transform.package.odt">ODT（LibreOffice）</string>
   <string key="transform.package.epub">EPUB</string>
   <string key="transform.package.pdf">PDF（LaTeX 経由）</string>
+  <string key="transform.package.idml">IDML（InDesign）</string>
   <string key="transform.scenario.xslt">XSLT スタイルシート：</string>
   <string key="transform.scenario.css">CSS（任意）：</string>
   <string key="transform.scenario.prepare">事前処理 TEI → TEI（任意）：</string>
@@ -1392,6 +1394,7 @@ TEI Consortium のスタイルシート {name} をインポートします。こ
   <string key="transform.journal.latex">組版の回数：{detail}</string>
   <string key="transform.journal.glyph_missing">フォントにない文字（置き換えるか、別のフォントを使ってください）：{detail}</string>
   <string key="transform.journal.font_missing">フォントが見つからないため代替しました：{detail}</string>
+  <string key="transform.journal.indesign_script">InDesign でスクリプト {detail} を実行してください（ウィンドウ ▸ ユーティリティ ▸ スクリプト）。校異欄と行番号が書き込まれます。修正のたびに再実行してください。</string>
   <string key="transform.journal.latex_kept">編集済みの LaTeX を別名で保存しました：{detail}</string>
   <string key="transform.journal.latex_unstable">{detail} 回組版してもレイアウトが安定しませんでした。校勘記の行番号を確認するか、余白または文字サイズを少し変更してください。</string>
   <string key="transform.error.unknown_engine">不明なプロセッサ：{detail}</string>

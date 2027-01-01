@@ -1299,6 +1299,7 @@ Salvare comunque?</string>
   <string key="transform.predefined.varians-html">Edizione HTML (foglio di stile di Varians)</string>
   <string key="transform.predefined.edition-critique">Edizione critica (HTML)</string>
   <string key="transform.predefined.edition-latex">Edizione a stampa (PDF)</string>
+  <string key="transform.predefined.edition-idml">Edizione per InDesign (IDML)</string>
   <string key="transform.predefined.tei-html">TEI: HTML</string>
   <string key="transform.predefined.tei-pages">TEI: HTML in più file</string>
   <string key="transform.predefined.tei-docx">TEI: DOCX (Word)</string>
@@ -1318,6 +1319,7 @@ Salvare comunque?</string>
   <string key="transform.package.odt">ODT (LibreOffice)</string>
   <string key="transform.package.epub">EPUB</string>
   <string key="transform.package.pdf">PDF (tramite LaTeX)</string>
+  <string key="transform.package.idml">IDML (InDesign)</string>
   <string key="transform.scenario.xslt">Foglio XSLT:</string>
   <string key="transform.scenario.css">CSS (facoltativo):</string>
   <string key="transform.scenario.prepare">Pre-passaggio TEI → TEI (facoltativo):</string>
@@ -1392,6 +1394,7 @@ File non scritti (fuori dalla cartella del risultato, o sorgenti del progetto):
   <string key="transform.journal.latex">Composizione: {detail} passaggi</string>
   <string key="transform.journal.glyph_missing">Segni assenti dal carattere, da sostituire o da comporre con un altro carattere: {detail}</string>
   <string key="transform.journal.font_missing">Carattere non trovato, sostituito: {detail}</string>
+  <string key="transform.journal.indesign_script">In InDesign, eseguire lo script {detail} (Finestra ▸ Utilità ▸ Script): scrive l’apparato e i numeri di riga. Eseguirlo di nuovo dopo ogni correzione.</string>
   <string key="transform.journal.latex_kept">LaTeX modificato conservato con un altro nome: {detail}</string>
   <string key="transform.journal.latex_unstable">L’impaginazione non si è stabilizzata dopo {detail} passaggi: controllare i numeri di riga dell’apparato, o modificare leggermente i margini o la dimensione del testo.</string>
   <string key="transform.error.unknown_engine">Motore sconosciuto: {detail}</string>

@@ -281,8 +281,9 @@ def test_tei_paths_designate_the_active_version(project, tmp_path):
 
 def test_the_tei_scenarios_are_predefined(project):
     scenarios = predefined_scenarios()
-    assert [scenario.name for scenario in scenarios] == ["varians-html", "edition-critique", "edition-latex", *TEI_OUTPUTS]
-    for scenario in scenarios[3:]:
+    assert [scenario.name for scenario in scenarios] == ["varians-html", "edition-critique", "edition-latex", "edition-idml",
+                                                         *TEI_OUTPUTS]
+    for scenario in scenarios[4:]:
         folder, output, package = TEI_OUTPUTS[scenario.name]
         assert scenario.xslt == f"${{tei}}/profiles/default/{folder}/to.xsl"
         # Dans un dossier à part : leur CSS (tei.css) ne remplace pas celle de Varians.
@@ -374,18 +375,18 @@ def test_the_tei_scenarios_speak_the_language_of_the_interface():
     epub = next(scenario for scenario in predefined_scenarios(language="ja") if scenario.name == "tei-epub")
     assert epub.params[-2:] == (("lang", "ja"), ("documentationLanguage", "ja"))
     names = [scenario.name for scenario in predefined_scenarios(lambda key: f"«{key}»", "fr")]
-    assert names == ["«varians-html»", "«edition-critique»", "«edition-latex»", "«tei-html»", "«tei-pages»", "«tei-docx»", "«tei-odt»",
+    assert names == ["«varians-html»", "«edition-critique»", "«edition-latex»", "«edition-idml»", "«tei-html»", "«tei-pages»", "«tei-docx»", "«tei-odt»",
                      "«tei-epub»", "«tei-txt»", "«tei-markdown»", "«tei-latex»"]
 
 
 def test_without_tei_stylesheets_the_tei_scenarios_report_it(project, no_tei):
     from xslt_scenarios import ScenarioProblem, tei_library
     assert tei_library() is None
-    varians, critique, latex, *tei = predefined_scenarios()
+    varians, critique, latex, indesign, *tei = predefined_scenarios()
     for scenario in tei:
         assert scenario_problems(scenario, project) == [ScenarioProblem("tei_missing", str(no_tei))]
     assert scenario_problems(varians, project) == scenario_problems(critique, project) == []
-    assert scenario_problems(latex, project) == []
+    assert scenario_problems(latex, project) == scenario_problems(indesign, project) == []
     # Un paquet DOCX ou ODT part du modèle des TEI Stylesheets, même avec une autre feuille.
     assert _codes(scenario_problems(replace(BASE, engine="saxon", package="odt"), project)) == ["tei_missing"]
     assert _codes(scenario_problems(replace(BASE, engine="saxon", package="epub"), project)) == []

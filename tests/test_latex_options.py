@@ -40,6 +40,25 @@ def test_every_default_is_valid_and_every_dependency_exists():
             assert all(lo.valid(lo.OPTIONS[other], value) for value in wanted), option.name
 
 
+def test_the_form_for_indesign_has_the_parameters_of_its_stylesheet():
+    """Ses valeurs par défaut sont celles de edition-idml.xsl, qui importe l'autre feuille."""
+    root = etree.parse(str(ROOT / "rendering" / lo.INDESIGN_STYLESHEET)).getroot()
+    own = {p.get("name"): p.get("select").strip("'") for p in root.findall(f"{XSL}param")}
+    options = lo.options(True)
+    for name, option in options.items():
+        assert option.default == own.get(name, _sheet_params().get(name, ("", ""))[1]), name
+        assert lo.valid(option, option.default), name
+        if option.needs:
+            assert option.needs[0] in options, name
+    assert set(own) <= set(options) and not {"commandes-latex", "place-pagination", "table-matieres"} & set(options)
+
+
+def test_the_settings_of_the_pdf_pass_to_indesign():
+    pdf = (("police", "Junicode"), ("corps", "12"), ("folios", "marge"), ("mot-omission", "deest"), ("table-matieres", "true"))
+    chosen = lo.from_pdf(pdf, {**lo.values((), True), "apparat-indesign": "notes"})
+    assert lo.to_params(chosen, (), True) == (("corps", "12"), ("apparat-indesign", "notes"), ("mot-omission", "deest"))
+
+
 def test_only_the_choices_that_differ_from_the_defaults_are_kept():
     chosen = lo.values(())
     before = (("temoin-de-base", "${pivot}"), ("folios", "texte"), ("inconnu", "x"))
@@ -92,4 +111,6 @@ def test_the_sample_accepts_every_choice():
 
 def test_the_form_is_offered_for_the_print_edition_only():
     assert lo.uses_options("${varians}/edition-latex.xsl") and lo.uses_options("xslt/edition-latex.xsl")
+    assert lo.uses_options("${varians}/edition-idml.xsl") and lo.for_indesign("${varians}/edition-idml.xsl")
+    assert not lo.for_indesign("${varians}/edition-latex.xsl")
     assert not lo.uses_options("${varians}/edition-critique.xsl") and not lo.uses_options("")

@@ -1,6 +1,6 @@
 ﻿#target indesign
 /*
-  Varians : apparat critique par numéros de ligne, dans InDesign (essai).
+  Varians : apparat critique par numéros de ligne, dans InDesign.
 
   À lancer sur un document ouvert depuis un IDML de Varians, une fois la mise
   en page faite, puis de nouveau après chaque changement. Le script :

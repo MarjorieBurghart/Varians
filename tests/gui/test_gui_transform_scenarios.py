@@ -65,9 +65,10 @@ def test_the_file_menu_lists_the_scenarios_of_the_project_and_the_predefined_one
         [tr("transform.predefined.varians-html"), tr("transform.source.edition"), tr("transform.engine.lxml"), ""],
         [tr("transform.predefined.edition-critique"), tr("transform.source.edition"), tr("transform.engine.saxon"), ""],
         [tr("transform.predefined.edition-latex"), tr("transform.source.edition"), tr("transform.engine.saxon"), ""],
+        [tr("transform.predefined.edition-idml"), tr("transform.source.edition"), tr("transform.engine.saxon"), ""],
         [tr("transform.group.tei"), "", "", ""]]
     # V0.9.2.7 : les scénarios des TEI Stylesheets, dans un sous-groupe replié.
-    assert dialog.predefined_group.child(3) is dialog.tei_group and not dialog.tei_group.isExpanded()
+    assert dialog.predefined_group.child(4) is dialog.tei_group and not dialog.tei_group.isExpanded()
     assert _rows(dialog, "tei") == [
         [tr(f"transform.predefined.{key}"), tr("transform.source.edition"), tr("transform.engine.saxon"), ""]
         for key in ("tei-html", "tei-pages", "tei-docx", "tei-odt", "tei-epub", "tei-txt", "tei-markdown",
@@ -83,10 +84,10 @@ def test_a_tei_scenario_is_chosen_in_its_sub_group(open_window, sermons_project,
         assert not dialog.tei_group.flags() & Qt.ItemFlag.ItemIsSelectable
         dialog.tree.setCurrentItem(dialog.tei_group)
         assert dialog.selected() is None and not dialog.run_btn.isEnabled()
-        item = dialog.item_for("predefined", 3)
+        item = dialog.item_for("predefined", 4)
         assert item.parent() is dialog.tei_group
         dialog.tree.setCurrentItem(item)
-        assert dialog.selected() == ("predefined", 3, predefined()[3]) and dialog.run_btn.isEnabled()
+        assert dialog.selected() == ("predefined", 4, predefined()[4]) and dialog.run_btn.isEnabled()
         assert dialog.item_for("predefined", 0).parent() is dialog.predefined_group
 
     listing = _in_list(check)
@@ -184,7 +185,7 @@ def test_the_package_of_a_scenario_is_chosen_and_an_unknown_one_is_kept(open_win
     dialogs.expect("dialog", _scenario(keep))
     dialogs.expect("question", QMessageBox.StandardButton.Yes)           # « Paquet inconnu : mobi »
     window.transform_scenarios_dialog()
-    assert seen == {"choices": ["", "pages", "docx", "odt", "epub", "pdf"], "docx": "docx", "mobi": "mobi"}
+    assert seen == {"choices": ["", "pages", "docx", "odt", "epub", "pdf", "idml"], "docx": "docx", "mobi": "mobi"}
     assert [s.package for s in load_project(sermons_project).transformations] == ["odt", "mobi"]
 
 

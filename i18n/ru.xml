@@ -1299,6 +1299,7 @@ Varians создаст в проекте таблицу настройки, ко
   <string key="transform.predefined.varians-html">HTML-издание (таблица стилей Varians)</string>
   <string key="transform.predefined.edition-critique">Критическое издание (HTML)</string>
   <string key="transform.predefined.edition-latex">Печатное издание (PDF)</string>
+  <string key="transform.predefined.edition-idml">Издание для InDesign (IDML)</string>
   <string key="transform.predefined.tei-html">TEI: HTML</string>
   <string key="transform.predefined.tei-pages">TEI: HTML в нескольких файлах</string>
   <string key="transform.predefined.tei-docx">TEI: DOCX (Word)</string>
@@ -1318,6 +1319,7 @@ Varians создаст в проекте таблицу настройки, ко
   <string key="transform.package.odt">ODT (LibreOffice)</string>
   <string key="transform.package.epub">EPUB</string>
   <string key="transform.package.pdf">PDF (через LaTeX)</string>
+  <string key="transform.package.idml">IDML (InDesign)</string>
   <string key="transform.scenario.xslt">Таблица XSLT:</string>
   <string key="transform.scenario.css">CSS (необязательно):</string>
   <string key="transform.scenario.prepare">Предварительный проход TEI → TEI (необязательно):</string>
@@ -1392,6 +1394,7 @@ Varians создаст в проекте таблицу настройки, ко
   <string key="transform.journal.latex">Вёрстка, число проходов: {detail}</string>
   <string key="transform.journal.glyph_missing">Знаки, которых нет в шрифте; замените их или выберите другой шрифт: {detail}</string>
   <string key="transform.journal.font_missing">Шрифт не найден и заменён: {detail}</string>
+  <string key="transform.journal.indesign_script">В InDesign запустите сценарий {detail} (Окно ▸ Утилиты ▸ Сценарии): он запишет аппарат и номера строк. Запускайте его заново после каждого исправления.</string>
   <string key="transform.journal.latex_kept">Изменённый LaTeX сохранён под другим именем: {detail}</string>
   <string key="transform.journal.latex_unstable">Вёрстка не стабилизировалась (число проходов: {detail}): проверьте номера строк в аппарате или немного измените поля или размер текста.</string>
   <string key="transform.error.unknown_engine">Неизвестный процессор: {detail}</string>

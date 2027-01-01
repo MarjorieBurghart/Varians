@@ -281,6 +281,10 @@ def predefined_scenarios(translate=None, language=None) -> tuple[TransformScenar
     scenarios.append(TransformScenario(name("edition-latex"), VARIANS_PREFIX + "edition-latex.xsl",
                                        "publications/edition-imprimee.pdf", engine="saxon", package="pdf",
                                        params=(("temoin-de-base", PIVOT), ("langue", LANGUAGE))))
+    # La même, à mettre en page dans InDesign.
+    scenarios.append(TransformScenario(name("edition-idml"), VARIANS_PREFIX + "edition-idml.xsl",
+                                       "publications/edition-indesign.idml", engine="saxon", package="idml",
+                                       params=(("temoin-de-base", PIVOT), ("langue", LANGUAGE))))
     languages = (("lang", language), ("documentationLanguage", language)) if language else ()
     for key, profile, output, package in TEI_SCENARIOS:
         css, params = "", ()

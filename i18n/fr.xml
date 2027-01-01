@@ -1287,6 +1287,7 @@ Enregistrer quand même ?</string>
   <string key="transform.predefined.varians-html">Édition HTML (feuille de Varians)</string>
   <string key="transform.predefined.edition-critique">Édition critique (HTML)</string>
   <string key="transform.predefined.edition-latex">Édition imprimée (PDF)</string>
+  <string key="transform.predefined.edition-idml">Édition pour InDesign (IDML)</string>
   <string key="transform.predefined.tei-html">TEI : HTML</string>
   <string key="transform.predefined.tei-pages">TEI : HTML en plusieurs fichiers</string>
   <string key="transform.predefined.tei-docx">TEI : DOCX (Word)</string>
@@ -1306,6 +1307,7 @@ Enregistrer quand même ?</string>
   <string key="transform.package.odt">ODT (LibreOffice)</string>
   <string key="transform.package.epub">EPUB</string>
   <string key="transform.package.pdf">PDF (par LaTeX)</string>
+  <string key="transform.package.idml">IDML (InDesign)</string>
   <string key="transform.scenario.xslt">Feuille XSLT :</string>
   <string key="transform.scenario.css">CSS (facultative) :</string>
   <string key="transform.scenario.prepare">Pré-passage TEI → TEI (facultatif) :</string>
@@ -1380,6 +1382,7 @@ Fichiers non écrits (hors du dossier du résultat, ou sources du projet) :
   <string key="transform.journal.latex">Composition : {detail} passes</string>
   <string key="transform.journal.glyph_missing">Signes absents de la police, à remplacer ou à composer avec une autre police : {detail}</string>
   <string key="transform.journal.font_missing">Police introuvable, remplacée : {detail}</string>
+  <string key="transform.journal.indesign_script">Dans InDesign, lancer le script {detail} (Fenêtre ▸ Utilitaires ▸ Scripts) : il écrit l’apparat et les numéros de ligne. Le relancer après chaque correction.</string>
   <string key="transform.journal.latex_kept">LaTeX modifié gardé sous un autre nom : {detail}</string>
   <string key="transform.journal.latex_unstable">La mise en page ne s’est pas fixée après {detail} passes : vérifier les numéros de ligne de l’apparat, ou changer légèrement les marges ou la taille du texte.</string>
   <string key="transform.error.unknown_engine">Moteur inconnu : {detail}</string>

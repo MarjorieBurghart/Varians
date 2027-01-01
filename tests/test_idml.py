@@ -36,7 +36,7 @@ def package():
         for name, value in (("index-bible", "true"), ("format-page", "170x240")):
             sheet.set_parameter(name, processor.make_atomic_value("untypedAtomic", value))
         document = sheet.transform_to_string(source_file=str(ROOT / "tests" / "data" / "exemple" / "xml" / "edition.xml"))
-    return zipfile.ZipFile(io.BytesIO(idml.build(document.encode("utf-8"))))
+    return zipfile.ZipFile(io.BytesIO(idml.build(document.encode("utf-8"), lines=False)))
 
 
 def test_every_reference_of_the_package_exists(package):
@@ -59,6 +59,32 @@ def test_the_text_has_no_glyph_missing_from_common_fonts(package):
             if "\u2039" in (e.text or "") or "\u203a" in (e.text or "")} == {"CharacterStyle/Chevron"}
     assert idml._tagged(r"\ensuremath{\langle}a\ensuremath{\rangle}") == "<g>\u2039</g>a<g>\u203a</g>"
     assert all("  " not in (e.text or "") for e in etree.fromstring(story.encode("utf-8")).iter("Content"))
+
+
+def test_the_scenario_writes_the_file_and_its_script(tmp_path):
+    """Par le moteur de transformation, comme depuis Varians."""
+    pytest.importorskip("saxonche")
+    import xslt_engines
+    from xslt_scenarios import predefined_scenarios
+    scenario = next(s for s in predefined_scenarios() if s.name == "edition-idml")
+    request = {"engine": scenario.engine, "package": scenario.package, "xslt": str(ROOT / "rendering" / "edition-idml.xsl"),
+               "source": str(ROOT / "tests" / "data" / "exemple" / "xml" / "edition.xml"),
+               "output": str(tmp_path / "edition.idml"), "params": []}
+    result = xslt_engines.run(request)
+    script = tmp_path / idml.SCRIPT.name
+    assert result.ok and result.outputs == [request["output"], str(script)], result.error
+    assert ["indesign_script", str(script)] in result.journal and script.read_bytes() == idml.SCRIPT.read_bytes()
+    story = zipfile.ZipFile(request["output"]).read("Stories/Story_vartext.xml").decode("utf-8")
+    assert "v|A|1|D" in story and "quod\u00a0] quia" in story
+
+    script.unlink()
+    result = xslt_engines.run({**request, "params": [["apparat-indesign", "notes"]]})
+    assert result.ok and result.outputs == [request["output"]] and not script.exists()
+    assert "v|A|" not in zipfile.ZipFile(request["output"]).read("Stories/Story_vartext.xml").decode("utf-8")
+
+
+def test_a_colon_never_begins_a_line():
+    assert "Ro. XV\u00a0: ut «\u00a0x\u00a0» y" in idml._text("Ro. XV : ut « x » y")
 
 
 def test_what_the_first_trial_in_indesign_showed(package):

@@ -1299,6 +1299,7 @@ Přesto uložit?</string>
   <string key="transform.predefined.varians-html">Edice HTML (styl Varians)</string>
   <string key="transform.predefined.edition-critique">Kritická edice (HTML)</string>
   <string key="transform.predefined.edition-latex">Tištěná edice (PDF)</string>
+  <string key="transform.predefined.edition-idml">Edice pro InDesign (IDML)</string>
   <string key="transform.predefined.tei-html">TEI: HTML</string>
   <string key="transform.predefined.tei-pages">TEI: HTML ve více souborech</string>
   <string key="transform.predefined.tei-docx">TEI: DOCX (Word)</string>
@@ -1318,6 +1319,7 @@ Přesto uložit?</string>
   <string key="transform.package.odt">ODT (LibreOffice)</string>
   <string key="transform.package.epub">EPUB</string>
   <string key="transform.package.pdf">PDF (přes LaTeX)</string>
+  <string key="transform.package.idml">IDML (InDesign)</string>
   <string key="transform.scenario.xslt">Styl XSLT:</string>
   <string key="transform.scenario.css">CSS (nepovinné):</string>
   <string key="transform.scenario.prepare">Předběžný průchod TEI → TEI (volitelný):</string>
@@ -1392,6 +1394,7 @@ Nezapsané soubory (mimo složku výsledku nebo zdroje projektu):
   <string key="transform.journal.latex">Sazba, počet průchodů: {detail}</string>
   <string key="transform.journal.glyph_missing">Znaky, které v písmu chybějí; nahraďte je nebo použijte jiné písmo: {detail}</string>
   <string key="transform.journal.font_missing">Písmo nenalezeno, nahrazeno: {detail}</string>
+  <string key="transform.journal.indesign_script">V InDesignu spusťte skript {detail} (Okna ▸ Nástroje ▸ Skripty): zapíše aparát a čísla řádků. Po každé opravě jej spusťte znovu.</string>
   <string key="transform.journal.latex_kept">Upravený LaTeX uchován pod jiným názvem: {detail}</string>
   <string key="transform.journal.latex_unstable">Rozvržení se neustálilo (počet průchodů: {detail}): zkontrolujte čísla řádků v aparátu nebo mírně změňte okraje či velikost textu.</string>
   <string key="transform.error.unknown_engine">Neznámý procesor: {detail}</string>

@@ -37,7 +37,7 @@ from app_context import _settings, current_i18n, tr as _t
 from document_dialogs import free_path
 from latex_dialog import LatexOptionsDialog, word as latex_word
 from latex_editor import LatexWindowsMixin, scenario_latex, word as latex_editor_word
-from latex_options import uses_options
+from latex_options import for_indesign, uses_options
 from project_config import DocumentConfig, TransformScenario
 from project_management import update_project_transformations
 from tei_stylesheets_ui import TeiStylesheetsDialog
@@ -382,17 +382,21 @@ class ScenarioDialog(QDialog):
         if 0 <= row < self.params_table.rowCount():
             self.params_table.removeRow(row)
 
-    def customize(self):
-        """« Personnaliser… » : les réglages de l'édition imprimée, puis le
-        tableau des paramètres refait d'après eux."""
+    def customize(self, scenarios=None):
+        """« Personnaliser… » : les réglages de l'édition imprimée, ou pour
+        InDesign, puis le tableau des paramètres refait d'après eux.
+        ``scenarios`` : ceux du projet, où chercher les réglages du PDF."""
         params = self.params()
+        indesign = for_indesign(self.xslt_field.text())
+        others = self._project.transformations if scenarios is None else scenarios
+        pdf = next((s for s in others if uses_options(s.xslt) and not for_indesign(s.xslt)), None) if indesign else None
         given = dict(params)
         dialog = LatexOptionsDialog(params, {
             WITNESS_PARAM: (latex_word("base_text"), latex_word("base_text.help"),
                             self._witness_combo(given.get(WITNESS_PARAM, ""))),
             LANGUAGE_PARAM: (latex_word("language"), latex_word("language.help"),
                              self._language_combo(given.get(LANGUAGE_PARAM, "")))}, self,
-            witnesses=[(w.id, w.display_siglum) for w in self._project.witnesses])
+            witnesses=[(w.id, w.display_siglum) for w in self._project.witnesses], indesign=indesign, pdf=pdf)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return False
         self.params_table.setRowCount(0)
@@ -692,7 +696,7 @@ class ScenarioListDialog(QDialog):
         group, index, old = chosen
         # La boîte du scénario, non montrée, fournit les menus du projet et les paramètres.
         form = ScenarioDialog(old, self._project, parent=self)
-        accepted = form.customize()
+        accepted = form.customize(self._scenarios)
         form.deleteLater()
         if not accepted:
             return False
@@ -1104,8 +1108,8 @@ class TransformScenariosMixin(LatexWindowsMixin):
         refused = [detail for code, detail in result.journal if code == "write_refused"]
         if refused:
             text += _t("transform.done.refused", files="\n".join(refused))
-        for code, detail in result.journal:                # un PDF à relire
-            if code in ("latex_kept", "latex_unstable", "glyph_missing", "font_missing"):
+        for code, detail in result.journal:                # un PDF à relire, un script à lancer
+            if code in ("latex_kept", "latex_unstable", "glyph_missing", "font_missing", "indesign_script"):
                 text += "\n\n" + _t(f"transform.journal.{code}", detail=detail)
         box = QMessageBox(self)
         box.setWindowTitle(_t("transform.done.title"))

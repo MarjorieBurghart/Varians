@@ -13,12 +13,14 @@ from PySide6.QtWidgets import (
 )
 
 from app_context import tr as _t
-from latex_options import GROUPS, KEY, OPTIONS, WORDS, page_format, sample_html, to_params, valid, values
+from latex_options import (
+    KEY, WORDS, from_pdf, groups, help_key, options, page_format, sample_html, to_params, valid, values,
+)
 
 
-def word(key):
+def word(key, **fields):
     """Un texte du formulaire (``latex_options.WORDS``), traduit s'il l'est."""
-    return _t(KEY + key, default=WORDS[key])
+    return _t(KEY + key, default=WORDS[key], **fields)
 
 
 class LatexOptionsDialog(QDialog):
@@ -28,11 +30,15 @@ class LatexOptionsDialog(QDialog):
     ``lists`` : menus de paramètres qui dépendent du projet, sous la forme
     ``{paramètre: (libellé, aide, menu)}`` (le témoin de base, la langue),
     placés en tête de l'onglet Texte. ``witnesses`` : les témoins du projet,
-    (identifiant, sigle), pour les réglages ``witness``."""
+    (identifiant, sigle), pour les réglages ``witness``. ``indesign`` : les
+    réglages de l'édition pour InDesign ; ``pdf`` : le scénario PDF du projet,
+    dont « Reprendre les réglages du PDF » copie les choix."""
 
-    def __init__(self, params=(), lists=None, parent=None, witnesses=()):
+    def __init__(self, params=(), lists=None, parent=None, witnesses=(), indesign=False, pdf=None):
         super().__init__(parent)
-        self.setWindowTitle(word("title"))
+        self._indesign = indesign
+        self.options = options(indesign)
+        self.setWindowTitle(word("title.indesign" if indesign else "title"))
         self.resize(760, 720)
         self._params = tuple(params)
         self._lists = dict(lists or {})
@@ -41,7 +47,7 @@ class LatexOptionsDialog(QDialog):
         self._labels = {}
         root = QVBoxLayout(self)
         self.tabs = QTabWidget(self)
-        for group in GROUPS:
+        for group in groups(indesign):
             page = QWidget()
             form = QFormLayout(page)
             if group.key == "text":
@@ -68,10 +74,15 @@ class LatexOptionsDialog(QDialog):
                                    parent=self)
         self.reset_button = buttons.addButton(word("reset"), QDialogButtonBox.ButtonRole.ResetRole)
         self.reset_button.clicked.connect(self.reset)
+        self.pdf_button = None
+        if pdf is not None:
+            self.pdf_button = buttons.addButton(word("from_pdf"), QDialogButtonBox.ButtonRole.ResetRole)
+            self.pdf_button.setToolTip(word("from_pdf.tip", name=pdf.name))
+            self.pdf_button.clicked.connect(lambda: self.take_from_pdf(pdf.params))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         root.addWidget(buttons)
-        self.set_values(values(self._params))
+        self.set_values(values(self._params, indesign))
 
     def _add_field(self, form, option):
         key = KEY + option.name
@@ -125,7 +136,7 @@ class LatexOptionsDialog(QDialog):
                 form.addRow(self._labels[option.name], field)
         if option.help:
             # Écrite sous le champ : une bulle ne se voit que si on la cherche.
-            note = QLabel(_t(f"{key}.help", default=option.help), self)
+            note = QLabel(_t(help_key(option, self._indesign), default=option.help), self)
             note.setTextFormat(Qt.TextFormat.PlainText)
             small = note.font()
             small.setPointSizeF(small.pointSizeF() * 0.9)
@@ -139,7 +150,7 @@ class LatexOptionsDialog(QDialog):
         self.fields[option.name] = field
 
     def _value(self, name):
-        option, field = OPTIONS[name], self.fields[name]
+        option, field = self.options[name], self.fields[name]
         if option.kind == "bool":
             return "true" if field.isChecked() else "false"
         if option.kind in ("choice", "witness"):
@@ -160,7 +171,7 @@ class LatexOptionsDialog(QDialog):
         """La valeur de chaque réglage ; un format de papier illisible ou une
         police vide vaut le défaut."""
         found = {}
-        for name, option in OPTIONS.items():
+        for name, option in self.options.items():
             value = self._value(name)
             usable = valid(option, value) and not (option.kind == "editable" and not value)
             found[name] = value if usable else option.default
@@ -168,7 +179,7 @@ class LatexOptionsDialog(QDialog):
 
     def set_values(self, chosen):
         """Remplit le formulaire."""
-        for name, option in OPTIONS.items():
+        for name, option in self.options.items():
             field, value = self.fields[name], chosen[name]
             field.blockSignals(True)
             if option.kind == "bool":
@@ -192,21 +203,30 @@ class LatexOptionsDialog(QDialog):
 
     def reset(self):
         """« Valeurs par défaut » ; ce qui est écrit à la main (``code``) reste."""
-        written = {name: self._value(name) for name, option in OPTIONS.items() if option.kind == "code"}
-        self.set_values({**values(()), **written})
+        written = {name: self._value(name) for name, option in self.options.items() if option.kind == "code"}
+        self.set_values({**values((), self._indesign), **written})
+
+    def take_from_pdf(self, params):
+        """« Reprendre les réglages du PDF » : les siens, et les menus du projet."""
+        given = dict(params)
+        for name, (_label, _tip, combo) in self._lists.items():
+            index = combo.findData(given.get(name))
+            if index >= 0:
+                combo.setCurrentIndex(index)
+        self.set_values(from_pdf(params, self.values()))
 
     def _changed(self, *_args):
         chosen = self.values()
-        for name, option in OPTIONS.items():
+        for name, option in self.options.items():
             if option.needs is not None:
                 active = chosen[option.needs[0]] in option.needs[1]
                 self.fields[name].setEnabled(active)
                 if name in self._labels:
                     self._labels[name].setEnabled(active)
-        self.sample.setHtml(sample_html(chosen))
+        self.sample.setHtml(sample_html({**values(()), **chosen}))
 
     def params(self):
         """Les paramètres du scénario, avec les choix du formulaire."""
         lists = tuple((name, combo.currentData()) for name, (_label, _tip, combo) in self._lists.items())
         others = tuple(pair for pair in self._params if pair[0] not in self._lists)
-        return to_params(self.values(), lists + others)
+        return to_params(self.values(), lists + others, self._indesign)

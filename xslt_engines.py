@@ -61,6 +61,7 @@ import urllib.request
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+import idml
 import latex_pdf
 import xslt_packages
 
@@ -74,7 +75,7 @@ ERROR_CODES = ("unknown_engine", "saxon_missing", "source_missing", "source_malf
                "latex_missing", "latex_package", "latex_failed")
 JOURNAL_CODES = ("library", "message", "warning", "network_read", "css_copied", "write_refused", "assembly",
                  "image_skipped", "latex", "glyph_missing", "font_missing", "latex_unstable",
-                 "latex_kept")
+                 "latex_kept", "indesign_script")
 
 
 @dataclass
@@ -156,6 +157,8 @@ def run(request) -> TransformResult:
         data, extra = transform(request, result.journal)
         if request.get("package") == "pdf":
             _compose_pdf(request, data, extra, result)
+        elif request.get("package") == "idml":
+            _build_idml(request, data, extra, result)
         else:
             result.outputs = _write_outputs(request, data, extra, result.journal)
         result.ok = True
@@ -295,6 +298,18 @@ def _compose_pdf(request, data, extra, result):
     source = _typeset(request, data, result)
     if source != data:                                     # coupures de page fixées
         _write_outputs(dict(request, output=str(tex), css=None), latex_pdf.stamp(source), [], result.journal)
+
+
+def _build_idml(request, data, extra, result):
+    """Écrit le fichier InDesign que décrit *data*, et à côté le script qui y
+    numérote les lignes, s'il sert."""
+    archive, beside = idml.export(data)
+    folder = Path(request["output"]).parent
+    scripts = [(folder / name, content) for name, content in beside.items()]
+    result.outputs = _write_outputs(request, archive, [*extra, *scripts], result.journal)
+    for path, _content in scripts:
+        if str(path) in result.outputs:
+            result.journal.append(["indesign_script", str(path)])
 
 
 def _typeset(request, data, result):

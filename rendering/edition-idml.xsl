@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Édition pour InDesign (essai) : le document intermédiaire dont idml.py fait
+  Édition pour InDesign : le document intermédiaire dont idml.py fait
   un fichier IDML. Scénario Saxon, XSLT 3.0.
 
   Cette feuille importe edition-latex.xsl et s'arrête avant sa passe 3 : même
@@ -22,9 +22,12 @@
   <xsl:import href="edition-latex.xsl"/>
   <xsl:output method="xml" encoding="UTF-8" indent="no"/>
 
-  <!-- Un folio en marge serait un bloc ancré : dans le texte pour cet essai. -->
+  <!-- Un folio en marge serait un bloc ancré : il est dans le texte. -->
   <xsl:param name="folios" as="xs:string" select="'texte'"/>
   <xsl:param name="police" as="xs:string" select="'Minion Pro'"/>
+  <!-- L'apparat et les sources : lignes (repères pour varians-apparat.jsx) ou
+       notes (notes de bas de page d'InDesign). -->
+  <xsl:param name="apparat-indesign" as="xs:string" select="'lignes'"/>
 
   <xsl:template match="/">
     <xsl:call-template name="f:verifier"/>
@@ -39,7 +42,7 @@
       premiere-page="{$premiere-page}" notes-par-page="{$notes-par-page}"
       style-titres="{$style-titres}" taille-titres="{$taille-titres}" alignement-titres="{$alignement-titres}"
       espace-avant-titres="{$espace-avant-titres}" espace-apres-titres="{$espace-apres-titres}"
-      espace-paragraphes="{$espace-paragraphes}" taille-titre="{$taille-titre}"
+      espace-paragraphes="{$espace-paragraphes}" taille-titre="{$taille-titre}" style-titre="{$style-titre}" apparat="{$apparat-indesign}"
       numerotation-lignes="{$numerotation-lignes}" pas-lignes="{$pas-lignes}" premier-numero-ligne="{$premier-numero-ligne}"
       marge-lignes="{$marge-lignes}" numero-ligne-unique="{$numero-ligne-unique}" numeros-gras="{$numeros-gras}"
       separateur-entrees="{$separateur-entrees}" espace-avant-apparat="{$espace-avant-apparat}"

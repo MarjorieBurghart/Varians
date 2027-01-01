@@ -72,6 +72,18 @@ def test_the_predefined_scenario_runs_from_the_list(open_window, sermons_project
     assert [Path(path) for path in opened] == [output]
 
 
+def test_the_edition_for_indesign_comes_with_its_script(open_window, sermons_project, dialogs, qtbot, opened):
+    pytest.importorskip("saxonche")
+    window = open_window(sermons_project)
+    output = sermons_project.parent / "publications" / "edition-indesign.idml"
+    script = output.with_name("varians-apparat.jsx")
+    dialogs.expect("dialog", _choose("predefined", 3, "run_btn"))
+    dialogs.expect("box", ROLE.RejectRole)
+    _finish(qtbot, window, window.transform_scenarios_dialog)
+    assert output.read_bytes()[:2] == b"PK" and script.is_file()
+    assert tr("transform.journal.indesign_script", detail=str(script)) in dialogs.seen[-1][2]
+
+
 def test_the_report_opens_the_folder_of_the_result(open_window, sermons_project, dialogs, qtbot, opened):
     window = open_window(sermons_project)
     output = sermons_project.parent / "publications" / "edition.html"
@@ -89,7 +101,7 @@ def test_a_tei_scenario_runs_from_the_list_and_names_the_library(open_window, se
     monkeypatch.setattr(QMessageBox, "setDetailedText", lambda box, text: details.append(text))
     window = open_window(sermons_project)
     output = sermons_project.parent / "publications" / "tei" / "edition.html"
-    dialogs.expect("dialog", _choose("predefined", 3, "run_btn"))                # « TEI : HTML »
+    dialogs.expect("dialog", _choose("predefined", 4, "run_btn"))                # « TEI : HTML »
     dialogs.expect("box", ROLE.RejectRole)
     _finish(qtbot, window, window.transform_scenarios_dialog)
     assert "Sermo in adventu Domini" in output.read_text(encoding="utf-8")
@@ -108,7 +120,7 @@ def test_the_toolbar_button_lists_the_scenarios_and_reruns_the_last_one(open_win
     window.transform_menu.aboutToShow.emit()
     labels = [action.text() for action in window.transform_menu.actions() if not action.isSeparator()]
     assert labels == ["Noms", tr("transform.predefined.varians-html"), tr("transform.predefined.edition-critique"),
-                      tr("transform.predefined.edition-latex"),
+                      tr("transform.predefined.edition-latex"), tr("transform.predefined.edition-idml"),
                       tr("transform.group.tei"), tr("menu.transform_scenarios")]
     # V0.9.2.7 : les scénarios des TEI Stylesheets, dans un sous-menu.
     tei = next(action.menu() for action in window.transform_menu.actions() if action.menu() is not None)

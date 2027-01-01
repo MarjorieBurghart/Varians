@@ -16,7 +16,10 @@ Un scénario peut demander un *paquet* (``TransformScenario.package``) :
   EPUB), sans les fichiers de travail.
 
 - ``pdf`` : la feuille produit du LaTeX, écrit à côté du résultat (même nom,
-  ``.tex``), que ``latex_pdf`` compose ; le PDF est le résultat.
+  ``.tex``), que ``latex_pdf`` compose ; le PDF est le résultat ;
+- ``idml`` : la feuille (``edition-idml.xsl``) produit un document
+  intermédiaire, dont ``idml`` fait le fichier InDesign ; le script d'InDesign
+  est mis à côté.
 
 C'est ce que font, pour les TEI Stylesheets, leurs tâches ant
 (``common/teianttasks.xml`` : ``builddocx``, ``buildodt``, ``buildepub``),
@@ -34,7 +37,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-PACKAGES = ("pages", "docx", "odt", "epub", "pdf")
+PACKAGES = ("pages", "docx", "odt", "epub", "pdf", "idml")
 ARCHIVES = ("docx", "odt", "epub")
 # Paramètre qui reçoit l'adresse (file:) du dossier de travail.
 FOLDER_PARAMS = {"docx": "word-directory", "odt": "outputDir", "epub": "directory"}
