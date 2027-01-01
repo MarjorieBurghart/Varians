@@ -13,8 +13,8 @@ l'on règle dans InDesign, des marques d'index, et l'apparat de deux façons :
   ``rendering/varians-apparat.jsx``, lancé dans InDesign, écrit l'apparat et
   les sources au bas des pages d'après les lignes. Un repère s'écrit
   « v|A|12|D » au début et « v|A|12|F|lemme ] leçon <i>B</i> » à la fin (A :
-  apparat, B : sources). Seules les notes de l'éditeur sont des notes de bas
-  de page.
+  apparat, C : références bibliques, B : autres sources). Seules les notes de
+  l'éditeur sont des notes de bas de page.
 
 La structure suit celle de fichiers écrits par InDesign. ``export`` rend ce
 qu'un scénario écrit : l'archive, et le script à côté s'il sert.
@@ -50,7 +50,8 @@ _LANGUAGES = {"la": "Italian", "it": "Italian", "fr": "French", "fro": "French",
               "en": "English: UK", "es": "Spanish: Castilian", "de": "German: Reformed"}
 _BLOCKS = {"p": "Texte", "suite": "Texte sans retrait", "titre": "Titre", "titre-strophe": "Titre de strophe",
            "locuteur": "Locuteur", "item": "Liste", "vers": "Vers"}
-_NOTES = {"apparat": "Note critique", "source": "Note de source", "editeur": "Note de l'éditeur"}
+_NOTES = {"apparat": "Note critique", "bible": "Référence biblique", "source": "Note de source", "editeur": "Note de l'éditeur"}
+_LAYERS = {"apparat": "A", "bible": "C", "source": "B"}          # les étages de varians-apparat.jsx
 
 # Les styles de caractère : nom, et attributs d'InDesign. La fonte à part.
 _STYLES = {"it": ("Italique", 'FontStyle="Italic"'), "gras": ("Gras", 'FontStyle="Bold"'),
@@ -358,6 +359,7 @@ def _paragraph_styles(root, page):
         ("Note", "Base", f'PointSize="{small:g}"', small * 1.2),
         *((name, "Note", "", None) for name in _NOTES.values()),
         ("Apparat", "Note", rule, None),
+        ("Étage biblique", "Note", f'SpaceBefore="{float(root.get("espace-avant-sources")):g}" {rule}', None),
         ("Étage des sources", "Note", f'SpaceBefore="{float(root.get("espace-avant-sources")):g}" {rule}', None),
         ("Numéro de ligne", "Base", f'PointSize="{round(size * 0.7, 1):g}" Hyphenation="false"', None),
         ("Titre courant", "Base", f'PointSize="{size * 0.9:g}" Capitalization="SmallCaps" Hyphenation="false"{centre}', None),
@@ -585,7 +587,7 @@ def build(document: bytes, pages: int = 0, lines: bool | None = None) -> bytes:
     if lines:
         for note in root.iter("note"):
             if note.get("n"):
-                numbers.setdefault(note.get("n"), ("A" if note.get("genre") == "apparat" else "B", len(numbers) + 1))
+                numbers.setdefault(note.get("n"), (_LAYERS[note.get("genre")], len(numbers) + 1))
     for rank, block in enumerate(blocks):
         style = _BLOCKS[block.get("type")]
         if style == "Vers" and (rank + 1 == len(blocks) or blocks[rank + 1].get("groupe") != block.get("groupe")):

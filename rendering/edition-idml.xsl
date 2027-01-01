@@ -85,7 +85,7 @@
     <xsl:variable name="addition" select="@addition = 'true'"/>
     <xsl:variable name="precedent" select="if ($addition) then f:mots(string-join(preceding-sibling::f:t/@m, ''))[last()] else ()"/>
     <xsl:variable name="suivant" select="if ($addition and empty($precedent)) then f:mots(string-join(following-sibling::f:t/@m, ''))[1] else ()"/>
-    <note genre="{if (@etage = 'A') then 'apparat' else 'source'}" n="{@n}"
+    <note genre="{map {'A': 'apparat', 'B': 'source', 'C': 'bible'}(string(@etage))}" n="{@n}"
           lemme="{if ($addition) then f:tex(($precedent, $suivant)[1]) else @lemme}"
           tex="{if (exists($suivant)) then @avant else @entree}"/>
   </xsl:template>

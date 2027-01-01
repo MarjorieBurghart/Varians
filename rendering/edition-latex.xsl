@@ -437,10 +437,12 @@
     <xsl:variable name="suite" select="($file ! (f:lie(., @next), f:lie(., @prev))) except $tous"/>
     <xsl:sequence select="if (empty($suite)) then $tous else f:chainer($suite, $tous)"/>
   </xsl:function>
-  <!-- La place de la source : texte, etage ou notes. -->
+  <!-- La place de la source : texte, bible (son propre étage), etage (celui des
+       autres sources) ou notes. Une référence biblique en note n'a jamais
+       d'appel : « notes », valeur d'un ancien formulaire, est l'étage. -->
   <xsl:function name="f:place-source" as="xs:string">
     <xsl:param name="cit" as="element(tei:cit)"/>
-    <xsl:sequence select="if (f:chaine($cit) ! f:citation-biblique(.) = true()) then $references-bibliques else $autres-references"/>
+    <xsl:sequence select="if (f:chaine($cit) ! f:citation-biblique(.) = true()) then (if ($references-bibliques = 'texte') then 'texte' else 'bible') else $autres-references"/>
   </xsl:function>
 
   <!-- ===== Passe 1 : mode « plat » ===== -->
@@ -619,12 +621,12 @@
     <xsl:variable name="place" select="if ($source = '') then 'aucune' else f:place-source(.)"/>
     <xsl:variable name="id" select="generate-id($chaine[1])"/>
     <xsl:if test=". is $chaine[1]"><xsl:sequence select="f:index-de-citation($chaine)"/></xsl:if>
-    <xsl:if test="$place = 'etage' and . is $chaine[1]"><f:d n="{$id}"/></xsl:if>
+    <xsl:if test="$place = ('bible', 'etage') and . is $chaine[1]"><f:d n="{$id}"/></xsl:if>
     <xsl:apply-templates select="f:corps-de-cit(.)" mode="plat"/>
     <xsl:if test=". is $chaine[last()]">
       <xsl:choose>
-        <xsl:when test="$place = 'etage'">
-          <f:f n="{$id}" etage="B" lemme="" entree="{$source}" croise="{count($chaine) gt 1}"/>
+        <xsl:when test="$place = ('bible', 'etage')">
+          <f:f n="{$id}" etage="{if ($place = 'bible') then 'C' else 'B'}" lemme="" entree="{$source}" croise="{count($chaine) gt 1}"/>
         </xsl:when>
         <xsl:when test="$place = 'notes'"><f:n tex="{$source}"/></xsl:when>
         <xsl:when test="$place = 'texte'"><f:x source="1" tex=" \ensuremath{{\langle}}{$source}\ensuremath{{\rangle}}"/></xsl:when>
@@ -1167,7 +1169,7 @@ delim_2 "\\dotfill "
       <xsl:text>\usepackage[innote]{indextools}&#10;</xsl:text>
     </xsl:if>
     <xsl:call-template name="f:entetes"/>
-    <xsl:text>\usepackage[series={A,B},noend,noeledsec,noledgroup]{reledmac}&#10;</xsl:text>
+    <xsl:text>\usepackage[series={A,C,B},noend,noeledsec,noledgroup]{reledmac}&#10;</xsl:text>
     <!-- Après reledmac : c'est \makeindex qui y définit \edindex. -->
     <xsl:for-each select="$f:index">
       <xsl:value-of select="'\makeindex[name=' || ?nom || ',title={' || f:tex(?titre) || '},columns=2,intoc'
@@ -1206,17 +1208,19 @@ delim_2 "\\dotfill "
     <xsl:text>\setlength{\emergencystretch}{3em}</xsl:text>
   </xsl:template>
 
-  <!-- Les étages de notes. Dans \AtBeginDocument : pour des notes à la suite,
+  <!-- Les étages de notes, dans l'ordre de la page : A l'apparat, C les
+       références bibliques, B les autres sources. Dans \AtBeginDocument : pour des notes à la suite,
        reledmac déduit leur hauteur de la largeur du texte, fixée seulement là.
        Il ne compte ni leur dernière ligne, incomplète, ni le jambage du texte :
        on réserve une ligne par étage, que le filet rend, sans quoi les pages
        débordent dans la marge du bas. \Xarrangement rétablit le filet : avant. -->
   <xsl:template name="f:etages">
     <xsl:variable name="disposition" select="map {'suite': 'paragraph', 'lignes': 'normal', 'deux-colonnes': 'twocol', 'trois-colonnes': 'threecol'}($disposition-apparat)"/>
-    <xsl:value-of select="'\Xarrangement[A]{' || $disposition || '}\Xarrangement[B]{paragraph}\arrangementX[A]{paragraph}&#10;'"/>
+    <xsl:value-of select="'\Xarrangement[A]{' || $disposition || '}\Xarrangement[C]{paragraph}\Xarrangement[B]{paragraph}\arrangementX[A]{paragraph}&#10;'"/>
     <xsl:text>\newlength{\lignedenote}{\footnotesize\global\lignedenote=\baselineskip}&#10;</xsl:text>
     <xsl:for-each select="
         map {'espace': '\Xbeforenotes[A]', 'filet': 'Afootnoterule', 'pt': $espace-avant-apparat, 'suite': $disposition = 'paragraph'},
+        map {'espace': '\Xbeforenotes[C]', 'filet': 'Cfootnoterule', 'pt': $espace-avant-sources, 'suite': true()},
         map {'espace': '\Xbeforenotes[B]', 'filet': 'Bfootnoterule', 'pt': $espace-avant-sources, 'suite': true()},
         map {'espace': '\beforenotesX[A]', 'filet': 'footnoteruleA', 'pt': $espace-avant-sources, 'suite': true()}">
       <xsl:value-of select="if (?suite)

@@ -191,3 +191,14 @@ ODT ; tests : `tests/test_surplus_saxon.py`.
 
 `tei-to-html.xsl`, qui montre l'encodage, le barre toujours. `<del>` est
 toujours barré partout : à décider avec le format TEI4Print.
+
+## Un étage pour les références bibliques
+
+Demande de l'autrice : des références bibliques mises en notes ont leur propre
+étage, sans appel dans le texte, avec le numéro de ligne. L'ordre de la page :
+apparat (série A de reledmac), références bibliques (C), autres sources (B),
+notes de l'éditeur. Le choix « avec un appel de note » n'existe plus pour elles ;
+un scénario qui l'avait (`references-bibliques` = `notes`) prend l'étage. Dans
+InDesign, la lettre C des repères et le style « Étage biblique » ; un fichier fait
+avant ce changement marche encore avec le nouveau script. Avec les notes de bas
+de page d'InDesign, tout reste dans une seule série, avec des appels.

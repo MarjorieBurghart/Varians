@@ -23,7 +23,7 @@
     var CALQUE_NUMEROS = "Varians, numéros de ligne";
     var HORS_NUMEROTATION = { "Titre de l'édition": 1, "Auteur": 1, "Titre des sigles": 1, "Sigles": 1,
         "Index, titre": 1, "Index, niveau 1": 1, "Index, niveau 2": 1, "Index, niveau 3": 1 };
-    var ETAGES = [["A", "Apparat"], ["B", "Étage des sources"]];
+    var ETAGES = [["A", "Apparat"], ["C", "Étage biblique"], ["B", "Étage des sources"]];
     var BALISES = { i: "it", b: "gras", c: "sc", e: "sup", n: "sub", u: "soul", s: "rature", g: "chevron" };
     var STYLES = [["sc", "Petites capitales"], ["sup", "Exposant"], ["sub", "Indice"], ["soul", "Souligné"], ["rature", "Barré"], ["chevron", "Chevron"]];
 
@@ -38,7 +38,7 @@
 
     /* « v|A|12|D » ouvre le passage 12 ; « v|A|12|F|texte » le ferme. */
     function lireRepere(contenu) {
-        var m = /^v\|([AB])\|(\d+)\|([DF])(?:\|([\s\S]*))?$/.exec(contenu);
+        var m = /^v\|([ABC])\|(\d+)\|([DF])(?:\|([\s\S]*))?$/.exec(contenu);
         return m ? { etage: m[1], id: m[2], debut: m[3] === "D", texte: m[4] || "" } : null;
     }
 

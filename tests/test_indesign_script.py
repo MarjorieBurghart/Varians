@@ -130,3 +130,11 @@ def test_a_passage_over_two_pages_and_the_two_levels(tmp_path):
     apparatus, sources = page["apparat"].split("\r")
     assert re.fullmatch(r"1–[23]\.\d+\u00a0mot … finis \] om\. B", apparatus)
     assert sources.endswith("\u00a0Verg., Aen. <1>")
+
+
+def test_biblical_references_have_their_own_layer_between_the_apparatus_and_the_sources(tmp_path):
+    result = run(tmp_path, fake_document(edition(references_bibliques="etage")))
+    layers = [page["etages"] for page in result["passes"][0]]
+    order = ["Apparat", "Étage biblique", "Étage des sources"]
+    assert any("Étage biblique" in page for page in layers)
+    assert all(page == [name for name in order if name in page] for page in layers)

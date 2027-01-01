@@ -114,7 +114,16 @@ def test_biblical_references_are_in_the_text_or_in_a_layer_of_notes(latex):
     assert r"principio \ensuremath{\langle}Gn 1, 1\ensuremath{\rangle} et" in text
     assert r"\edtext{arma}{\lemma{}\Bfootnote[nosep]{Verg.}} fin." in text
     text = latex(CITE, [("references-bibliques", "etage"), ("autres-references", "notes")])[1]
-    assert r"\edtext{principio}{\lemma{}\Bfootnote[nosep]{Gn 1, 1}}" in text and r"arma\footnoteA{Verg.}" in text
+    assert r"\edtext{principio}{\lemma{}\Cfootnote[nosep]{Gn 1, 1}}" in text and r"arma\footnoteA{Verg.}" in text
+
+
+@pytest.mark.parametrize("place", ["etage", "notes"])
+def test_biblical_references_have_their_own_layer_without_a_call(latex, place):
+    """« notes » : un scénario réglé avant que ce choix disparaisse."""
+    head, text = latex(CITE, [("references-bibliques", place)])
+    assert r"\edtext{principio}{\lemma{}\Cfootnote[nosep]{Gn 1, 1}}" in text
+    assert r"\edtext{arma}{\lemma{}\Bfootnote[nosep]{Verg.}}" in text and r"\footnoteA{" not in text
+    assert "series={A,C,B}" in head and r"\Xbeforenotes[C]" in head
 
 
 def test_the_sources_are_printed_even_without_the_notes_of_the_editor(latex):
@@ -283,7 +292,7 @@ def test_every_choice_of_the_form_is_known_to_the_stylesheet(latex):
 
 @pytest.mark.skipif(shutil.which("xelatex") is None, reason="XeLaTeX n'est pas installé")
 @pytest.mark.parametrize("params", [(), (("index-noms", "true"), ("index-bible", "true"), ("index-sources", "true"), ("table-matieres", "true"), ("recto-verso", "false"),
-                                         ("disposition-apparat", "deux-colonnes"), ("references-bibliques", "notes"),
+                                         ("disposition-apparat", "deux-colonnes"), ("references-bibliques", "etage"),
                                          ("style-pagination", "romain"), ("prologue-index-noms", "Voici 100 %"),
                                          ("langue-notes", "fr"), ("style-titre", "capitales"))])
 def test_xelatex_composes_the_edition(latex, project, params):

@@ -102,6 +102,14 @@ def test_the_sample_follows_the_choices():
     assert "&lt;deest&gt;" in sample
 
 
+def test_biblical_references_in_notes_have_their_own_layer_and_no_call():
+    """Le choix « notes avec appel » n'existe plus : un ancien scénario prend l'étage."""
+    former = lo.values((("references-bibliques", "notes"), ("notes-editeur", "false")))
+    assert former["references-bibliques"] == "etage"
+    sample = lo.sample_html(former)
+    assert "<hr><p><small><b>2</b> Gn 1, 1</small></p><hr><p><small><b>3</b> Verg." in sample and "<sup>" not in sample
+
+
 def test_the_sample_accepts_every_choice():
     for option in lo.OPTIONS.values():
         choices = ("true", "false") if option.kind == "bool" else tuple(value for value, _label in option.choices)

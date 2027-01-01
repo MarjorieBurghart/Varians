@@ -219,10 +219,10 @@ GROUPS = (
     )),
     Group("sources", "Sources et notes", (
         Option("references-bibliques", "choice", "texte", "Références bibliques", (
-            ("texte", "Dans le texte, entre chevrons ⟨ ⟩"), ("etage", "En bas de page, à l'étage des sources"),
-            ("notes", "En bas de page, avec un appel de note"))),
+            ("texte", "Dans le texte, entre chevrons ⟨ ⟩"), ("etage", "En bas de page, à leur propre étage")),
+               help="En bas de page, chaque référence renvoie à sa ligne, sans appel de note."),
         Option("autres-references", "choice", "etage", "Autres sources", (
-            ("etage", "En bas de page, à l'étage des sources"), ("notes", "En bas de page, avec un appel de note"),
+            ("etage", "En bas de page, à leur propre étage"), ("notes", "En bas de page, avec un appel de note"),
             ("texte", "Dans le texte, entre chevrons ⟨ ⟩"))),
         _space("espace-avant-sources", "8", "Espace au-dessus des sources et des notes", unit=" points"),
         Option("notes-editeur", "bool", "true", "Imprimer les notes de l'éditeur"),
@@ -393,6 +393,8 @@ def values(params, indesign=False) -> dict[str, str]:
     valeur absente ou que la feuille ne saurait pas lire est celle par
     défaut."""
     given = dict(reversed(tuple(params)))       # à nom égal, la première compte
+    if given.get("references-bibliques") == "notes":        # ancien choix : des notes avec appel
+        given["references-bibliques"] = "etage"
     return {name: given[name] if name in given and valid(option, given[name]) else option.default
             for name, option in options(indesign).items()}
 
@@ -468,13 +470,13 @@ def sample_html(chosen) -> str:
     apparatus = ("&nbsp;&nbsp; " if chosen["disposition-apparat"] == "suite" else "<br>").join(lines)
 
     first, second = "Gn 1, 1", "Verg., <i>Aen.</i> 1, 1"
-    notes, sources, inline = [], [], {}
+    notes, layers, inline = [], [], {}
     for name, line, text in (("references-bibliques", 2, first), ("autres-references", 3, second)):
         inline[name] = ""
         if chosen[name] == "texte":
             inline[name] = f" ⟨{text}⟩"
         elif chosen[name] == "etage":
-            sources.append(f"<b>{line}</b> {text}" if on("numeros-gras") else f"{line} {text}")
+            layers.append(f"<b>{line}</b> {text}" if on("numeros-gras") else f"{line} {text}")
         else:
             notes.append(text)
             inline[name] = f"<sup>{_call(chosen, len(notes))}</sup>"
@@ -497,8 +499,7 @@ def sample_html(chosen) -> str:
             f"{quote('in principio')}{inline['references-bibliques']}.<br>{folio}Item poeta: {quote('arma uirumque cano')}"
             f"{inline['autres-references']}, et cetera{last_note}.{margin}")
     parts = [f"<p>{text}</p>", f"<hr><p><small>{apparatus}</small></p>"]
-    if sources:
-        parts.append(f"<hr><p><small>{'&nbsp;&nbsp; '.join(sources)}</small></p>")
+    parts += [f"<hr><p><small>{layer}</small></p>" for layer in layers]
     if notes:
         parts.append("<hr><p><small>" + "&nbsp;&nbsp; ".join(
             f"<sup>{_call(chosen, rank)}</sup>{note}" for rank, note in enumerate(notes, 1)) + "</small></p>")
