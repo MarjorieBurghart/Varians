@@ -182,10 +182,9 @@ alors que `<surplus>` est un jugement de l'éditeur. Règle commune
 ODT ; tests : `tests/test_surplus_saxon.py`.
 
 - Dans une leçon non retenue : son texte, sans marque ni seconde entrée.
-- Hors d'un apparat : ôté du texte, avec une entrée, « trois ] quatre add. A,
-  delevi ». Le sigle est celui du témoin de base, car la TEI ne dit pas qui
-  porte le mot ; sans témoin de base, « quatre delevi ». Le mot « delevi » est
-  un réglage du formulaire (`mot-suppression`).
+- Hors d'un apparat : ôté du texte, avec une entrée, « trois ] quatre
+  delevi », sans sigle (décision de l'autrice) : la TEI ne dit pas quels témoins
+  portent le mot. Le mot « delevi » est un réglage du formulaire (`mot-suppression`).
 - Dans la leçon retenue : ôté du texte ; la leçon complète de ses témoins
   devient une variante de la même entrée, « rex ] rex rex A, dux B ».
 

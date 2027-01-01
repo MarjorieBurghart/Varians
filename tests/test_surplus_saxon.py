@@ -41,10 +41,11 @@ def render(tmp_path):
     # Dans une leçon non retenue : son texte, sans seconde entrée.
     (IN_READING, r"peccatum \edtext{}{\lemma{peccatum}\Afootnote{peccatum \textit{add.} \textit{B}}}et."),
     # Hors d'un apparat : une entrée, et pas d'espace devant la virgule.
-    (ALONE, r"trois\edtext{}{\lemma{trois}\Afootnote{quatre \textit{add.} \textit{A}, \textit{delevi}}}, cinq."),
-    ('<p><surplus>Tunc</surplus> hodie.</p>', r"\lemma{hodie}\Afootnote{tunc \textit{praem.} \textit{A}, \textit{delevi}}"),
+    (ALONE, r"trois\edtext{}{\lemma{trois}\Afootnote{quatre \textit{delevi}}}, cinq."),
+    ('<p><surplus>Tunc</surplus> hodie.</p>', r"\lemma{hodie}\Afootnote{tunc \textit{delevi}}"),
     # Dans la leçon retenue : ses témoins deviennent une variante de la même entrée.
     (IN_LEMMA, r"dixit \edtext{rex}{\lemma{rex}\Afootnote{rex rex \textit{A}, dux \textit{B}}}."),
+    (IN_LEMMA.replace(' wit="#A"', ""), r"\lemma{rex}\Afootnote{rex rex \textit{delevi}, dux \textit{B}}"),
     # Une leçon égale au texte établi n'est plus une variante.
     (IN_LEMMA.replace("dux", "rex"), r"\edtext{rex}{\lemma{rex}\Afootnote{rex rex \textit{A}}}."),
     ('<p>dixit <app><lem wit="#A"><surplus>rex</surplus></lem><rdg wit="#B"/></app> hic.</p>',
@@ -62,19 +63,21 @@ def test_latex(render, body, expected):
     assert "\\sout" not in text
 
 
-def test_without_a_base_witness_no_siglum_is_invented(render):
-    assert r"\Afootnote{quatre \textit{delevi}}" in render("edition-latex.xsl", ALONE, "aucun")
+@pytest.mark.parametrize("witness", ["", "B", "aucun"])
+def test_no_siglum_is_invented(render, witness):
+    """Hors d'un apparat, rien ne dit quels témoins portent le mot."""
+    assert r"\Afootnote{quatre \textit{delevi}}" in render("edition-latex.xsl", ALONE, witness)
 
 
 def test_indesign(render):
     text = render("edition-idml.xsl", ALONE)
-    assert r'lemme="trois" tex="quatre \textit{add.} \textit{A}, \textit{delevi}"' in text
+    assert r'lemme="trois" tex="quatre \textit{delevi}"' in text
     assert '<t s="">unus trois</t>' in text
 
 
 @pytest.mark.parametrize("body, established, entry", [
     (IN_READING, "Christus odit peccatum [1] et.", "peccatum add. B"),
-    (ALONE, "unus trois[1], cinq.", "quatre add. A, delevi"),
+    (ALONE, "unus trois[1], cinq.", "quatre delevi"),
     (IN_LEMMA, "dixit rex[1].", "rex ] rex rex A ; dux B"),
 ])
 def test_html_and_word(render, body, established, entry):

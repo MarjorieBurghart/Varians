@@ -29,7 +29,8 @@
     en est le texte, sans plus. Dans la leçon retenue, il quitte le texte
     établi : la leçon complète de ses témoins devient une variante. Hors
     d'un apparat, il quitte le texte et donne une entrée (f:apparat-surplus),
-    « trois ] quatre add. A, delevi », au sigle du témoin choisi.
+    « trois ] quatre delevi », sans sigle : rien ne dit quels témoins le
+    portent. De même une leçon retenue sans @wit.
 
   Les deux feuilles mettent en forme ce que donne f:apparat (une map) :
   retenue (la leçon retenue, ou rien), lemme (montrer « leçon ] »),
@@ -275,8 +276,7 @@
          une leçon égale à ce texte n'est plus une variante. -->
     <xsl:variable name="complete" as="map(*)?">
       <xsl:if test="exists($surplus)">
-        <xsl:variable name="sigles" select="if (exists(f:wit($retenue))) then f:sigles($retenue)
-          else if ($f:temoin != '' and not($autres ! f:wit(.) = $f:temoin)) then f:sigle($f:temoin) else ''"/>
+        <xsl:variable name="sigles" select="if (exists(f:wit($retenue))) then f:sigles($retenue) else ''"/>
         <xsl:sequence select="map {'lecon': $retenue, 'genre': if ($ajouts and $sigles != '') then 'add' else 'lecon',
           'sigles': $sigles, 'suppression': $sigles = ''}"/>
       </xsl:if>
@@ -293,18 +293,16 @@
           'sigles': f:sigles(.),
           'suppression': false() } } }"/>
   </xsl:function>
-  <!-- L'entrée d'un <surplus> hors de tout apparat : une addition du témoin
-       choisi, ou, sans témoin, « quatre delevi ». -->
+  <!-- L'entrée d'un <surplus> hors de tout apparat : « quatre delevi ». -->
   <xsl:function name="f:apparat-surplus" as="map(*)">
     <xsl:param name="s" as="element(tei:surplus)"/>
-    <xsl:variable name="sigles" select="if ($f:temoin = '') then '' else f:sigle($f:temoin)"/>
     <xsl:sequence select="map {
       'retenue': (),
       'lemme': false(),
       'variantes': [ map {
           'lecon': $s,
-          'genre': if ($sigles = '') then 'lecon' else 'add',
-          'sigles': $sigles,
+          'genre': 'lecon',
+          'sigles': '',
           'suppression': true() } ] }"/>
   </xsl:function>
 
