@@ -204,6 +204,8 @@ GROUPS = (
                help="L'addition prend pour lemme le mot qui la précède : inquit ] mecum add. B"),
         Option("mot-addition-avant", "text", "praem.", "Mot pour une addition en tête de paragraphe",
                help="Aucun mot ne la précède : elle prend pour lemme le mot qui la suit."),
+        Option("mot-suppression", "text", "delevi", "Mot pour un passage que l'édition supprime",
+               help="Un passage balisé comme superflu quitte le texte : trois ] quatre add. A, delevi"),
         Option("separateur-variantes", "text", ",", "Entre deux variantes d'un même lieu"),
         Option("numero-ligne-unique", "bool", "true", "Ne pas répéter le numéro d'une même ligne"),
         Option("separateur-entrees", "text", "", "Signe entre deux entrées d'une même ligne",

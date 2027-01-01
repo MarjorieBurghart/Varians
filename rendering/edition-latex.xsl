@@ -109,6 +109,7 @@
   <xsl:param name="mot-omission" as="xs:string" select="'om.'"/>
   <xsl:param name="mot-addition" as="xs:string" select="'add.'"/>
   <xsl:param name="mot-addition-avant" as="xs:string" select="'praem.'"/>
+  <xsl:param name="mot-suppression" as="xs:string" select="'delevi'"/>
   <xsl:param name="separateur-lemme" as="xs:string" select="'crochet'"/>
   <xsl:param name="separateur-variantes" as="xs:string" select="','"/>
   <xsl:param name="separateur-entrees" as="xs:string" select="''"/>
@@ -284,7 +285,16 @@
     <xsl:if test="$apparat"> \textit{sic}</xsl:if>
   </xsl:template>
   <xsl:template match="tei:supplied" mode="tex">{[}<xsl:apply-templates mode="tex"/>{]}</xsl:template>
-  <xsl:template match="tei:del | tei:surplus" mode="tex">
+  <!-- <surplus> : voir apparat-commun.xsl. « montrer » : la leçon retenue, quand
+       elle est imprimée en entier, comme variante. -->
+  <xsl:template match="tei:surplus" mode="tex">
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:if test="not(f:retire(.)) or f:lecon-de(.) is $montrer"><xsl:apply-templates mode="tex"/></xsl:if>
+  </xsl:template>
+  <xsl:template match="tei:surplus" mode="mot">
+    <xsl:if test="not(f:retire(.))"><xsl:apply-templates mode="mot"/></xsl:if>
+  </xsl:template>
+  <xsl:template match="tei:del" mode="tex">
     <xsl:variable name="contenu"><xsl:apply-templates mode="tex"/></xsl:variable>
     <xsl:value-of select="f:habiller(string($contenu), 'rature')"/>
   </xsl:template>
@@ -349,11 +359,11 @@
     <xsl:sequence select="normalize-space($texte)"/>
   </xsl:function>
   <!-- « variante sigles, variante sigles » ; $add : le mot d'une addition. -->
-  <xsl:function name="f:tex-entree" as="xs:string">
-    <xsl:param name="a" as="element(tei:app)"/>
+  <xsl:function name="f:tex-variantes" as="xs:string">
+    <xsl:param name="apparat" as="map(*)"/>
     <xsl:param name="add" as="xs:string"/>
     <xsl:variable name="variantes" as="xs:string*">
-      <xsl:for-each select="f:apparat($a)?variantes?*">
+      <xsl:for-each select="$apparat?variantes?*">
         <xsl:variable name="lecon">
           <xsl:choose>
             <xsl:when test="?genre = 'om'">
@@ -363,14 +373,21 @@
             <xsl:otherwise>
               <xsl:apply-templates select="?lecon/node()" mode="tex">
                 <xsl:with-param name="apparat" tunnel="yes" select="true()"/>
+                <xsl:with-param name="montrer" tunnel="yes" select="?lecon"/>
               </xsl:apply-templates>
               <xsl:if test="?genre = 'add'"><xsl:text> </xsl:text><xsl:value-of select="f:it(f:tex($add))"/></xsl:if>
             </xsl:otherwise>
           </xsl:choose>
         </xsl:variable>
-        <xsl:sequence select="normalize-space($lecon) || ' ' || f:tex-sigles(?sigles)"/>
+        <xsl:sequence select="normalize-space($lecon) || (if (?sigles = '') then '' else ' ' || f:tex-sigles(?sigles))
+          || (if (?suppression and $mot-suppression != '') then (if (?sigles = '') then ' ' else ', ') || f:it(f:tex($mot-suppression)) else '')"/>
       </xsl:for-each>
     </xsl:variable>
+    <xsl:sequence select="string-join($variantes, f:tex($separateur-variantes) || ' ')"/>
+  </xsl:function>
+  <xsl:function name="f:tex-entree" as="xs:string">
+    <xsl:param name="a" as="element(tei:app)"/>
+    <xsl:param name="add" as="xs:string"/>
     <!-- Une note de l'apparat entier (<app><note>, <witDetail>). -->
     <xsl:variable name="remarques" as="xs:string*">
       <xsl:for-each select="$a/(tei:note[not(@type = 'altLem')] | tei:witDetail)">
@@ -378,7 +395,7 @@
         <xsl:sequence select="' (' || f:it(normalize-space($note)) || ')'"/>
       </xsl:for-each>
     </xsl:variable>
-    <xsl:variable name="entree" select="string-join($variantes, f:tex($separateur-variantes) || ' ') || string-join($remarques, '')"/>
+    <xsl:variable name="entree" select="f:tex-variantes(f:apparat($a), $add) || string-join($remarques, '')"/>
     <!-- reledmac prend « plus » et « minus » en tête de note pour des mots de TeX. -->
     <xsl:sequence select="(if (matches($entree, '^(plus|minus)')) then '{}' else '') || $entree"/>
   </xsl:function>
@@ -429,7 +446,7 @@
   <!-- ===== Passe 1 : mode « plat » ===== -->
   <xsl:template match="text()" mode="plat">
     <xsl:param name="styles" tunnel="yes" as="xs:string*" select="()"/>
-    <xsl:variable name="net" select="f:texte-net(.)"/>
+    <xsl:variable name="net" select="f:texte-etabli(.)"/>
     <xsl:if test="$net != ''"><f:t s="{$styles}" m="{f:casse(., $net)}"><xsl:value-of select="$net"/></f:t></xsl:if>
   </xsl:template>
   <xsl:template name="f:mot-ajoute">
@@ -442,7 +459,22 @@
     <xsl:param name="styles" tunnel="yes" as="xs:string*" select="()"/>
     <xsl:apply-templates mode="plat"><xsl:with-param name="styles" tunnel="yes" select="distinct-values(($styles, f:styles(.)))"/></xsl:apply-templates>
   </xsl:template>
-  <xsl:template match="tei:del | tei:surplus" mode="plat">
+  <!-- Ôté du texte ; les folios qu'il contient restent. -->
+  <xsl:template match="tei:surplus" mode="plat">
+    <xsl:choose>
+      <xsl:when test="not(f:retire(.))"><xsl:apply-templates mode="plat"/></xsl:when>
+      <xsl:otherwise>
+        <xsl:if test="f:retire-seul(.)">
+          <xsl:variable name="a" select="f:apparat-surplus(.)"/>
+          <f:d n="{generate-id()}"/>
+          <f:f n="{generate-id()}" etage="A" croise="false" addition="true" lemme=""
+               entree="{f:tex-variantes($a, $mot-addition)}" avant="{f:tex-variantes($a, $mot-addition-avant)}"/>
+        </xsl:if>
+        <xsl:apply-templates select=".//tei:pb" mode="plat"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="tei:del" mode="plat">
     <xsl:param name="styles" tunnel="yes" as="xs:string*" select="()"/>
     <xsl:apply-templates mode="plat"><xsl:with-param name="styles" tunnel="yes" select="distinct-values(($styles, 'rature'))"/></xsl:apply-templates>
   </xsl:template>
@@ -1110,7 +1142,7 @@
       <xsl:value-of select="if ($f:langue-latex != '') then f:declarer-langue('setmainlanguage', $f:code-langue) else '\setmainlanguage{english}&#10;'"/>
       <xsl:if test="$f:langue-des-notes != ''"><xsl:value-of select="f:declarer-langue('setotherlanguage', $langue-notes)"/></xsl:if>
     </xsl:if>
-    <xsl:if test="exists(//tei:text//(tei:del | tei:surplus | tei:hi[f:styles(.) = 'soul']))">\usepackage[normalem]{ulem}&#10;</xsl:if>
+    <xsl:if test="exists(//tei:text//(tei:del | tei:hi[f:styles(.) = 'soul']))">\usepackage[normalem]{ulem}&#10;</xsl:if>
     <xsl:text>\usepackage{setspace,needspace,alphalph,perpage}&#10;</xsl:text>
     <xsl:value-of select="'\setstretch{' || $interligne || '}&#10;'"/>
     <xsl:if test="exists($f:index)">

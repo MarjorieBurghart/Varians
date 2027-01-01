@@ -24,10 +24,17 @@
     « éd. », dans la langue demandée (Varians 0.9.3.4).
   - Folios d'une leçon non retenue (Varians 0.9.3.4) : ceux du témoin
     choisi sont gardés (f:folios-ecartes).
+  - <surplus>, texte que l'éditeur juge superflu : jamais barré (le lecteur
+    croirait à une cancellation du scribe). Dans une leçon non retenue, il
+    en est le texte, sans plus. Dans la leçon retenue, il quitte le texte
+    établi : la leçon complète de ses témoins devient une variante. Hors
+    d'un apparat, il quitte le texte et donne une entrée (f:apparat-surplus),
+    « trois ] quatre add. A, delevi », au sigle du témoin choisi.
 
   Les deux feuilles mettent en forme ce que donne f:apparat (une map) :
   retenue (la leçon retenue, ou rien), lemme (montrer « leçon ] »),
-  variantes (un tableau de maps : lecon, genre om|lacune|add|lecon, sigles).
+  variantes (un tableau de maps : lecon, genre om|lacune|add|lecon, sigles,
+  suppression : ajouter « delevi »).
 
   Textes (Varians 0.9.3.1) : f:libelle lit la clé dans le catalogue i18n de
   Varians de la langue demandée (paramètres langue et catalogues, que
@@ -110,6 +117,7 @@
   <!-- Mots de l'apparat. -->
   <xsl:variable name="f:om" select="'om.'"/>
   <xsl:variable name="f:add" select="'add.'"/>
+  <xsl:variable name="f:delevi" select="'delevi'"/>
   <xsl:variable name="f:lacuna-incipit" select="'lacuna incipit'"/>
   <xsl:variable name="f:lacuna-desinit" select="'lacuna desinit'"/>
   <xsl:variable name="f:non-disponible" select="f:libelle('publication.not_available')"/>
@@ -167,11 +175,44 @@
   </xsl:function>
 
   <!-- Le nœud est-il dans le texte établi (dans la leçon retenue de chaque
-       apparat qui l'englobe) ? -->
+       apparat qui l'englobe, et pas dans un <surplus>) ? -->
   <xsl:function name="f:dans-texte-etabli" as="xs:boolean">
     <xsl:param name="n" as="node()"/>
-    <xsl:sequence select="every $r in $n/ancestor-or-self::*[self::tei:lem or self::tei:rdg][ancestor::tei:app]
-                          satisfies ($r is f:choix($r/ancestor::tei:app[1]))"/>
+    <xsl:sequence select="empty($n/ancestor::tei:surplus) and (
+                          every $r in $n/ancestor-or-self::*[self::tei:lem or self::tei:rdg][ancestor::tei:app]
+                          satisfies ($r is f:choix($r/ancestor::tei:app[1])))"/>
+  </xsl:function>
+
+  <!-- La leçon la plus proche qui contient le nœud. -->
+  <xsl:function name="f:lecon-de" as="element()?">
+    <xsl:param name="n" as="node()"/>
+    <xsl:sequence select="$n/ancestor::*[self::tei:lem or self::tei:rdg][ancestor::tei:app][1]"/>
+  </xsl:function>
+  <!-- Un <surplus> ôté du texte : hors d'un apparat, ou dans la leçon retenue
+       du sien. Dans une note, une référence, un autre <surplus> ou la forme
+       écartée d'un <choice>, ce n'est que du texte. -->
+  <xsl:function name="f:retire" as="xs:boolean">
+    <xsl:param name="n" as="node()?"/>
+    <xsl:variable name="lecon" select="$n/self::tei:surplus/f:lecon-de(.)"/>
+    <xsl:sequence select="exists($n/self::tei:surplus)
+      and empty($n/(ancestor::tei:note | ancestor::tei:ref | ancestor::tei:bibl | ancestor::tei:figDesc | ancestor::tei:surplus))
+      and (every $c in $n/ancestor::tei:choice satisfies
+           exists($n/ancestor::* intersect $c/(tei:corr, tei:reg, tei:expan, tei:sic, tei:orig, tei:abbr, *[1])[1]))
+      and (empty($lecon) or $lecon is f:choix($lecon/ancestor::tei:app[1]))"/>
+  </xsl:function>
+  <!-- Hors de tout apparat : il donne sa propre entrée. -->
+  <xsl:function name="f:retire-seul" as="xs:boolean">
+    <xsl:param name="n" as="node()?"/>
+    <xsl:sequence select="f:retire($n) and empty(f:lecon-de($n))"/>
+  </xsl:function>
+  <!-- Le texte du texte établi : sans l'espace qui précédait un <surplus>
+       ôté, devant une ponctuation, une autre espace ou la fin. -->
+  <xsl:function name="f:texte-etabli" as="xs:string">
+    <xsl:param name="t" as="text()"/>
+    <xsl:variable name="suivant" select="$t/following-sibling::node()[1]"/>
+    <xsl:variable name="apres" select="$suivant/following-sibling::node()[1]"/>
+    <xsl:sequence select="if (f:retire($suivant) and (empty($apres) or ($apres instance of text() and matches($apres, '^[\s,.;:!?)\]]'))))
+      then replace(f:texte-net($t), '\s+$', '') else f:texte-net($t)"/>
   </xsl:function>
 
   <xsl:function name="f:sigles" as="xs:string">
@@ -187,6 +228,13 @@
     <xsl:param name="lecon" as="element()?"/>
     <xsl:variable name="notes" select="$lecon/descendant::tei:note"/>
     <xsl:sequence select="normalize-space(string-join($lecon/descendant::text()[empty(ancestor::tei:note intersect $notes)], ''))"/>
+  </xsl:function>
+
+  <!-- Le même, sans les <surplus> ôtés du texte. -->
+  <xsl:function name="f:texte-retenu" as="xs:string">
+    <xsl:param name="lecon" as="element()"/>
+    <xsl:variable name="hors" select="$lecon/descendant::tei:note | $lecon/descendant::tei:surplus[f:retire(.)]"/>
+    <xsl:sequence select="normalize-space(string-join($lecon/descendant::text()[empty(ancestor::* intersect $hors)], ''))"/>
   </xsl:function>
 
   <!-- Une omission : ni texte, ni lacune, ni rien qui ait valeur de leçon. -->
@@ -217,15 +265,47 @@
   <xsl:function name="f:apparat" as="map(*)">
     <xsl:param name="a" as="element(tei:app)"/>
     <xsl:variable name="retenue" select="f:choix($a)"/>
-    <xsl:variable name="ajouts" select="exists($retenue) and f:omission($retenue)"/>
+    <xsl:variable name="surplus" select="$retenue/descendant::tei:surplus[f:lecon-de(.) is $retenue][f:retire(.)]"/>
+    <xsl:variable name="signes" select="$retenue/descendant::*[self::tei:gap or self::tei:space or self::tei:app or self::tei:graphic
+      or self::tei:lacunaStart or self::tei:lacunaEnd][empty(ancestor::tei:surplus intersect $surplus)]"/>
+    <xsl:variable name="ajouts" select="exists($retenue) and (f:omission($retenue)
+      or (exists($surplus) and empty($signes) and f:texte-retenu($retenue) = ''))"/>
+    <xsl:variable name="autres" select="f:lecons($a)[not(. is $retenue)]"/>
+    <!-- Les témoins de la leçon retenue portent plus que le texte établi ;
+         une leçon égale à ce texte n'est plus une variante. -->
+    <xsl:variable name="complete" as="map(*)?">
+      <xsl:if test="exists($surplus)">
+        <xsl:variable name="sigles" select="if (exists(f:wit($retenue))) then f:sigles($retenue)
+          else if ($f:temoin != '' and not($autres ! f:wit(.) = $f:temoin)) then f:sigle($f:temoin) else ''"/>
+        <xsl:sequence select="map {'lecon': $retenue, 'genre': if ($ajouts and $sigles != '') then 'add' else 'lecon',
+          'sigles': $sigles, 'suppression': $sigles = ''}"/>
+      </xsl:if>
+    </xsl:variable>
+    <xsl:variable name="variantes" select="if (empty($surplus) or exists($signes)) then $autres
+      else $autres[exists(descendant::*[not(self::tei:hi)]) or f:texte(.) != f:texte-retenu($retenue)]"/>
     <xsl:sequence select="map {
       'retenue': $retenue,
       'lemme': not($ajouts),
-      'variantes': array { f:lecons($a)[not(. is $retenue)] ! map {
+      'variantes': array { $complete, $variantes ! map {
           'lecon': .,
           'genre': if (f:omission(.)) then 'om' else if (f:lacune(.)) then 'lacune'
                    else if ($ajouts) then 'add' else 'lecon',
-          'sigles': f:sigles(.) } } }"/>
+          'sigles': f:sigles(.),
+          'suppression': false() } } }"/>
+  </xsl:function>
+  <!-- L'entrée d'un <surplus> hors de tout apparat : une addition du témoin
+       choisi, ou, sans témoin, « quatre delevi ». -->
+  <xsl:function name="f:apparat-surplus" as="map(*)">
+    <xsl:param name="s" as="element(tei:surplus)"/>
+    <xsl:variable name="sigles" select="if ($f:temoin = '') then '' else f:sigle($f:temoin)"/>
+    <xsl:sequence select="map {
+      'retenue': (),
+      'lemme': false(),
+      'variantes': [ map {
+          'lecon': $s,
+          'genre': if ($sigles = '') then 'lecon' else 'add',
+          'sigles': $sigles,
+          'suppression': true() } ] }"/>
   </xsl:function>
 
   <!-- Un <pb> à montrer : du témoin choisi, ou sans @edRef ; tous avec « aucun ». -->

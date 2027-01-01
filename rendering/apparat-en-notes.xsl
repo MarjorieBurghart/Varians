@@ -59,7 +59,26 @@
 
   <!-- Le texte établi. -->
   <xsl:template match="tei:text//text()">
-    <xsl:value-of select="f:texte-net(.)"/>
+    <xsl:value-of select="f:texte-etabli(.)"/>
+  </xsl:template>
+
+  <!-- <surplus> : voir apparat-commun.xsl. Ses folios restent. -->
+  <xsl:template match="tei:text//tei:surplus">
+    <xsl:choose>
+      <xsl:when test="f:retire(.)">
+        <xsl:if test="f:retire-seul(.)">
+          <note place="foot" type="apparatus">
+            <xsl:call-template name="entree"><xsl:with-param name="apparat" select="f:apparat-surplus(.)"/></xsl:call-template>
+          </note>
+        </xsl:if>
+        <xsl:apply-templates select=".//tei:pb"/>
+      </xsl:when>
+      <xsl:otherwise><xsl:apply-templates/></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="tei:surplus" mode="note">
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:if test="not(f:retire(.)) or f:lecon-de(.) is $montrer"><xsl:apply-templates mode="note"/></xsl:if>
   </xsl:template>
 
   <xsl:template match="tei:text//tei:app">
@@ -116,12 +135,12 @@
           <xsl:apply-templates select="?lecon//tei:note" mode="note"/>
         </xsl:when>
         <xsl:otherwise>
-          <xsl:apply-templates select="?lecon/node()" mode="note"/>
+          <xsl:apply-templates select="?lecon/node()" mode="note"><xsl:with-param name="montrer" tunnel="yes" select="?lecon"/></xsl:apply-templates>
           <xsl:if test="?genre = 'add'"><xsl:text> </xsl:text><hi rend="italic"><xsl:value-of select="$f:add"/></hi></xsl:if>
         </xsl:otherwise>
       </xsl:choose>
-      <xsl:text> </xsl:text>
-      <hi rend="italic"><xsl:value-of select="?sigles"/></hi>
+      <xsl:if test="?sigles != ''"><xsl:text> </xsl:text><hi rend="italic"><xsl:value-of select="?sigles"/></hi></xsl:if>
+      <xsl:if test="?suppression"><xsl:value-of select="if (?sigles = '') then ' ' else ', '"/><hi rend="italic"><xsl:value-of select="$f:delevi"/></hi></xsl:if>
     </xsl:for-each>
   </xsl:template>
 

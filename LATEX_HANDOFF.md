@@ -173,3 +173,21 @@ notes (18).
 
 `tests/test_latex_options.py`, `tests/test_edition_latex_saxon.py` (composition
 avec XeLaTeX s'il est installé), `tests/gui/test_gui_latex_options.py`.
+
+## `<surplus>` : jamais barré
+
+Décision de l'autrice : un texte barré se lit comme une cancellation du scribe,
+alors que `<surplus>` est un jugement de l'éditeur. Règle commune
+(`apparat-commun.xsl`), pour le LaTeX, InDesign, « Édition critique », DOCX et
+ODT ; tests : `tests/test_surplus_saxon.py`.
+
+- Dans une leçon non retenue : son texte, sans marque ni seconde entrée.
+- Hors d'un apparat : ôté du texte, avec une entrée, « trois ] quatre add. A,
+  delevi ». Le sigle est celui du témoin de base, car la TEI ne dit pas qui
+  porte le mot ; sans témoin de base, « quatre delevi ». Le mot « delevi » est
+  un réglage du formulaire (`mot-suppression`).
+- Dans la leçon retenue : ôté du texte ; la leçon complète de ses témoins
+  devient une variante de la même entrée, « rex ] rex rex A, dux B ».
+
+`tei-to-html.xsl`, qui montre l'encodage, le barre toujours. `<del>` est
+toujours barré partout : à décider avec le format TEI4Print.
