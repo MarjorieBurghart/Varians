@@ -22,8 +22,10 @@ relié à l'interface, ni ajouté à `_LOCAL_MODULE_NAMES`.
 - `tests/test_indesign_script.py` fait tourner le script sur un InDesign
   factice (`tests/indesign_factice.js`, Node ; ignoré si Node manque) : numéros
   justes, rien ne déborde, même résultat si on le relance.
-- **Pas encore vérifié dans le vrai InDesign** : le script, l'IDML à repères, et
-  les corrections faites après le premier essai (index, gras).
+- Le script marche dans le vrai InDesign (essai de l'utilisateur, sans détail
+  sur ce qui a été regardé).
+- **Pas encore confirmé dans InDesign** : les corrections de l'index (pages au
+  bout de la ligne, titre courant « Indices »).
 
 ## Ce qui manque
 
