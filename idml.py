@@ -54,7 +54,9 @@ _STYLES = {"it": ("Italique", 'FontStyle="Italic"'), "gras": ("Gras", 'FontStyle
            "sc": ("Petites capitales", 'Capitalization="SmallCaps"'),
            "sup": ("Exposant", 'Position="Superscript"'), "sub": ("Indice", 'Position="Subscript"'),
            "soul": ("Souligné", 'Underline="true"'), "rature": ("Barré", 'StrikeThru="true"'),
-           "folio": ("Folio", ""), "appel": ("Appel de note", "")}
+           "folio": ("Folio", ""), "appel": ("Appel de note", ""),
+           # ‹ › étirés à la hauteur des majuscules : des chevrons, et non de petits guillemets.
+           "chevron": ("Chevron", 'HorizontalScale="110" VerticalScale="210"')}
 
 _TOKENS = re.compile(
     r"\\text(?P<font>it|bf|sc|superscript|subscript)\{|\\(?P<line>uline|sout)\{|\\signe\{"
@@ -67,7 +69,7 @@ _WORDS = {"textbackslash": "\\", "textasciitilde": "~", "textasciicircum": "^", 
 _CHARS = {" ": " ", ",": "\u202f", "-": "\u00ad"}
 # Les chevrons ⟨ ⟩ manquent à Minion Pro et à la plupart des polices : ‹ ›.
 _GLYPHS = str.maketrans("\u27e8\u27e9", "\u2039\u203a")
-_TAGS = {"it": "i", "gras": "b", "sc": "c", "sup": "e", "sub": "n", "soul": "u", "rature": "s"}
+_TAGS = {"it": "i", "gras": "b", "sc": "c", "sup": "e", "sub": "n", "soul": "u", "rature": "s", "chevron": "g"}
 
 
 def runs(tex, styles=()):
@@ -130,8 +132,15 @@ def _range(content, styles=(), extra=""):
     return f"<CharacterStyleRange AppliedCharacterStyle={quoteattr(reference)}{attributes}{extra}>{content}</CharacterStyleRange>"
 
 
+def _split_angles(text, styles):
+    """Les morceaux de *text*, les chevrons à part, dans leur propre style."""
+    for part in re.split("([\u27e8\u27e9])", text):
+        if part:
+            yield (part.translate(_GLYPHS), ("chevron",)) if part in "\u27e8\u27e9" else (part, styles)
+
+
 def _text(text, styles=()):
-    return _range(f"<Content>{escape(text.translate(_GLYPHS))}</Content>", styles) if text else ""
+    return "".join(_range(f"<Content>{escape(part)}</Content>", own) for part, own in _split_angles(text, styles))
 
 
 def _tex(tex, styles=()):
@@ -187,11 +196,12 @@ def _marker(level, number, text=None):
 def _tagged(tex):
     """*tex* pour un repère : « ego <i>om.</i> »."""
     found = []
-    for text, styles in runs(tex):
-        text = escape(text.translate(_GLYPHS))
-        for style in dict.fromkeys(styles):
-            text = f"<{_TAGS[style]}>{text}</{_TAGS[style]}>"
-        found.append(text)
+    for run, outer in runs(tex):
+        for text, styles in _split_angles(run, outer):
+            text = escape(text)
+            for style in dict.fromkeys(styles):
+                text = f"<{_TAGS[style]}>{text}</{_TAGS[style]}>"
+            found.append(text)
     return "".join(found)
 
 
@@ -364,7 +374,8 @@ def _styles_xml(root, page, language):
            '<AlignmentCharacter type="string">.</AlignmentCharacter><Leader type="string">.</Leader>'
            f'<Position type="unit">{page.width - page.inner - page.outer:.3f}</Position></ListItem></TabList>')
     characters = "".join(
-        f'<CharacterStyle Self={quoteattr(_CHARACTER + _style_id(name))} Imported="false" Name={quoteattr(name)} {attributes}>'
+        f'<CharacterStyle Self={quoteattr(_CHARACTER + _style_id(name))} Imported="false" Name={quoteattr(name)} {attributes}'
+        + (f' BaselineShift="{-0.17 * page.size:.2f}">' if name == "Chevron" else ">") +
         '<Properties><BasedOn type="string">$ID/[No character style]</BasedOn></Properties></CharacterStyle>'
         for name, attributes in _STYLES.values())
     paragraphs = []

@@ -55,6 +55,9 @@ def test_every_reference_of_the_package_exists(package):
 def test_the_text_has_no_glyph_missing_from_common_fonts(package):
     story = package.read("Stories/Story_vartext.xml").decode("utf-8")
     assert "\u2039" in story and "\u27e8" not in story and "\u27e9" not in story
+    assert {e.getparent().get("AppliedCharacterStyle") for e in etree.fromstring(story.encode("utf-8")).iter("Content")
+            if "\u2039" in (e.text or "") or "\u203a" in (e.text or "")} == {"CharacterStyle/Chevron"}
+    assert idml._tagged(r"\ensuremath{\langle}a\ensuremath{\rangle}") == "<g>\u2039</g>a<g>\u203a</g>"
     assert all("  " not in (e.text or "") for e in etree.fromstring(story.encode("utf-8")).iter("Content"))
 
 

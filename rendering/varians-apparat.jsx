@@ -24,8 +24,8 @@
     var HORS_NUMEROTATION = { "Titre de l'édition": 1, "Auteur": 1, "Titre des sigles": 1, "Sigles": 1,
         "Index, titre": 1, "Index, niveau 1": 1, "Index, niveau 2": 1, "Index, niveau 3": 1 };
     var ETAGES = [["A", "Apparat"], ["B", "Étage des sources"]];
-    var BALISES = { i: "it", b: "gras", c: "sc", e: "sup", n: "sub", u: "soul", s: "rature" };
-    var STYLES = [["sc", "Petites capitales"], ["sup", "Exposant"], ["sub", "Indice"], ["soul", "Souligné"], ["rature", "Barré"]];
+    var BALISES = { i: "it", b: "gras", c: "sc", e: "sup", n: "sub", u: "soul", s: "rature", g: "chevron" };
+    var STYLES = [["sc", "Petites capitales"], ["sup", "Exposant"], ["sub", "Indice"], ["soul", "Souligné"], ["rature", "Barré"], ["chevron", "Chevron"]];
 
     // ---- Ce qui ne dépend pas d'InDesign ----
 
@@ -52,7 +52,7 @@
 
     /* Ajoute à sortie {texte, plages} le texte balisé « ego <i>om.</i> ». */
     function ajouterBalise(sortie, balise) {
-        var ouverts = {}, motif = /<(\/?)([ibcenus])>|&(lt|gt|amp);|[^<&]+|[<&]/g, m;
+        var ouverts = {}, motif = /<(\/?)([ibcenusg])>|&(lt|gt|amp);|[^<&]+|[<&]/g, m;
         while ((m = motif.exec(balise)) !== null) {
             if (m[2]) {
                 ouverts[BALISES[m[2]]] = (ouverts[BALISES[m[2]]] || 0) + (m[1] ? -1 : 1);
