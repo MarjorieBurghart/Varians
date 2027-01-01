@@ -3,9 +3,19 @@
 
 ``build`` reçoit le document intermédiaire de la feuille et rend l'archive :
 des pages chaînées au format voulu, des styles nommés en français que
-l'on règle dans InDesign, l'apparat et les notes en notes de bas de page
-d'InDesign, des marques d'index. Essai : la structure suit celle de fichiers
-écrits par InDesign, mais rien ici ne vérifie qu'InDesign l'ouvre.
+l'on règle dans InDesign, des marques d'index, et l'apparat de deux façons :
+
+- ``lines`` faux : chaque entrée est une note de bas de page d'InDesign, dans
+  la même série que les notes de l'éditeur ;
+- ``lines`` vrai : chaque passage annoté est entre deux repères, des notes
+  d'InDesign (objets ``<Note>``, non imprimés). Le script
+  ``rendering/varians-apparat.jsx``, lancé dans InDesign, écrit l'apparat et
+  les sources au bas des pages d'après les lignes. Un repère s'écrit
+  « v|A|12|D » au début et « v|A|12|F|lemme ] leçon <i>B</i> » à la fin (A :
+  apparat, B : sources). Seules les notes de l'éditeur sont des notes de bas
+  de page.
+
+Essai : la structure suit celle de fichiers écrits par InDesign.
 
 Les index de l'édition deviennent un seul index, car InDesign n'en a qu'un
 par document : le titre de chacun en est le premier niveau.
@@ -55,6 +65,9 @@ _FONTS = {"it": "it", "bf": "gras", "sc": "sc", "superscript": "sup", "subscript
 _WORDS = {"textbackslash": "\\", "textasciitilde": "~", "textasciicircum": "^", "allowbreak": "\u200b", "quad": "\u2003",
           "ldots": "…"}
 _CHARS = {" ": " ", ",": "\u202f", "-": "\u00ad"}
+# Les chevrons ⟨ ⟩ manquent à Minion Pro et à la plupart des polices : ‹ ›.
+_GLYPHS = str.maketrans("\u27e8\u27e9", "\u2039\u203a")
+_TAGS = {"it": "i", "gras": "b", "sc": "c", "sup": "e", "sub": "n", "soul": "u", "rature": "s"}
 
 
 def runs(tex, styles=()):
@@ -118,7 +131,7 @@ def _range(content, styles=(), extra=""):
 
 
 def _text(text, styles=()):
-    return _range(f"<Content>{escape(text)}</Content>", styles) if text else ""
+    return _range(f"<Content>{escape(text.translate(_GLYPHS))}</Content>", styles) if text else ""
 
 
 def _tex(tex, styles=()):
@@ -162,9 +175,30 @@ class _Index:
         return f'<Index Self="varindex">{topics(())}</Index>' if self.topics else ""
 
 
-def _block(block, index, separator):
+def _marker(level, number, text=None):
+    """Un repère : une note d'InDesign, invisible à l'impression."""
+    content = f"v|{level}|{number}|" + ("D" if text is None else "F|" + text)
+    return _range(
+        '<Note Collapsed="true" CreationDate="2000-01-01T00:00:00" ModificationDate="2000-01-01T00:00:00" UserName="Varians"'
+        ' AppliedDocumentUser="dDocumentUser0"><ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/$ID/[No paragraph style]">'
+        + _range(f"<Content>{escape(content)}</Content>") + "</ParagraphStyleRange></Note>")
+
+
+def _tagged(tex):
+    """*tex* pour un repère : « ego <i>om.</i> »."""
+    found = []
+    for text, styles in runs(tex):
+        text = escape(text.translate(_GLYPHS))
+        for style in dict.fromkeys(styles):
+            text = f"<{_TAGS[style]}>{text}</{_TAGS[style]}>"
+        found.append(text)
+    return "".join(found)
+
+
+def _block(block, index, separator, numbers=None):
     """Les passages d'un bloc. Les espaces : comme ``f:tex-bloc``, une seule
-    entre deux mots, aucune au bord du bloc ni avant un appel de note."""
+    entre deux mots, aucune au bord du bloc ni avant un appel de note.
+    *numbers* : {passage: numéro} s'il faut des repères ; sinon, des notes."""
     out, due, edge, called = [_tex(block.get("avant"))], False, True, False
     for child in block:
         space = " " if due and not edge else ""
@@ -177,6 +211,13 @@ def _block(block, index, separator):
                 due, edge, called = text[-1] in " \t\r\n", False, False
             else:
                 due = due or bool(text)
+        elif child.tag == "debut" and numbers is not None:
+            out += [_text(space), _marker(*numbers[child.get("n")])]
+            due, edge = False, due or edge
+        elif child.tag == "note" and numbers is not None and child.get("genre") != "editeur":
+            lemma = _tagged(child.get("lemme"))
+            out.append(_marker(*numbers[child.get("n")],
+                               (lemma + separator + " " if lemma else "") + _tagged(child.get("tex"))))
         elif child.tag == "note":
             lemma = child.get("lemme")
             body = _text("\u2002") + (_tex(lemma) + _text(separator + " ") if lemma else "") + _tex(child.get("tex"))
@@ -193,7 +234,8 @@ def _block(block, index, separator):
                 due = True
         elif child.tag == "x":
             glued = child.get("colle") == "true"
-            out.append(("" if glued else _text(space)) + _tex(child.get("tex")))
+            tex = child.get("tex")                  # LaTeX fond deux espaces en une, non InDesign
+            out.append(_tex(tex) if glued or not space else _text(space) + _tex(tex.lstrip(" ")))
             due, edge, called = due and glued, False, False
         elif child.tag == "i" and index is not None:
             out.append(index.mark(child.get("index"), child.get("tex")))
@@ -274,6 +316,9 @@ def _paragraph_styles(root, page):
             "petites-capitales": ' Capitalization="SmallCaps"'}.get(root.get("style-titres"), "")
     centre = ' Justification="CenterAlign"'
     between = float(root.get("espace-paragraphes")) * _MM
+    # Un filet court au-dessus de chaque étage.
+    rule = (f'RuleAbove="true" RuleAboveLineWeight="0.4" RuleAboveOffset="{small:g}" RuleAboveLeftIndent="0"'
+            f' RuleAboveRightIndent="{page.width - page.inner - page.outer - 72:.3f}" RuleAboveWidth="ColumnWidth"')
     headings = centre if root.get("alignement-titres") == "centre" else ' Justification="LeftAlign"'
     return [
         ("Base", "", f'FontStyle="Regular" PointSize="{size:g}" Justification="LeftJustified" Hyphenation="true"'
@@ -294,17 +339,30 @@ def _paragraph_styles(root, page):
         ("Sigles", "Base", f'LeftIndent="{size * 2:g}" FirstLineIndent="{-size * 2:g}"', None),
         ("Note", "Base", f'PointSize="{small:g}"', small * 1.2),
         *((name, "Note", "", None) for name in _NOTES.values()),
+        ("Apparat", "Note", rule, None),
+        ("Étage des sources", "Note", f'SpaceBefore="{float(root.get("espace-avant-sources")):g}" {rule}', None),
+        ("Numéro de ligne", "Base", f'PointSize="{round(size * 0.7, 1):g}" Hyphenation="false"', None),
         ("Titre courant", "Base", f'PointSize="{size * 0.9:g}" Capitalization="SmallCaps" Hyphenation="false"{centre}', None),
         ("Pagination", "Base", 'Justification="AwayFromBindingSide"', None),
         ("Index, titre", "Base", f'FontStyle="Italic" SpaceBefore="{leading:g}" KeepWithNext="2"{centre}', None),
-        ("Index, niveau 1", "Note", 'FontStyle="Bold" Justification="LeftAlign"', None),
+        ("Index, niveau 1", "Note", 'FontStyle="Bold" Justification="LeftAlign" KeepWithNext="1"', None),
         ("Index, niveau 2", "Note", f'LeftIndent="{size:g}" Justification="LeftAlign"', None),
         ("Index, niveau 3", "Note", f'LeftIndent="{size * 2:g}" Justification="LeftAlign"', None),
     ]
 
 
+def _bold(font):
+    """Le nom du gras de *font*. Le Minion Pro d'Adobe n'est pas toujours
+    livré avec « Bold » (essai dans InDesign) ; il a « Semibold »."""
+    return "Semibold" if font.casefold().startswith("minion") else "Bold"
+
+
 def _styles_xml(root, page, language):
     font = escape(root.get("police"))
+    # Les pages d'un index, au bout de la ligne après des points, comme en LaTeX.
+    tab = ('<TabList type="list"><ListItem type="record"><Alignment type="enumeration">RightAlign</Alignment>'
+           '<AlignmentCharacter type="string">.</AlignmentCharacter><Leader type="string">.</Leader>'
+           f'<Position type="unit">{page.width - page.inner - page.outer:.3f}</Position></ListItem></TabList>')
     characters = "".join(
         f'<CharacterStyle Self={quoteattr(_CHARACTER + _style_id(name))} Imported="false" Name={quoteattr(name)} {attributes}>'
         '<Properties><BasedOn type="string">$ID/[No character style]</BasedOn></Properties></CharacterStyle>'
@@ -318,8 +376,9 @@ def _styles_xml(root, page, language):
             f'<ParagraphStyle Self={quoteattr(own)} Name={quoteattr(name)} Imported="false" NextStyle={quoteattr(own)} {attributes}'
             + (f' AppliedLanguage={quoteattr("$ID/" + language)}' if not parent and language else "") + f'><Properties>{based}'
             + (f'<Leading type="unit">{leading:.3f}</Leading>' if leading else "")
-            + ("" if parent else f'<AppliedFont type="string">{font}</AppliedFont>') + "</Properties></ParagraphStyle>")
-    return (
+            + ("" if parent else f'<AppliedFont type="string">{font}</AppliedFont>')
+            + (tab if name.startswith("Index, niveau") else "") + "</Properties></ParagraphStyle>")
+    xml = (
         _HEAD + f'<idPkg:Styles {_NS}><RootCharacterStyleGroup Self="varcs">'
         f'<CharacterStyle Self="{_NO_CHARACTER}" Imported="false" Name="$ID/[No character style]"/>{characters}'
         '</RootCharacterStyleGroup><RootParagraphStyleGroup Self="varps">'
@@ -332,11 +391,13 @@ def _styles_xml(root, page, language):
         '<RootTableStyleGroup Self="vartables"><TableStyle Self="TableStyle/$ID/[No table style]" Name="$ID/[No table style]"/>'
         '</RootTableStyleGroup><RootObjectStyleGroup Self="varobjects"><ObjectStyle Self="ObjectStyle/$ID/[None]" Name="$ID/[None]"/>'
         '</RootObjectStyleGroup></idPkg:Styles>')
+    return xml.replace('FontStyle="Bold', f'FontStyle="{_bold(root.get("police"))}')
 
 
-def _preferences_xml(root, page):
+def _preferences_xml(root, page, lines):
     facing = str(page.facing).lower()
     restart = "PageRestart" if root.get("notes-par-page") == "true" else "DontRestart"
+    numbering = "LowerLetters" if lines and root.get("appels-notes") == "lettres" else "Arabic"
     levels = " ".join(f'Level{number}Style={quoteattr(_PARAGRAPH + name)}' for number, name in enumerate(
         ("Index, titre", "Index, niveau 1", "Index, niveau 2", "Index, niveau 3"), 1))
     return (
@@ -348,7 +409,8 @@ def _preferences_xml(root, page):
         f'{quoteattr(_CHARACTER + "Appel de note")} SeparatorText="&#x2002;" SpaceBetween="0" Spacer="8" RuleOn="true"'
         ' RuleLineWeight="0.4" RuleTint="100" RuleLeftIndent="0" RuleWidth="72" RuleOffset="0" ContinuingRuleOn="true"'
         ' ContinuingRuleLineWeight="0.4" ContinuingRuleTint="100" ContinuingRuleLeftIndent="0" ContinuingRuleWidth="72"'
-        ' ContinuingRuleOffset="0"><Properties><FootnoteNumberingStyle type="enumeration">Arabic</FootnoteNumberingStyle>'
+        ' ContinuingRuleOffset="0"><Properties><FootnoteNumberingStyle type="enumeration">'
+        f'{numbering}</FootnoteNumberingStyle>'
         f'<RestartNumbering type="enumeration">{restart}</RestartNumbering>'
         '<ShowPrefixSuffix type="enumeration">NoPrefixSuffix</ShowPrefixSuffix>'
         '<MarkerPositioning type="enumeration">SuperscriptMarker</MarkerPositioning></Properties></FootnoteOption>'
@@ -361,9 +423,10 @@ def _preferences_xml(root, page):
         f' Left="{page.inner:.4f}" Right="{page.outer:.4f}" ColumnDirection="Horizontal"/>'
         '<ViewPreference HorizontalMeasurementUnits="Millimeters" VerticalMeasurementUnits="Millimeters"'
         ' TypographicMeasurementUnits="Points" TextSizeMeasurementUnits="Points" StrokeMeasurementUnits="Points"/>'
-        f'<IndexOptions Title="" TitleStyle={quoteattr(_PARAGRAPH + "Index, titre")} ReplaceExistingIndex="true"'
+        # Le style des titres : le titre courant suit.
+        f'<IndexOptions Title="Indices" TitleStyle={quoteattr(_PARAGRAPH + "Titre")} ReplaceExistingIndex="true"'
         ' IncludeBookDocuments="false" IncludeHiddenEntries="false" IndexFormat="NestedFormat" IncludeSectionHeadings="false"'
-        f' IncludeEmptyIndexSections="false" {levels} PageNumberStyle="{_NO_CHARACTER}" FollowingTopicSeparator=", "'
+        f' IncludeEmptyIndexSections="false" {levels} PageNumberStyle="{_NO_CHARACTER}" FollowingTopicSeparator="^t"'
         ' BetweenEntriesSeparator="; " PageRangeSeparator="^=" BetweenPageNumbersSeparator=", "'
         ' BeforeCrossReferenceSeparator=". " EntryEndSeparator=""/></idPkg:Preferences>')
 
@@ -386,7 +449,7 @@ def _fonts_xml(font):
         f'<Font Self={quoteattr(f"varfontFontn{font} {face}")} FontFamily={quoteattr(font)} Name={quoteattr(f"{font} {face}")}'
         f' PostScriptName="$ID/" Status="Installed" FontStyleName="{face}" FontType="Unknown" WritingScript="0" FullName=""'
         ' FullNameNative="" FontStyleNameNative="" PlatformName="$ID/" Version=""/>'
-        for face in ("Regular", "Italic", "Bold", "Bold Italic"))
+        for face in ("Regular", "Italic", _bold(font), _bold(font) + " Italic"))
     return _HEAD + f'<idPkg:Fonts {_NS}><FontFamily Self="varfont" Name={quoteattr(font)}>{faces}</FontFamily></idPkg:Fonts>'
 
 
@@ -461,9 +524,20 @@ def _spreads(page, count, first):
     return found
 
 
-def build(document: bytes, pages: int = 0) -> bytes:
+def _label(root):
+    """Les réglages que lit varians-apparat.jsx."""
+    settings = {"numerotation": "numerotation-lignes", "pas": "pas-lignes", "premier": "premier-numero-ligne",
+                "marge": "marge-lignes", "unique": "numero-ligne-unique", "gras": "numeros-gras",
+                "separateur": "separateur-entrees", "ecart": "espace-avant-apparat"}
+    value = "\n".join(f"{key}={root.get(name)}" for key, name in settings.items())
+    return ("<Properties><Label><KeyValuePair Key=\"varians\" Value="
+            + quoteattr(value) + "/></Label></Properties>")
+
+
+def build(document: bytes, pages: int = 0, lines: bool = False) -> bytes:
     """L'archive IDML du document intermédiaire *document*. *pages* : leur
-    nombre, s'il est connu (sinon, une estimation)."""
+    nombre, s'il est connu (sinon, une estimation). *lines* : des repères
+    pour l'apparat par numéros de ligne, au lieu de notes de bas de page."""
     root = etree.fromstring(document)
     page = _Page(root)
     titles = {index.get("nom"): index.get("titre") for index in root.iter("index")}
@@ -475,11 +549,16 @@ def build(document: bytes, pages: int = 0) -> bytes:
         paragraphs += [("Sigles", _text(e.get("sigle"), ("it",)) + _text("\u2003" + (e.text or "")))
                        for e in witnesses.iter("temoin")]
     blocks = list(root.iter("bloc"))
+    numbers = {}
+    if lines:
+        for note in root.iter("note"):
+            if note.get("n"):
+                numbers.setdefault(note.get("n"), ("A" if note.get("genre") == "apparat" else "B", len(numbers) + 1))
     for rank, block in enumerate(blocks):
         style = _BLOCKS[block.get("type")]
         if style == "Vers" and (rank + 1 == len(blocks) or blocks[rank + 1].get("groupe") != block.get("groupe")):
             style = "Vers, fin de strophe"
-        paragraphs.append((style, _block(block, index, root.get("separateur-lemme"))))
+        paragraphs.append((style, _block(block, index, root.get("separateur-lemme"), numbers if lines else None)))
     content = "".join(_paragraph(style, xml, rank + 1 == len(paragraphs)) for rank, (style, xml) in enumerate(paragraphs))
 
     title = root.get("titre")
@@ -497,7 +576,7 @@ def build(document: bytes, pages: int = 0) -> bytes:
     design = (
         _HEAD + '<?aid style="50" type="document" readerVersion="6.0" featureSet="257" product="8.0(370)" ?>\n'
         f'<Document {_NS} Self="d" StoryList="{" ".join(name for name, _xml in stories)}" Name={quoteattr(title)}'
-        ' ZeroPoint="0 0" ActiveLayer="varlayer">' + (_language_xml(language) if language else "")
+        ' ZeroPoint="0 0" ActiveLayer="varlayer">' + (_label(root) if lines else "") + (_language_xml(language) if language else "")
         + '<idPkg:Graphic src="Resources/Graphic.xml"/><idPkg:Fonts src="Resources/Fonts.xml"/>'
         '<idPkg:Styles src="Resources/Styles.xml"/><idPkg:Preferences src="Resources/Preferences.xml"/>'
         f'{variable}<Layer Self="varlayer" Name="Texte" Visible="true" Locked="false" IgnoreWrap="false" ShowGuides="true"'
@@ -507,11 +586,12 @@ def build(document: bytes, pages: int = 0) -> bytes:
         + f'<Section Self="varsection" Length="{count}" Name="" ContinueNumbering="false" IncludeSectionPrefix="false"'
         f' PageNumberStart="{first}" Marker="" PageStart="varp0" SectionPrefix=""><Properties>'
         '<PageNumberStyle type="enumeration">Arabic</PageNumberStyle></Properties></Section>'
-        + (index.xml() if index else "") + '<idPkg:BackingStory src="XML/BackingStory.xml"/>'
+        + ('<DocumentUser Self="dDocumentUser0" UserName="Varians"/>' if lines else "") + (index.xml() if index else "")
+        + '<idPkg:BackingStory src="XML/BackingStory.xml"/>'
         + "".join(f'<idPkg:Story src="Stories/Story_{name}.xml"/>' for name, _xml in stories) + "</Document>")
     parts = [("designmap.xml", design), ("META-INF/container.xml", _CONTAINER), ("Resources/Graphic.xml", _GRAPHIC),
              ("Resources/Fonts.xml", _fonts_xml(root.get("police"))), ("Resources/Styles.xml", _styles_xml(root, page, language)),
-             ("Resources/Preferences.xml", _preferences_xml(root, page)), ("XML/BackingStory.xml", _BACKING),
+             ("Resources/Preferences.xml", _preferences_xml(root, page, lines)), ("XML/BackingStory.xml", _BACKING),
              ("MasterSpreads/MasterSpread_varmaster.xml", master),
              *((f"Spreads/Spread_{name}.xml", xml) for name, xml in spreads),
              *((f"Stories/Story_{name}.xml", _story(name, xml)) for name, xml in stories)]

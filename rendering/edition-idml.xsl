@@ -5,8 +5,9 @@
 
   Cette feuille importe edition-latex.xsl et s'arrête avant sa passe 3 : même
   texte établi, mêmes conventions d'apparat, mêmes index, mêmes paramètres.
-  Seule l'écriture change. InDesign ne sait pas renvoyer à une ligne : une
-  entrée de l'apparat est une note de bas de page, appelée après le passage.
+  Seule l'écriture change. InDesign ne sait pas renvoyer à une ligne : idml.py
+  met au début (debut) et à la fin (note) d'un passage annoté des repères que
+  lit varians-apparat.jsx, ou fait de chaque entrée une note de bas de page.
 
   Les textes en attributs (@tex, @lemme, @entree) gardent les quelques
   commandes LaTeX de edition-latex.xsl ; idml.py les lit.
@@ -39,6 +40,10 @@
       style-titres="{$style-titres}" taille-titres="{$taille-titres}" alignement-titres="{$alignement-titres}"
       espace-avant-titres="{$espace-avant-titres}" espace-apres-titres="{$espace-apres-titres}"
       espace-paragraphes="{$espace-paragraphes}" taille-titre="{$taille-titre}"
+      numerotation-lignes="{$numerotation-lignes}" pas-lignes="{$pas-lignes}" premier-numero-ligne="{$premier-numero-ligne}"
+      marge-lignes="{$marge-lignes}" numero-ligne-unique="{$numero-ligne-unique}" numeros-gras="{$numeros-gras}"
+      separateur-entrees="{$separateur-entrees}" espace-avant-apparat="{$espace-avant-apparat}"
+      espace-avant-sources="{$espace-avant-sources}" appels-notes="{$appels-notes}"
       separateur-lemme="{(map {'crochet': '&#xA0;]', 'deux-points': ':', 'aucun': ''}($separateur-lemme), '&#xA0;' || $separateur-lemme)[1]}">
       <xsl:if test="$imprimer-titre and $f:titre != ''">
         <titre><xsl:value-of select="if ($style-titre = 'capitales') then upper-case($f:titre) else $f:titre"/></titre>
@@ -71,12 +76,13 @@
   <xsl:template match="f:x" mode="idml"><x tex="{@tex}" colle="{exists(@colle)}"/></xsl:template>
   <xsl:template match="f:n" mode="idml"><note genre="editeur" tex="{@tex}"/></xsl:template>
   <xsl:template match="f:i" mode="idml"><i index="{@index}" tex="{(@tex, f:tex-index(.))[1]}"/></xsl:template>
+  <xsl:template match="f:d" mode="idml"><debut n="{@n}"/></xsl:template>
   <!-- Le mot voisin d'une addition : comme f:tex-bloc. -->
   <xsl:template match="f:f" mode="idml">
     <xsl:variable name="addition" select="@addition = 'true'"/>
     <xsl:variable name="precedent" select="if ($addition) then f:mots(string-join(preceding-sibling::f:t/@m, ''))[last()] else ()"/>
     <xsl:variable name="suivant" select="if ($addition and empty($precedent)) then f:mots(string-join(following-sibling::f:t/@m, ''))[1] else ()"/>
-    <note genre="{if (@etage = 'A') then 'apparat' else 'source'}"
+    <note genre="{if (@etage = 'A') then 'apparat' else 'source'}" n="{@n}"
           lemme="{if ($addition) then f:tex(($precedent, $suivant)[1]) else @lemme}"
           tex="{if (exists($suivant)) then @avant else @entree}"/>
   </xsl:template>

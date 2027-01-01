@@ -52,6 +52,24 @@ def test_every_reference_of_the_package_exists(package):
     assert sources == set(parts) - {"designmap.xml", "META-INF/container.xml"}
 
 
+def test_the_text_has_no_glyph_missing_from_common_fonts(package):
+    story = package.read("Stories/Story_vartext.xml").decode("utf-8")
+    assert "\u2039" in story and "\u27e8" not in story and "\u27e9" not in story
+    assert all("  " not in (e.text or "") for e in etree.fromstring(story.encode("utf-8")).iter("Content"))
+
+
+def test_what_the_first_trial_in_indesign_showed(package):
+    """Minion Pro sans « Bold » ; « 3, 17, 4 » ne séparait pas la référence de la page."""
+    styles = etree.fromstring(package.read("Resources/Styles.xml"))
+    assert {e.get("FontStyle") for e in styles.iter("CharacterStyle")} >= {"Semibold", "Semibold Italic"}
+    assert "Bold" not in {e.get("FontStyle") for e in styles.iter()}
+    options = etree.fromstring(package.read("Resources/Preferences.xml")).find(".//IndexOptions")
+    assert options.get("FollowingTopicSeparator") == "^t" and options.get("TitleStyle").endswith("/Titre")
+    levels = [e for e in styles.iter("ParagraphStyle") if e.get("Name").startswith("Index, niveau")]
+    assert len(levels) == 3 and all(e.findtext(".//Alignment") == "RightAlign" for e in levels)
+    assert idml._bold("EB Garamond") == "Bold"
+
+
 def test_an_entry_of_the_apparatus_is_a_footnote(package):
     story = etree.fromstring(package.read("Stories/Story_vartext.xml"))
     notes = ["".join(note.itertext()) for note in story.iter("Footnote")]
