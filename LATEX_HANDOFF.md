@@ -264,5 +264,4 @@ lex (?) B ». Dans le `<lem>`, la leçon de ses témoins devient une variante,
 Réglage : `mot-incertain`. Hors d'un apparat, rien n'est signalé à l'impression.
 Word et ODT ne changent pas (`$avec-incertain`) : hors périmètre, décision de
 l'autrice.
-La formule « (?) » est provisoire : l'autrice a refusé « ut vid. » et n'a pas
-encore choisi.
+Formule « (?) » choisie par l'autrice, plutôt que « ut vid. ».
