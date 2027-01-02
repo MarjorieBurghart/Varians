@@ -38,7 +38,7 @@ def plain(markup):
 
 
 CASES = [
-    (CHOICE, "res", "res", r"\textit{scripsi}, ress", "res ] scripsi ; ress"),
+    (CHOICE, "res", "res", r"\textit{correxi}, ress", "res ] correxi ; ress"),
     (f'<app><lem wit="#B">res</lem><rdg wit="#A">{CHOICE}</rdg></app>', "res", "res",
      r"ress \textit{sic pro} res \textit{A}", "res ] ress sic pro res A"),
     (f'<app><lem wit="#A">{CHOICE}</lem><rdg wit="#B">rem</rdg></app>', "res", "res",
@@ -64,10 +64,11 @@ def test_the_entry_in_every_stylesheet(render, body, text, lemma, entry, words):
 
 
 def test_the_words_are_settings(render):
-    settings = {"mot_conjecture": "conieci", "mot_faute": "pro"}
-    assert r"\Afootnote{\textit{conieci}, ress}" in render("edition-latex.xsl", CHOICE, **settings)
+    settings = {"mot_conjecture": "conieci", "mot_correction": "emendavi", "mot_faute": "pro"}
+    assert r"\Afootnote{\textit{emendavi}, ress}" in render("edition-latex.xsl", CHOICE, **settings)
+    assert r"\Afootnote{\textit{conieci}, res \textit{A B}}" in render("edition-latex.xsl", CASES[3][0], **settings)
     assert r"ress \textit{pro} res" in render("edition-latex.xsl", CASES[1][0], **settings)
-    assert r"\lemma{res}\Afootnote{ress}" in render("edition-latex.xsl", CHOICE, mot_conjecture="")
+    assert r"\lemma{res}\Afootnote{ress}" in render("edition-latex.xsl", CHOICE, mot_correction="")
 
 
 def test_an_empty_correction_is_a_deletion(render):
@@ -87,3 +88,9 @@ def test_an_undeclared_person_is_not_taken_for_the_editor(render, identifier, me
     monkeypatch.setitem(globals(), "DOCUMENT", DOCUMENT.replace(' xml:id="MB"', identifier))
     body = '<app><lem resp="#Migne">rex</lem><rdg wit="#A">res</rdg></app>'
     assert rf"\lemma{{rex}}\Afootnote{{\textit{{{mention}}}, res" in render("edition-latex.xsl", body)
+
+
+@pytest.mark.parametrize("resp, mention", [("#MB", "correxi"), ("#Migne", "Migne")])
+def test_who_made_the_correction(render, resp, mention):
+    body = f'<choice><sic>res</sic><corr resp="{resp}">rex</corr></choice>'
+    assert rf"\Afootnote{{\textit{{{mention}}}, res}}" in render("edition-latex.xsl", body)

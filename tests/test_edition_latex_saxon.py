@@ -76,7 +76,7 @@ def _app(lem, *readings, note=""):
     # reledmac prendrait « plus » en tête de note pour un mot de TeX.
     ("<p>" + _app("a", ("B", "plus")) + "</p>", r"\Afootnote{{}plus \textit{B}}"),
     # La forme écartée d'un choix est dans l'apparat ; une lacune reste signalée.
-    ("<p>x <choice><sic>eror</sic><corr>error</corr></choice> y</p>", r"x \edtext{error}{\lemma{error}\Afootnote{\textit{scripsi}, eror}} y"),
+    ("<p>x <choice><sic>eror</sic><corr>error</corr></choice> y</p>", r"x \edtext{error}{\lemma{error}\Afootnote{\textit{correxi}, eror}} y"),
     ("<p>" + _app("a", ("B", "<gap/>")) + "</p>", r"\textit{{[}lacune{]}}"),
     # Un mot coupé en fin de ligne du manuscrit reste un mot.
     ('<p><hi rend="italic">egesta<lb break="no"/>te</hi></p>', r"\textit{egestate}"),

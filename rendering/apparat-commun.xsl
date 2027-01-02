@@ -32,7 +32,7 @@
     « trois ] quatre delevi », sans sigle : rien ne dit quels témoins le
     portent. De même une leçon retenue sans @wit.
   - <sic>/<corr> d'un <choice> : une correction de l'éditeur. Hors d'un
-    apparat, une entrée (f:apparat-correction), « rex ] scripsi, res », sans
+    apparat, une entrée (f:apparat-correction), « rex ] correxi, res », sans
     sigle. Dans une leçon, pas d'entrée dans l'entrée : « ress sic pro res A ».
     Dans la leçon retenue, le texte donne <corr>, et la leçon complète de ses
     témoins devient une variante, comme pour <surplus>.
@@ -41,7 +41,8 @@
 
   Les deux feuilles mettent en forme ce que donne f:apparat (une map) :
   retenue (la leçon retenue, ou rien), lemme (montrer « leçon ] »),
-  mention (l'origine du lemme, avant les variantes : un nom, ou $f:editeur pour « scripsi »),
+  mention (l'origine du lemme, avant les variantes : un nom, ou $f:editeur pour « scripsi »,
+  ou $f:correcteur pour « correxi »),
   variantes (un tableau de maps : lecon, genre om|lacune|add|lecon, sigles,
   suppression : ajouter « delevi »).
 
@@ -128,9 +129,17 @@
   <xsl:variable name="f:add" select="'add.'"/>
   <xsl:variable name="f:delevi" select="'delevi'"/>
   <xsl:variable name="f:scripsi" select="'scripsi'"/>
+  <xsl:variable name="f:correxi" select="'correxi'"/>
   <xsl:variable name="f:sic-pro" select="'sic pro'"/>
-  <!-- La mention d'une conjecture de l'éditeur : chaque feuille a son mot. -->
+  <!-- La mention d'une conjecture de l'éditeur, et d'une de ses corrections
+       (<corr>) : chaque feuille a ses mots. -->
   <xsl:variable name="f:editeur" select="'#editeur'"/>
+  <xsl:variable name="f:correcteur" select="'#correcteur'"/>
+  <xsl:function name="f:mot-de-mention" as="xs:string">
+    <xsl:param name="mention" as="xs:string"/>
+    <xsl:sequence select="if ($mention = $f:editeur) then $f:scripsi
+                          else if ($mention = $f:correcteur) then $f:correxi else $mention"/>
+  </xsl:function>
   <xsl:variable name="f:lacuna-incipit" select="'lacuna incipit'"/>
   <xsl:variable name="f:lacuna-desinit" select="'lacuna desinit'"/>
   <xsl:variable name="f:non-disponible" select="f:libelle('publication.not_available')"/>
@@ -375,17 +384,17 @@
           'sigles': '',
           'suppression': true() } ] }"/>
   </xsl:function>
-  <!-- L'entrée d'un <sic>/<corr> hors de tout apparat : « rex ] scripsi, res »,
+  <!-- L'entrée d'un <sic>/<corr> hors de tout apparat : « rex ] correxi, res »,
        ou, si <corr> est vide, « quatre delevi ». -->
   <xsl:function name="f:apparat-correction" as="map(*)">
     <xsl:param name="c" as="element(tei:choice)"/>
     <xsl:variable name="corr" select="$c/tei:corr[1]"/>
     <xsl:variable name="ote" select="f:omission($corr)"/>
-    <xsl:variable name="mention" select="(f:mention($corr), f:mention($c))[. != ''][1]"/>
+    <xsl:variable name="mention" select="(f:mention($corr), f:mention($c))[not(. = ('', $f:editeur))][1]"/>
     <xsl:sequence select="map {
       'retenue': $corr,
       'lemme': not($ote),
-      'mention': if ($ote) then '' else ($mention, $f:editeur)[1],
+      'mention': if ($ote) then '' else ($mention, $f:correcteur)[1],
       'variantes': [ map {
           'lecon': $c/tei:sic[1],
           'genre': if (f:omission($c/tei:sic[1])) then 'om' else 'lecon',

@@ -126,7 +126,7 @@
         <xsl:otherwise><hi rend="italic"><xsl:value-of select="$f:non-disponible"/></hi></xsl:otherwise>
       </xsl:choose>
       <xsl:text> ] </xsl:text>
-      <xsl:if test="$apparat?mention != ''"><hi rend="italic"><xsl:value-of select="if ($apparat?mention = $f:editeur) then $f:scripsi else $apparat?mention"/></hi><xsl:text> ; </xsl:text></xsl:if>
+      <xsl:if test="$apparat?mention != ''"><hi rend="italic"><xsl:value-of select="f:mot-de-mention($apparat?mention)"/></hi><xsl:text> ; </xsl:text></xsl:if>
     </xsl:if>
     <xsl:for-each select="$apparat?variantes?*">
       <xsl:if test="position() gt 1"><xsl:text> ; </xsl:text></xsl:if>

@@ -522,7 +522,7 @@
       </span>
       <xsl:if test="array:size($apparat?variantes) gt 0">
         <xsl:text> ] </xsl:text>
-        <xsl:if test="$apparat?mention != ''"><i class="editeur"><xsl:value-of select="if ($apparat?mention = $f:editeur) then $f:scripsi else $apparat?mention"/></i><span class="separateur"> ; </span></xsl:if>
+        <xsl:if test="$apparat?mention != ''"><i class="editeur"><xsl:value-of select="f:mot-de-mention($apparat?mention)"/></i><span class="separateur"> ; </span></xsl:if>
       </xsl:if>
     </xsl:if>
     <xsl:for-each select="$apparat?variantes?*">

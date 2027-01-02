@@ -111,6 +111,7 @@
   <xsl:param name="mot-addition-avant" as="xs:string" select="'praem.'"/>
   <xsl:param name="mot-suppression" as="xs:string" select="'delevi'"/>
   <xsl:param name="mot-conjecture" as="xs:string" select="'scripsi'"/>
+  <xsl:param name="mot-correction" as="xs:string" select="'correxi'"/>
   <xsl:param name="mot-faute" as="xs:string" select="'sic pro'"/>
   <xsl:param name="separateur-lemme" as="xs:string" select="'crochet'"/>
   <xsl:param name="separateur-variantes" as="xs:string" select="','"/>
@@ -370,11 +371,12 @@
     </xsl:variable>
     <xsl:sequence select="normalize-space($texte)"/>
   </xsl:function>
-  <!-- « scripsi », ou le nom d'une source : l'origine du lemme, en tête des
+  <!-- « scripsi », « correxi », ou le nom d'une source : l'origine du lemme, en tête des
        variantes. -->
   <xsl:function name="f:tex-mention" as="xs:string">
     <xsl:param name="apparat" as="map(*)"/>
-    <xsl:variable name="mention" select="if ($apparat?mention = $f:editeur) then $mot-conjecture else $apparat?mention"/>
+    <xsl:variable name="mention" select="if ($apparat?mention = $f:editeur) then $mot-conjecture
+      else if ($apparat?mention = $f:correcteur) then $mot-correction else $apparat?mention"/>
     <xsl:sequence select="if ($mention = '') then '' else f:it(f:tex($mention))"/>
   </xsl:function>
   <!-- « variante sigles, variante sigles » ; $add : le mot d'une addition. -->

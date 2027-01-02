@@ -213,11 +213,11 @@ sorties sauf `tei-to-html.xsl` :
   sinon le nom de la personne. `@source` : « rex ] Migne, res A ». Le nom est le
   sigle, le titre abrégé, ou à défaut l'identifiant. Pour un `<rdg>` sans
   témoin, ce nom remplace « éd. ».
-- `<choice>` avec `<sic>` et `<corr>` hors d'un `<app>` : « rex ] scripsi, res »,
+- `<choice>` avec `<sic>` et `<corr>` hors d'un `<app>` : « rex ] correxi, res »,
   sans sigle. `<corr/>` vide : « quatre delevi ».
 - Dans un `<rdg>` : « res ] ress sic pro res A ».
 - Dans le `<lem>` : le texte donne `<corr>`, et la leçon de ses témoins devient
   une variante, « res ] ress sic pro res A, rem B ».
 - `<abbr>`/`<expan>` et `<orig>`/`<reg>` ne donnent pas d'entrée.
 
-Réglages du PDF et d'InDesign : `mot-conjecture`, `mot-faute`.
+Réglages du PDF et d'InDesign : `mot-conjecture`, `mot-correction`, `mot-faute`.

@@ -208,6 +208,8 @@ GROUPS = (
                help="Un passage balisé comme superflu quitte le texte : trois ] quatre delevi"),
         Option("mot-conjecture", "text", "scripsi", "Mot pour une conjecture de l'éditeur",
                help="Une leçon que l'édition attribue à l'éditeur : rex ] scripsi, res A B. Vide : aucun mot."),
+        Option("mot-correction", "text", "correxi", "Mot pour une correction de l'éditeur",
+               help="Une faute corrigée dans le texte : rex ] correxi, res. Vide : aucun mot."),
         Option("mot-faute", "text", "sic pro", "Mots pour une faute corrigée dans une leçon",
                help="Par exemple : res ] ress sic pro res A"),
         Option("separateur-variantes", "text", ",", "Entre deux variantes d'un même lieu"),

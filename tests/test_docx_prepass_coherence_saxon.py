@@ -46,7 +46,7 @@ def test_choice_gives_its_chosen_form_only(project):
     assert result.ok, result.error
     # La correction de l'éditeur est dite en note ; le texte n'a que la forme choisie.
     note = tree.find(".//t:body//t:note", NS)
-    assert _text(note) == "ipsum ] scripsi ; ipsvm"
+    assert _text(note) == "ipsum ] correxi ; ipsvm"
     assert _text(tree.find(".//t:body", NS)).replace(_text(note), "") == "A ipsum dominus ut."
     assert tree.find(".//t:body//t:choice", NS) is None
 
