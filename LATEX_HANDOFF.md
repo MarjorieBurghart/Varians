@@ -221,3 +221,14 @@ sorties sauf `tei-to-html.xsl` :
 - `<abbr>`/`<expan>` et `<orig>`/`<reg>` ne donnent pas d'entrée.
 
 Réglages du PDF et d'InDesign : `mot-conjecture`, `mot-correction`, `mot-faute`.
+
+## `<subst>` dans une leçon
+
+Décision de l'autrice : une correction du scribe est un `<subst>` (`<del>` et
+`<add>`) dans le `<rdg>`, imprimée « rex ] lex corr. ex dux B ». Si une partie
+du mot est corrigée, les deux mots sont entiers : « regem corr. ex regis B ».
+Dans le `<lem>`, le texte donne `<add>`, et ses témoins deviennent une variante.
+Si le
+premier état est illisible (`<del><gap reason="illegible"/></del>`) : « lex e
+corr. B ». Réglages : `mot-correction-scribe`, `mot-correction-illisible`. Pas encore décidé : `<add hand>` (rien n'est
+imprimé), et `<subst>` ou `<del>` hors d'un apparat (`<del>` reste barré).

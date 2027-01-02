@@ -113,6 +113,8 @@
   <xsl:param name="mot-conjecture" as="xs:string" select="'scripsi'"/>
   <xsl:param name="mot-correction" as="xs:string" select="'correxi'"/>
   <xsl:param name="mot-faute" as="xs:string" select="'sic pro'"/>
+  <xsl:param name="mot-correction-scribe" as="xs:string" select="'corr. ex'"/>
+  <xsl:param name="mot-correction-illisible" as="xs:string" select="'e corr.'"/>
   <xsl:param name="separateur-lemme" as="xs:string" select="'crochet'"/>
   <xsl:param name="separateur-variantes" as="xs:string" select="','"/>
   <xsl:param name="separateur-entrees" as="xs:string" select="''"/>
@@ -274,8 +276,37 @@
        faux dans une note de l'éditeur ou une référence. -->
   <xsl:template match="text()" mode="tex">
     <xsl:param name="apparat" tunnel="yes" as="xs:boolean" select="false()"/>
-    <xsl:value-of select="f:tex(if ($apparat) then f:casse(., f:texte-net(.)) else f:texte-net(.))"/>
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:variable name="texte" select="if ($apparat) then f:casse(., f:texte-net(.)) else f:texte-net(.)"/>
+    <xsl:variable name="subst" select="f:subst-a-finir(., $montrer)"/>
+    <xsl:variable name="coupe" select="if ($subst) then string-length(f:lettres-de-fin(.)) else 0"/>
+    <xsl:value-of select="f:tex(substring($texte, 1, $coupe))"/>
+    <xsl:if test="$subst"><xsl:call-template name="f:tex-corr-ex"><xsl:with-param name="subst" select="$subst"/></xsl:call-template></xsl:if>
+    <xsl:value-of select="f:tex(substring($texte, $coupe + 1))"/>
   </xsl:template>
+  <!-- <subst> : voir apparat-commun.xsl. -->
+  <xsl:template match="tei:subst[f:subst-de-lecon(.)]" mode="tex">
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:apply-templates select="tei:add/node()" mode="tex"/>
+    <xsl:if test="f:corr-ex-en-ligne(., $montrer) and empty(f:fin-de-mot(.))">
+      <xsl:call-template name="f:tex-corr-ex"><xsl:with-param name="subst" select="."/></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template name="f:tex-corr-ex">
+    <xsl:param name="subst" as="element(tei:subst)"/>
+    <xsl:variable name="mot" select="if (normalize-space($mot-correction-scribe) = '') then $f:corr-ex else $mot-correction-scribe"/>
+    <xsl:choose>
+      <xsl:when test="f:illisible($subst)">
+        <xsl:value-of select="' ' || f:it(f:tex(if (normalize-space($mot-correction-illisible) = '') then $f:e-corr else $mot-correction-illisible))"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="' ' || f:it(f:tex($mot)) || ' ' || f:tex(f:casse(($subst//text())[1], f:debut-de-mot($subst)))"/>
+        <xsl:apply-templates select="$subst/tei:del/node()" mode="tex"/>
+        <xsl:value-of select="f:tex(f:casse(($subst//text())[1], f:lettres-de-fin(f:fin-de-mot($subst))))"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="tei:subst[f:subst-de-lecon(.)]" mode="mot"><xsl:apply-templates select="tei:add/node()" mode="mot"/></xsl:template>
   <xsl:template match="tei:hi | tei:emph | tei:title | tei:foreign" mode="tex">
     <xsl:param name="apparat" tunnel="yes" as="xs:boolean" select="false()"/>
     <xsl:variable name="contenu"><xsl:apply-templates mode="tex"/></xsl:variable>
@@ -496,6 +527,9 @@
         <xsl:apply-templates select=".//tei:pb" mode="plat"/>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+  <xsl:template match="tei:subst[f:subst-de-lecon(.)]" mode="plat">
+    <xsl:apply-templates select="tei:del//tei:pb | tei:add/node()" mode="plat"/>
   </xsl:template>
   <xsl:template match="tei:del" mode="plat">
     <xsl:param name="styles" tunnel="yes" as="xs:string*" select="()"/>

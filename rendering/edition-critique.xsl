@@ -545,7 +545,34 @@
     <xsl:apply-templates mode="#current"/>
   </xsl:template>
   <xsl:template match="text()" mode="lecture">
-    <xsl:value-of select="f:texte-net(.)"/>
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:variable name="subst" select="f:subst-a-finir(., $montrer)"/>
+    <xsl:variable name="coupe" select="if ($subst) then string-length(f:lettres-de-fin(.)) else 0"/>
+    <xsl:value-of select="substring(f:texte-net(.), 1, $coupe)"/>
+    <xsl:if test="$subst"><xsl:call-template name="corr-ex"><xsl:with-param name="subst" select="$subst"/></xsl:call-template></xsl:if>
+    <xsl:value-of select="substring(f:texte-net(.), $coupe + 1)"/>
+  </xsl:template>
+  <!-- <subst> : voir apparat-commun.xsl. -->
+  <xsl:template match="tei:subst[f:subst-de-lecon(.)]" mode="lecture">
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:apply-templates select="tei:add/node()" mode="lecture"/>
+    <xsl:if test="f:corr-ex-en-ligne(., $montrer) and empty(f:fin-de-mot(.))">
+      <xsl:call-template name="corr-ex"><xsl:with-param name="subst" select="."/></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template name="corr-ex">
+    <xsl:param name="subst" as="element(tei:subst)"/>
+    <xsl:text> </xsl:text><i class="editeur"><xsl:value-of select="if (f:illisible($subst)) then $f:e-corr else $f:corr-ex"/></i>
+    <xsl:if test="not(f:illisible($subst))">
+      <xsl:text> </xsl:text><xsl:value-of select="f:debut-de-mot($subst)"/>
+      <xsl:apply-templates select="$subst/tei:del/node()" mode="lecture"/>
+      <xsl:value-of select="f:lettres-de-fin(f:fin-de-mot($subst))"/>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="tei:subst[f:subst-de-lecon(.)]" mode="base">
+    <xsl:sequence select="f:reperes-caches(., tei:add[1], true())"/>
+    <xsl:apply-templates select="tei:del//tei:pb | tei:add/node()" mode="base"/>
+    <xsl:sequence select="f:reperes-caches(., tei:add[1], false())"/>
   </xsl:template>
   <xsl:template match="text()" mode="base">
     <xsl:value-of select="f:texte-etabli(.)"/>

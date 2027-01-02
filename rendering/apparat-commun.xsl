@@ -36,6 +36,11 @@
     sigle. Dans une leçon, pas d'entrée dans l'entrée : « ress sic pro res A ».
     Dans la leçon retenue, le texte donne <corr>, et la leçon complète de ses
     témoins devient une variante, comme pour <surplus>.
+  - <subst> (<del> et <add>) dans une leçon : une correction du scribe,
+    « rex ] lex corr. ex dux B », avec le mot entier si une partie seule est
+    corrigée ; « lex e corr. B » si le premier état est illisible (<del> n'a
+    pas de texte, mais un <gap/>). Dans la leçon retenue, le texte donne <add>, et la leçon de ses
+    témoins devient une variante, comme pour <sic>/<corr>.
   - Origine d'une leçon sans témoin (f:mention, f:sigles) : @source, « rex ]
     Migne, … » ; @resp d'un <lem>, « rex ] scripsi, … » si c'est l'éditeur.
 
@@ -131,6 +136,8 @@
   <xsl:variable name="f:scripsi" select="'scripsi'"/>
   <xsl:variable name="f:correxi" select="'correxi'"/>
   <xsl:variable name="f:sic-pro" select="'sic pro'"/>
+  <xsl:variable name="f:corr-ex" select="'corr. ex'"/>
+  <xsl:variable name="f:e-corr" select="'e corr.'"/>
   <!-- La mention d'une conjecture de l'éditeur, et d'une de ses corrections
        (<corr>) : chaque feuille a ses mots. -->
   <xsl:variable name="f:editeur" select="'#editeur'"/>
@@ -232,10 +239,66 @@
   <xsl:function name="f:sic-en-ligne" as="xs:boolean">
     <xsl:param name="n" as="element()"/>
     <xsl:param name="montrer" as="element()?"/>
+    <xsl:sequence select="f:correction($n) and f:en-entier($n, $montrer)"/>
+  </xsl:function>
+  <!-- Le nœud est-il dans une leçon imprimée comme variante ? -->
+  <xsl:function name="f:en-entier" as="xs:boolean">
+    <xsl:param name="n" as="element()"/>
+    <xsl:param name="montrer" as="element()?"/>
     <xsl:variable name="lecon" select="f:lecon-de($n)"/>
-    <xsl:sequence select="f:correction($n) and exists($lecon)
+    <xsl:sequence select="exists($lecon)
       and empty($n/(ancestor::tei:note | ancestor::tei:ref | ancestor::tei:bibl) intersect $lecon/descendant::*)
       and ($lecon is $montrer or not($lecon is f:choix($lecon/ancestor::tei:app[1])))"/>
+  </xsl:function>
+
+  <!-- <subst> dans une leçon : le texte donne <add> ; f:corr-ex-en-ligne dit
+       s'il faut ajouter « corr. ex dux ». -->
+  <xsl:function name="f:subst-de-lecon" as="xs:boolean">
+    <xsl:param name="n" as="node()?"/>
+    <xsl:variable name="lecon" select="$n/self::tei:subst[tei:del][tei:add]/f:lecon-de(.)"/>
+    <xsl:sequence select="exists($lecon)
+      and empty($n/(ancestor::tei:note | ancestor::tei:ref | ancestor::tei:bibl) intersect $lecon/descendant::*)"/>
+  </xsl:function>
+  <xsl:function name="f:corr-ex-en-ligne" as="xs:boolean">
+    <xsl:param name="n" as="element()"/>
+    <xsl:param name="montrer" as="element()?"/>
+    <xsl:sequence select="f:subst-de-lecon($n) and f:en-entier($n, $montrer)"/>
+  </xsl:function>
+  <!-- Le premier état est illisible : rien à citer. -->
+  <xsl:function name="f:illisible" as="xs:boolean">
+    <xsl:param name="s" as="element(tei:subst)"/>
+    <xsl:sequence select="normalize-space(string-join($s/tei:del)) = ''"/>
+  </xsl:function>
+  <!-- Une correction dans un mot : le début et la fin de ce mot, pour dire
+       « regem corr. ex regis » ; la mention vient après la fin du mot. -->
+  <xsl:function name="f:textes-de-lecon" as="node()*">
+    <xsl:param name="s" as="element(tei:subst)"/>
+    <xsl:sequence select="f:lecon-de($s)/descendant::node()[self::text() or self::tei:lb]
+      [empty(ancestor::tei:note | ancestor::tei:del | ancestor::tei:sic | ancestor::tei:abbr | ancestor::tei:orig)]
+      [not(parent::tei:subst)][not(ancestor::tei:subst intersect $s)]"/>
+  </xsl:function>
+  <xsl:function name="f:debut-de-mot" as="xs:string">
+    <xsl:param name="s" as="element(tei:subst)"/>
+    <xsl:variable name="avant" select="string-join(f:textes-de-lecon($s)[. &lt;&lt; $s]
+      ! (if (self::text()) then f:texte-net(.) else if (f:lb-espace(.)) then ' ' else ''))"/>
+    <xsl:sequence select="if (matches($avant, $f:lettres || '$')) then replace($avant, '^.*?(' || $f:lettres || ')$', '$1', 's') else ''"/>
+  </xsl:function>
+  <xsl:variable name="f:lettres" as="xs:string">[\p{L}\p{M}\p{N}'’\-]+</xsl:variable>
+  <!-- Le texte qui finit le mot, s'il y en a un. -->
+  <xsl:function name="f:fin-de-mot" as="text()?">
+    <xsl:param name="s" as="element(tei:subst)"/>
+    <xsl:variable name="apres" select="f:textes-de-lecon($s)[. &gt;&gt; $s][not(self::tei:lb[not(f:lb-espace(.))])][1]"/>
+    <xsl:sequence select="$apres/self::text()[matches(f:texte-net(.), '^' || $f:lettres)]"/>
+  </xsl:function>
+  <xsl:function name="f:lettres-de-fin" as="xs:string">
+    <xsl:param name="t" as="text()?"/>
+    <xsl:sequence select="if (empty($t)) then '' else replace(f:texte-net($t), '^(' || $f:lettres || ').*$', '$1', 's')"/>
+  </xsl:function>
+  <!-- La correction dont ce texte finit le mot : sa mention y est à écrire. -->
+  <xsl:function name="f:subst-a-finir" as="element(tei:subst)?">
+    <xsl:param name="t" as="text()"/>
+    <xsl:param name="montrer" as="element()?"/>
+    <xsl:sequence select="f:lecon-de($t)/descendant::tei:subst[. &lt;&lt; $t][last()][f:corr-ex-en-ligne(., $montrer)][f:fin-de-mot(.) is $t]"/>
   </xsl:function>
   <!-- Hors de tout apparat : elle donne sa propre entrée. -->
   <xsl:function name="f:corrige-seul" as="xs:boolean">
@@ -309,8 +372,9 @@
   <xsl:function name="f:texte-retenu" as="xs:string">
     <xsl:param name="lecon" as="element()"/>
     <xsl:variable name="hors" select="$lecon/descendant::tei:note | $lecon/descendant::tei:surplus[f:retire(.)]
-      | $lecon/descendant::tei:choice/(* except (tei:corr, tei:reg, tei:expan, tei:sic, tei:orig, tei:abbr, *[1])[1])"/>
-    <xsl:sequence select="normalize-space(string-join($lecon/descendant::text()[empty(ancestor::* intersect $hors)], ''))"/>
+      | $lecon/descendant::tei:choice/(* except (tei:corr, tei:reg, tei:expan, tei:sic, tei:orig, tei:abbr, *[1])[1])
+      | $lecon/descendant::tei:subst[f:subst-de-lecon(.)]/(node() except tei:add)"/>
+    <xsl:sequence select="normalize-space(string-join($lecon/descendant::text()[empty(ancestor-or-self::node() intersect $hors)], ''))"/>
   </xsl:function>
 
   <!-- Une omission : ni texte, ni lacune, ni rien qui ait valeur de leçon. -->
@@ -342,7 +406,8 @@
     <xsl:param name="a" as="element(tei:app)"/>
     <xsl:variable name="retenue" select="f:choix($a)"/>
     <xsl:variable name="surplus" select="$retenue/descendant::tei:surplus[f:lecon-de(.) is $retenue][f:retire(.)]"/>
-    <xsl:variable name="corrections" select="$retenue/descendant::tei:choice[f:lecon-de(.) is $retenue][f:sic-en-ligne(., $retenue)]"/>
+    <xsl:variable name="corrections" select="$retenue/descendant::tei:choice[f:lecon-de(.) is $retenue][f:sic-en-ligne(., $retenue)]
+      | $retenue/descendant::tei:subst[f:lecon-de(.) is $retenue][f:corr-ex-en-ligne(., $retenue)]"/>
     <xsl:variable name="signes" select="$retenue/descendant::*[self::tei:gap or self::tei:space or self::tei:app or self::tei:graphic
       or self::tei:lacunaStart or self::tei:lacunaEnd][empty(ancestor::tei:surplus intersect $surplus)]"/>
     <xsl:variable name="ajouts" select="exists($retenue) and (f:omission($retenue)

@@ -62,6 +62,9 @@
     <xsl:value-of select="f:texte-etabli(.)"/>
   </xsl:template>
 
+  <xsl:template match="tei:text//tei:subst[f:subst-de-lecon(.)]">
+    <xsl:apply-templates select="tei:del//tei:pb | tei:add/node()"/>
+  </xsl:template>
   <!-- <surplus> : voir apparat-commun.xsl. Ses folios restent. -->
   <xsl:template match="tei:text//tei:surplus">
     <xsl:choose>
@@ -250,7 +253,29 @@
 
   <!-- Mode note : le texte d'une leçon dans sa note. -->
   <xsl:template match="text()" mode="note">
-    <xsl:value-of select="f:texte-net(.)"/>
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:variable name="subst" select="f:subst-a-finir(., $montrer)"/>
+    <xsl:variable name="coupe" select="if ($subst) then string-length(f:lettres-de-fin(.)) else 0"/>
+    <xsl:value-of select="substring(f:texte-net(.), 1, $coupe)"/>
+    <xsl:if test="$subst"><xsl:call-template name="corr-ex"><xsl:with-param name="subst" select="$subst"/></xsl:call-template></xsl:if>
+    <xsl:value-of select="substring(f:texte-net(.), $coupe + 1)"/>
+  </xsl:template>
+  <!-- <subst> : voir apparat-commun.xsl. -->
+  <xsl:template match="tei:subst[f:subst-de-lecon(.)]" mode="note">
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:apply-templates select="tei:add/node()" mode="note"/>
+    <xsl:if test="f:corr-ex-en-ligne(., $montrer) and empty(f:fin-de-mot(.))">
+      <xsl:call-template name="corr-ex"><xsl:with-param name="subst" select="."/></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template name="corr-ex">
+    <xsl:param name="subst" as="element(tei:subst)"/>
+    <xsl:text> </xsl:text><hi rend="italic"><xsl:value-of select="if (f:illisible($subst)) then $f:e-corr else $f:corr-ex"/></hi>
+    <xsl:if test="not(f:illisible($subst))">
+      <xsl:text> </xsl:text><xsl:value-of select="f:debut-de-mot($subst)"/>
+      <xsl:apply-templates select="$subst/tei:del/node()" mode="note"/>
+      <xsl:value-of select="f:lettres-de-fin(f:fin-de-mot($subst))"/>
+    </xsl:if>
   </xsl:template>
   <!-- La mise en forme est gardée, sans les identifiants (déjà dans le texte),
        mais une leçon est en romain : l'italique est réservé au texte de
