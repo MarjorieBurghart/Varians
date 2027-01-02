@@ -201,3 +201,23 @@ un scénario qui l'avait (`references-bibliques` = `notes`) prend l'étage. Dans
 InDesign, la lettre C des repères et le style « Étage biblique » ; un fichier fait
 avant ce changement marche encore avec le nouveau script. Avec les notes de bas
 de page d'InDesign, tout reste dans une seule série, avec des appels.
+
+## Conjectures et `<sic>`/`<corr>`
+
+Décisions de l'autrice, dans `rendering/apparat-commun.xsl`, pour toutes les
+sorties sauf `tei-to-html.xsl` :
+
+- `<lem resp>` sans témoin : « rex scripsi ] res A B » si `@resp` renvoie à
+  l'éditeur (nommé dans `titleStmt` ou `editionStmt` ; un renvoi sans fiche
+  n'est l'éditeur que si ces éléments n'ont aucun `@xml:id`) ;
+  sinon le nom de la personne. `@source` : « rex Migne ] ». Le nom est le
+  sigle, le titre abrégé, ou à défaut l'identifiant. Pour un `<rdg>` sans
+  témoin, ce nom remplace « éd. ».
+- `<choice>` avec `<sic>` et `<corr>` hors d'un `<app>` : « rex scripsi ] res »,
+  sans sigle. `<corr/>` vide : « quatre delevi ».
+- Dans un `<rdg>` : « res ] ress sic pro res A ».
+- Dans le `<lem>` : le texte donne `<corr>`, et la leçon de ses témoins devient
+  une variante, « res ] ress sic pro res A, rem B ».
+- `<abbr>`/`<expan>` et `<orig>`/`<reg>` ne donnent pas d'entrée.
+
+Réglages du PDF et d'InDesign : `mot-conjecture`, `mot-faute`.

@@ -110,6 +110,8 @@
   <xsl:param name="mot-addition" as="xs:string" select="'add.'"/>
   <xsl:param name="mot-addition-avant" as="xs:string" select="'praem.'"/>
   <xsl:param name="mot-suppression" as="xs:string" select="'delevi'"/>
+  <xsl:param name="mot-conjecture" as="xs:string" select="'scripsi'"/>
+  <xsl:param name="mot-faute" as="xs:string" select="'sic pro'"/>
   <xsl:param name="separateur-lemme" as="xs:string" select="'crochet'"/>
   <xsl:param name="separateur-variantes" as="xs:string" select="','"/>
   <xsl:param name="separateur-entrees" as="xs:string" select="''"/>
@@ -278,7 +280,17 @@
     <xsl:variable name="contenu"><xsl:apply-templates mode="tex"/></xsl:variable>
     <xsl:value-of select="f:habiller(string($contenu), f:styles(.)[not($apparat and . = 'it')])"/>
   </xsl:template>
-  <xsl:template match="tei:choice" mode="tex"><xsl:apply-templates select="f:forme(.)" mode="tex"/></xsl:template>
+  <xsl:template match="tei:choice" mode="tex">
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:choose>
+      <xsl:when test="f:sic-en-ligne(., $montrer)">
+        <xsl:apply-templates select="tei:sic[1]/node()" mode="tex"/>
+        <xsl:value-of select="' ' || f:it(f:tex(if (normalize-space($mot-faute) = '') then $f:sic-pro else $mot-faute)) || ' '"/>
+        <xsl:apply-templates select="tei:corr[1]/node()" mode="tex"/>
+      </xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="f:forme(.)" mode="tex"/></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template match="tei:sic" mode="tex">
     <xsl:param name="apparat" tunnel="yes" as="xs:boolean" select="false()"/>
     <xsl:apply-templates mode="tex"/>
@@ -356,7 +368,13 @@
         </xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
-    <xsl:sequence select="normalize-space($texte)"/>
+    <xsl:sequence select="normalize-space($texte) || (if ($impose) then '' else f:tex-mention(f:apparat($a)))"/>
+  </xsl:function>
+  <!-- « scripsi », ou le nom d'une source, après le lemme. -->
+  <xsl:function name="f:tex-mention" as="xs:string">
+    <xsl:param name="apparat" as="map(*)"/>
+    <xsl:variable name="mention" select="if ($apparat?mention = $f:editeur) then $mot-conjecture else $apparat?mention"/>
+    <xsl:sequence select="if ($mention = '') then '' else ' ' || f:it(f:tex($mention))"/>
   </xsl:function>
   <!-- « variante sigles, variante sigles » ; $add : le mot d'une addition. -->
   <xsl:function name="f:tex-variantes" as="xs:string">
@@ -480,7 +498,20 @@
     <xsl:param name="styles" tunnel="yes" as="xs:string*" select="()"/>
     <xsl:apply-templates mode="plat"><xsl:with-param name="styles" tunnel="yes" select="distinct-values(($styles, 'rature'))"/></xsl:apply-templates>
   </xsl:template>
-  <xsl:template match="tei:choice" mode="plat"><xsl:apply-templates select="f:forme(.)" mode="plat"/></xsl:template>
+  <xsl:template match="tei:choice" mode="plat">
+    <xsl:choose>
+      <xsl:when test="f:corrige-seul(.)">
+        <xsl:variable name="a" select="f:apparat-correction(.)"/>
+        <xsl:variable name="mots"><xsl:apply-templates select="tei:corr[1]/node()" mode="mot"/></xsl:variable>
+        <f:d n="{generate-id()}"/>
+        <xsl:apply-templates select="tei:corr[1]/node()" mode="plat"/>
+        <f:f n="{generate-id()}" etage="A" croise="false" addition="{not($a?lemme)}"
+             lemme="{if ($a?lemme) then f:lemme(string($mots)) || f:tex-mention($a) else ''}"
+             entree="{f:tex-variantes($a, $mot-addition)}" avant="{f:tex-variantes($a, $mot-addition-avant)}"/>
+      </xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="f:forme(.)" mode="plat"/></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template match="tei:supplied" mode="plat">
     <xsl:call-template name="f:mot-ajoute"><xsl:with-param name="texte" select="'['"/></xsl:call-template>
     <xsl:apply-templates mode="plat"/>

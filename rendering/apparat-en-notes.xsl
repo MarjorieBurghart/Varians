@@ -125,6 +125,7 @@
         </xsl:when>
         <xsl:otherwise><hi rend="italic"><xsl:value-of select="$f:non-disponible"/></hi></xsl:otherwise>
       </xsl:choose>
+      <xsl:if test="$apparat?mention != ''"><xsl:text> </xsl:text><hi rend="italic"><xsl:value-of select="if ($apparat?mention = $f:editeur) then $f:scripsi else $apparat?mention"/></hi></xsl:if>
       <xsl:text> ] </xsl:text>
     </xsl:if>
     <xsl:for-each select="$apparat?variantes?*">
@@ -161,6 +162,11 @@
   <!-- Règle commune (Varians 0.9.3.4) : la forme retenue d'un <choice>. -->
   <xsl:template match="tei:text//tei:choice">
     <xsl:apply-templates select="(tei:corr, tei:reg, tei:expan, tei:sic, tei:orig, tei:abbr, *[1])[1]/node()"/>
+    <xsl:if test="f:corrige-seul(.)">
+      <note place="foot" type="apparatus">
+        <xsl:call-template name="entree"><xsl:with-param name="apparat" select="f:apparat-correction(.)"/></xsl:call-template>
+      </note>
+    </xsl:if>
   </xsl:template>
   <!-- Une didascalie, entre parenthèses, en italique ; dans un paragraphe
        ou un vers, sans y couper une ligne ; entre deux blocs, un bloc. Les
@@ -272,7 +278,15 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="tei:choice" mode="note">
-    <xsl:apply-templates select="(tei:corr, tei:reg, tei:expan, tei:sic, tei:orig, tei:abbr, *[1])[1]" mode="note"/>
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:choose>
+      <xsl:when test="f:sic-en-ligne(., $montrer)">
+        <xsl:apply-templates select="tei:sic[1]/node()" mode="note"/>
+        <xsl:text> </xsl:text><hi rend="italic"><xsl:value-of select="$f:sic-pro"/></hi><xsl:text> </xsl:text>
+        <xsl:apply-templates select="tei:corr[1]/node()" mode="note"/>
+      </xsl:when>
+      <xsl:otherwise><xsl:apply-templates select="(tei:corr, tei:reg, tei:expan, tei:sic, tei:orig, tei:abbr, *[1])[1]" mode="note"/></xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
   <xsl:template match="tei:note" mode="note">
     <xsl:param name="lemme" tunnel="yes" as="xs:boolean" select="false()"/>

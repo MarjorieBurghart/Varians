@@ -66,8 +66,8 @@ def test_the_preview_gets_one_marker_per_pivot_line_in_order():
     assert pivot == 6 and len(MARKER.findall(html)) == 6
     text = _main(html).replace(" ", "")
     # unus | duo tres (lb du lem) | leçon écartée, avant l'appel | note, après
-    # son appel | autre forme du <choice>, avant la forme montrée | decem
-    assert re.search(r"^§unusduo§tres§\w?sex\w?§octo§rectumnouem§decem", text), text
+    # son appel | autre forme du <choice>, avant la forme montrée et l'appel | decem
+    assert re.search(r"^§unusduo§tres§\w?sex\w?§octo§rectum\w?nouem§decem", text), text
 
 
 def test_the_apparatus_and_the_notes_have_no_marker():

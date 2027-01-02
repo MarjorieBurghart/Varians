@@ -99,14 +99,15 @@
   <xsl:function name="f:appels-de-section" as="element()*">
     <xsl:param name="section" as="element()"/>
     <xsl:sequence select="$section/descendant::*[self::tei:app or self::tei:note
-                                                 or (self::tei:ref and f:ref-en-note(.)) or f:retire-seul(.)]
+                                                 or (self::tei:ref and f:ref-en-note(.)) or f:retire-seul(.) or f:corrige-seul(.)]
       [f:section(.) is $section][f:dans-texte-etabli(.)][not(ancestor::tei:note)]"/>
   </xsl:function>
 
-  <!-- Une entrée de l'apparat : un <app>, ou un <surplus> hors de tout <app>. -->
+  <!-- Une entrée de l'apparat : un <app>, ou, hors de tout <app>, un <surplus>
+       ou un <choice> avec <sic> et <corr>. -->
   <xsl:function name="f:critique" as="xs:boolean">
     <xsl:param name="n" as="element()"/>
-    <xsl:sequence select="exists($n/(self::tei:app | self::tei:surplus))"/>
+    <xsl:sequence select="exists($n/(self::tei:app | self::tei:surplus | self::tei:choice))"/>
   </xsl:function>
 
   <!-- Le repère d'un appel : un chiffre pour l'apparat, une lettre pour une
@@ -490,6 +491,9 @@
           <xsl:when test="self::tei:app">
             <xsl:call-template name="contenu-apparat"><xsl:with-param name="apparat" select="f:apparat(.)"/></xsl:call-template>
           </xsl:when>
+          <xsl:when test="self::tei:choice">
+            <xsl:call-template name="contenu-apparat"><xsl:with-param name="apparat" select="f:apparat-correction(.)"/></xsl:call-template>
+          </xsl:when>
           <xsl:when test="self::tei:surplus">
             <xsl:call-template name="contenu-apparat"><xsl:with-param name="apparat" select="f:apparat-surplus(.)"/></xsl:call-template>
           </xsl:when>
@@ -516,6 +520,7 @@
           <xsl:otherwise><i class="editeur"><xsl:value-of select="$f:non-disponible"/></i></xsl:otherwise>
         </xsl:choose>
       </span>
+      <xsl:if test="$apparat?mention != ''"><xsl:text> </xsl:text><i class="editeur"><xsl:value-of select="if ($apparat?mention = $f:editeur) then $f:scripsi else $apparat?mention"/></i></xsl:if>
       <xsl:if test="array:size($apparat?variantes) gt 0"><xsl:text> ] </xsl:text></xsl:if>
     </xsl:if>
     <xsl:for-each select="$apparat?variantes?*">
@@ -648,6 +653,15 @@
       <xsl:otherwise><span class="sic" title="{f:libelle('publication.sic')}"><xsl:apply-templates mode="#current"/></span></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+  <xsl:template match="tei:choice" mode="lecture" priority="1">
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:choose>
+      <xsl:when test="f:sic-en-ligne(., $montrer)">
+        <xsl:apply-templates select="tei:sic[1]/node()" mode="lecture"/><xsl:text> </xsl:text><i class="editeur"><xsl:value-of select="$f:sic-pro"/></i><xsl:text> </xsl:text><xsl:apply-templates select="tei:corr[1]/node()" mode="lecture"/>
+      </xsl:when>
+      <xsl:otherwise><xsl:next-match/></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
   <xsl:template match="tei:choice" mode="base lecture">
     <xsl:apply-templates select="(tei:corr,tei:reg,tei:expan,tei:sic,tei:orig,tei:abbr,*[1])[1]" mode="#current"/>
   </xsl:template>
@@ -656,6 +670,7 @@
     <xsl:sequence select="f:reperes-caches(., $forme, true())"/>
     <xsl:apply-templates select="$forme" mode="base"/>
     <xsl:sequence select="f:reperes-caches(., $forme, false())"/>
+    <xsl:if test="f:corrige-seul(.)"><xsl:call-template name="appel-de-note"/></xsl:if>
   </xsl:template>
   <xsl:template match="tei:supplied" mode="base lecture">
     <span class="incertain">[<xsl:apply-templates mode="#current"/>]</span>
