@@ -79,7 +79,8 @@ def test_the_apparatus_follows_the_lines_of_each_page(tmp_path, pages):
     assert all(page["lignes"] for page in first)
     everything = " ".join(page["apparat"] for page in first)
     for text in wanted.values():
-        assert re.sub(r"<[^>]*>", "", text).replace("&amp;", "&") in everything
+        lemma, _mark, rest = (re.escape(re.sub(r"<(?!r/)[^>]*>", "", text).replace("&amp;", "&")).partition("<r/>"))
+        assert re.search(lemma + (r"\d?" + rest if _mark else ""), everything), text
     # Pas de grand blanc entre le texte et l'apparat.
     assert all(page["libre"] < 3.2 * 14.5 for page in first[:-1]), [round(page["libre"]) for page in first]
     checked = 0
@@ -88,7 +89,7 @@ def test_the_apparatus_follows_the_lines_of_each_page(tmp_path, pages):
         numbered = [line for line, style in zip(page["lignes"], page["styles"]) if style not in OUTSIDE]
         assert page["numeros"] == [str(n) for n in range(5, len(numbered) + 1, 5)]
         # « 12 petrus ] … » : le mot est bien à la ligne 12 de cette page.
-        for number, word in re.findall(r"(?:^|\u2003|\r)(\d+)\u00a0(\w+)\u00a0\]", page["apparat"]):
+        for number, word in re.findall(r"(?:^|\u2003|\r)(\d+)\u00a0([^\W\d]+)\d*\u00a0\]", page["apparat"]):
             assert word.lower() in numbered[int(number) - 1].lower(), (page["page"], number, word)
             checked += 1
     assert checked > 50
@@ -138,3 +139,45 @@ def test_biblical_references_have_their_own_layer_between_the_apparatus_and_the_
     order = ["Apparat", "Étage biblique", "Étage des sources"]
     assert any("Étage biblique" in page for page in layers)
     assert all(page == [name for name in order if name in page] for page in layers)
+
+
+def _line(tmp_path, *pieces, width=482):
+    """Ce que le script écrit sous un paragraphe ; l'exposant est entre « ^ »."""
+    morceaux = [{"repere": p} if p.startswith("v|") else {"t": p} for p in pieces]
+    document = {"paragraphes": [{"style": "Texte", "morceaux": [{"t": "Ante la la."}]}, {"style": "Texte", "morceaux": morceaux}],
+                "reglages": "", "largeur": width, "hauteur": 400, "marges": [71, 71, 85, 99], "corps": 11, "interligne": 14.5, "pages": 1}
+    result = run(tmp_path, document)
+    assert result["passes"][0] == result["passes"][1] and len(result["messages"][0].splitlines()) == 1
+    page = result["passes"][0][0]
+    text = page["apparat"]
+    for start, end in reversed(page["exposants"]):
+        text = text[:start] + "^" + text[start:end + 1] + "^" + text[end + 1:]
+    return page["lignes"], text.replace("\u00a0", " ")
+
+
+END = "v|A|1|F|la<r/>\u00a0] lu <i>B</i>"
+
+
+def test_a_lemma_repeated_on_its_line_has_its_rank(tmp_path):
+    start = "v|A|1|D"
+    assert _line(tmp_path, "La fille de ", start, "la", END, " boulangère a pris la fuite.")[1] == "2 la^2^ ] lu B"
+    assert _line(tmp_path, start, "La", END, " fille de la boulangère")[1] == "2 la^1^ ] lu B"
+    assert _line(tmp_path, "fille de ", start, "la", END, " lame, malade, d'ela")[1] == "2 la ] lu B"   # ni dans un autre mot
+    assert _line(tmp_path, "Qu'il l'a dit ; ", start, "a", "v|A|1|F|a<r/>\u00a0] om.", " b")[1] == "2 a^2^ ] om."
+    # Un groupe de mots ; un folio ou un repère au milieu ne le cache pas.
+    group = "v|A|1|F|de la<r/>\u00a0] om."
+    assert _line(tmp_path, "de \u27e82r\u27e9 la fille, de ma, ", start, "de la", group, " mer")[1] == "2 de la^2^ ] om."
+    assert _line(tmp_path, "l", "v|B|7|D", "a", "v|B|7|F|x", " fille de ", start, "la", END)[1].startswith("2 la^2^ ] lu B")
+
+
+def test_only_the_words_of_the_line_are_counted(tmp_path):
+    lines, text = _line(tmp_path, "la la " + "a" * 56 + " ", "v|A|1|D", "la", END, " fin la")
+    assert lines[2].startswith("la fin la") and text == "3 la^1^ ] lu B"
+
+
+def test_the_rank_of_an_addition_and_of_a_shortened_lemma(tmp_path):
+    empty = ("v|A|1|D", "v|A|1|F|la<r/>\u00a0] rex add. B")
+    assert _line(tmp_path, "la fille de la ", *empty, "mer")[1] == "2 la^2^ ] rex add. B"
+    # En tête de paragraphe : le mot qui suit, et sa ligne.
+    assert _line(tmp_path, *empty, "la fille de la mer")[1] == "2 la^1^ ] rex add. B"
+    assert _line(tmp_path, "la mer ", "v|A|1|D", "la mer", "v|A|1|F|la [...] mer<r/>\u00a0] om. B")[1] == "2 la [...] mer ] om. B"

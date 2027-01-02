@@ -75,7 +75,7 @@ def test_the_scenario_writes_the_file_and_its_script(tmp_path):
     assert result.ok and result.outputs == [request["output"], str(script)], result.error
     assert ["indesign_script", str(script)] in result.journal and script.read_bytes() == idml.SCRIPT.read_bytes()
     story = zipfile.ZipFile(request["output"]).read("Stories/Story_vartext.xml").decode("utf-8")
-    assert "v|A|1|D" in story and "quod\u00a0] quia" in story
+    assert "v|A|1|D" in story and "quod&lt;r/&gt;\u00a0] quia" in story
 
     script.unlink()
     result = xslt_engines.run({**request, "params": [["apparat-indesign", "notes"]]})

@@ -12,8 +12,10 @@ l'on règle dans InDesign, des marques d'index, et l'apparat de deux façons :
   des notes d'InDesign (objets ``<Note>``, non imprimés). Le script
   ``rendering/varians-apparat.jsx``, lancé dans InDesign, écrit l'apparat et
   les sources au bas des pages d'après les lignes. Un repère s'écrit
-  « v|A|12|D » au début et « v|A|12|F|lemme ] leçon <i>B</i> » à la fin (A :
-  apparat, C : références bibliques, B : autres sources). Seules les notes de
+  « v|A|12|D » au début et « v|A|12|F|lemme<r/> ] leçon <i>B</i> » à la fin
+  (A : apparat, C : références bibliques, B : autres sources). À la place de
+  <r/>, le script met en exposant le numéro d'ordre du lemme, s'il est
+  plusieurs fois sur sa ligne. Seules les notes de
   l'éditeur sont des notes de bas de page.
 
 La structure suit celle de fichiers écrits par InDesign. ``export`` rend ce
@@ -234,7 +236,7 @@ def _block(block, index, separator, numbers=None):
         elif child.tag == "note" and numbers is not None and child.get("genre") != "editeur":
             lemma = _tagged(child.get("lemme"))
             out.append(_marker(*numbers[child.get("n")],
-                               (lemma + separator + " " if lemma else "") + _tagged(child.get("tex"))))
+                               (lemma + "<r/>" + separator + " " if lemma else "") + _tagged(child.get("tex"))))
         elif child.tag == "note":
             lemma = child.get("lemme")
             body = _text("\u2002") + (_tex(lemma) + _text(separator + " ") if lemma else "") + _tex(child.get("tex"))

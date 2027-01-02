@@ -8,7 +8,8 @@
      invisibles à l'impression : début et fin de chaque passage) ;
   2. page après page, cherche la ligne de chaque repère, écrit l'apparat et
      les sources au bas de la page, raccourcit d'autant le bloc de texte, et
-     recommence jusqu'à ce que rien ne bouge ;
+     recommence jusqu'à ce que rien ne bouge. Un lemme qui est plusieurs fois
+     sur sa ligne reçoit en exposant son numéro d'ordre ;
   3. écrit les numéros de ligne en marge.
   Il refait entièrement les calques « Varians, apparat » et « Varians,
   numéros de ligne » : ce qu'on y change à la main est perdu. Pour corriger une
@@ -79,6 +80,70 @@
         return bas;
     }
 
+    /* Les mots d'un texte, en minuscules, et la place de leur premier caractère.
+       Ce qui ne se voit pas (repères, tirets conditionnels) et les folios ou
+       références entre chevrons ne coupent pas un mot et n'en sont pas. */
+    function decouper(texte) {
+        var s = texte.replace(/[\uD800-\uDBFF]([\uDC00-\uDFFF])/g, "$1"), m, mot, avant;
+        s = s.replace(/[\u27E8\u2039][^\u27E8\u27E9\u2039\u203A]*[0-9][^\u27E8\u27E9\u2039\u203A]*[\u27E9\u203A]/g, function (x) { return x.replace(/[\s\S]/g, "\uFEFF"); });
+        var mots = [], places = [];
+        // Ni lettre, ni chiffre : sans \s, qui prend ou non le repère selon les moteurs.
+        var motif = /[^\u0000-\u002F\u003A-\u0040\u005B-\u0060\u007B-\u00A9\u00AB\u00AC\u00AE-\u00B1\u00B4\u00B6-\u00B8\u00BB\u00BF\u2000-\u206F\u2329\u232A\u27E6-\u27EF\u3000-\u3011]+/g;
+        while ((m = motif.exec(s)) !== null) {
+            mot = m[0].replace(/[\uFEFF\u00AD]/g, "");
+            if (!mot) { continue; }
+            avant = /^[\uFEFF\u00AD]*/.exec(m[0])[0].length;
+            mots.push(mot.toLowerCase());
+            places.push(m.index + avant);
+        }
+        return { mots: mots, places: places, texte: s };
+    }
+
+    /* Les mots de « suite » sont-ils dans le texte à partir du mot k ? */
+    function estLa(mots, k, suite) {
+        if (k < 0 || k + suite.length > mots.length) { return false; }
+        for (var i = 0; i < suite.length; i++) { if (mots[k + i] !== suite[i]) { return false; } }
+        return true;
+    }
+
+    /* Le mot du texte où commence le lemme d'une entrée, ou -1 : un lemme abrégé,
+       ou écrit par l'éditeur, n'est pas dans le texte. */
+    function trouverLemme(entree, decoupe) {
+        var bout = entree.texte.indexOf("<r/>");
+        entree.lemme = [];
+        if (bout < 0) { return -1; }
+        var lemme = entree.texte.substring(0, bout);
+        if (lemme.indexOf("[...]") >= 0) { return -1; }
+        lemme = lemme.replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+        var suite = entree.lemme = decouper(lemme).mots, k;
+        if (!suite.length) { return -1; }
+        if (entree.vide >= 0) {                        // une addition : le mot d'avant, ou celui d'après
+            k = rang(decoupe.places, entree.vide);
+            var memeParagraphe = k >= 0 && decoupe.texte.substring(decoupe.places[k], entree.vide + 1).indexOf("\r") < 0;
+            if (memeParagraphe && estLa(decoupe.mots, k - suite.length + 1, suite)) { return k - suite.length + 1; }
+            return estLa(decoupe.mots, k + 1, suite) ? k + 1 : -1;
+        }
+        k = rang(decoupe.places, entree.debut);
+        if (k < 0 || decoupe.places[k] < entree.debut) { k++; }
+        return estLa(decoupe.mots, k, suite) ? k : -1;
+    }
+
+    /* Le numéro d'ordre du lemme parmi les mêmes mots qui commencent à sa ligne ;
+       « » s'il y est seul. « debuts » : le premier caractère de chaque ligne. */
+    function ordre(entree, decoupe, debuts, fin) {
+        if (!decoupe || entree.mot < 0) { return ""; }
+        var place = decoupe.places[entree.mot], ligne = rang(debuts, place), avant = 0, apres = 0, k;
+        if (ligne < 0 || place > fin) { return ""; }
+        var limite = ligne + 1 < debuts.length ? debuts[ligne + 1] : fin + 1;
+        for (k = entree.mot - 1; k >= 0 && decoupe.places[k] >= debuts[ligne]; k--) {
+            if (estLa(decoupe.mots, k, entree.lemme)) { avant++; }
+        }
+        for (k = entree.mot + 1; k < decoupe.mots.length && decoupe.places[k] < limite; k++) {
+            if (estLa(decoupe.mots, k, entree.lemme)) { apres++; }
+        }
+        return avant + apres ? String(avant + 1) : "";
+    }
+
     function lireReglages(etiquette) {
         var r = { numerotation: "page", pas: "5", premier: "0", marge: "exterieure", unique: "true", separateur: "", gras: "true",
             ecart: "8" };
@@ -92,8 +157,9 @@
 
     /* Le contenu du bas d'une page : pour chaque étage, ses entrées à la suite.
        numero(x) rend le numéro de la ligne du caractère x, « » s'il est
-       hors de la page, et autre(x) ce qu'on écrit alors. */
-    function composer(entrees, reglages, numero, autre) {
+       hors de la page, et autre(x) ce qu'on écrit alors ; exposant(entree), le
+       numéro d'ordre de son lemme. */
+    function composer(entrees, reglages, numero, autre, exposant) {
         var sortie = { texte: "", plages: [], paragraphes: [] };
         for (var e = 0; e < ETAGES.length; e++) {
             var dernier = "", premiere = true;
@@ -113,7 +179,12 @@
                     ajouter(sortie, lignes, reglages.gras === "true" ? "Gras" : "");
                     ajouter(sortie, "\u00A0", "");
                 }
-                ajouterBalise(sortie, entree.texte);
+                var bout = entree.texte.indexOf("<r/>");
+                if (bout >= 0) {
+                    ajouterBalise(sortie, entree.texte.substring(0, bout));
+                    ajouter(sortie, exposant(entree), "Exposant");
+                }
+                ajouterBalise(sortie, bout < 0 ? entree.texte : entree.texte.substring(bout + 4));
                 dernier = lignes;
                 premiere = false;
             }
@@ -150,7 +221,9 @@
             if (e.fin < 0) { incompletes++; continue; }       // la fin porte le texte
             if (e.debut < 0) { e.debut = e.fin; }
             while (reperes[e.debut] && e.debut <= e.fin) { e.debut++; }
+            e.vide = -1;
             if (e.debut > e.fin) {
+                e.vide = e.fin;
                 // Passage vide (une addition) : la ligne est celle du mot qui précède.
                 while (e.fin > 0 && (reperes[e.fin] || /^[ \u00A0\u202F]$/.test(String(texte.characters[e.fin].contents)))) { e.fin--; }
                 e.debut = e.fin;
@@ -187,6 +260,16 @@
         }
         var reglages = lireReglages(doc.extractLabel("varians"));
         var entrees = lireEntrees(texte);
+        // Les mots du texte, pour les numéros d'ordre ; leurs places sont celles des caractères.
+        var contenuDuTexte = String(texte.contents);
+        var decoupe = longueur(contenuDuTexte) === texte.characters.length ? decouper(contenuDuTexte) : null;
+        for (var q = 0; q < entrees.length; q++) {
+            entrees[q].mot = decoupe ? trouverLemme(entrees[q], decoupe) : -1;
+            // Une addition en tête de paragraphe a la ligne du mot qui la suit.
+            if (entrees[q].vide >= 0 && entrees[q].mot >= 0 && decoupe.places[entrees[q].mot] > entrees[q].vide) {
+                entrees[q].debut = entrees[q].fin = decoupe.places[entrees[q].mot];
+            }
+        }
         var calqueTexte = texte.textContainers[0].itemLayer;
         var calqueApparat = calque(doc, CALQUE_APPARAT), calqueNumeros = calque(doc, CALQUE_NUMEROS);
         var hauteurPage = Number(doc.documentPreferences.pageHeight);
@@ -287,7 +370,9 @@
                 this.cadre = this.ecrit = null;
                 return 0;
             }
-            var contenu = composer(this.entrees, reglages, numeroDans(this.lignes), autre);
+            var lignes = this.lignes, contenu = composer(this.entrees, reglages, numeroDans(this.lignes), autre, function (entree) {
+                return ordre(entree, decoupe, lignes.debuts, lignes.fin);
+            });
             if (!this.cadre) {
                 this.cadre = this.bloc.parentPage.textFrames.add(calqueApparat, undefined, undefined, {
                     geometricBounds: [this.haut, this.bornes[1], this.fin, this.bornes[3]] });
@@ -388,6 +473,7 @@
         var bilan = "Apparat terminé : " + entrees.length + " entrées.";
         if (texte.overflows) { bilan += "\nIl reste du texte en excès à la dernière page."; }
         if (entrees.incompletes) { bilan += "\nRepères sans fin, laissés de côté : " + entrees.incompletes + "."; }
+        if (!decoupe) { bilan += "\nLes mots répétés sur une ligne n'ont pas pu être numérotés."; }
         if (trop.length) { bilan += "\nApparat trop long pour la page : " + trop.join(", ") + "."; }
         alert(bilan);
     }

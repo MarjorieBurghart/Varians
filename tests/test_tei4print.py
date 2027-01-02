@@ -110,7 +110,7 @@ def printed():
                         entry = [re.sub(r"^.*?@|\\text\w+", "", level).strip("{}") for level in (e.get("tex") or e.text).split("!")]
                         others.append(("index", ", ".join(entry)))
                     elif name(e) == "note":
-                        head = [(e.get("lemme") + " ] ", ())] if e.get("genre") == "apparat" else []
+                        head = [*idml.runs(e.get("lemme")), (" ] ", ())] if e.get("genre") == "apparat" else []
                         others.append(({"apparat": "apparat", "source": "source"}.get(e.get("genre"), "note"),
                                        _marked(head + idml.runs(e.get("tex")))))
                 rows += [("texte", _marked(text)), *others]

@@ -99,9 +99,9 @@ LONG = "unus duo tres quattuor quinque sex septem octo nouem decem"
 def test_a_lemma_of_more_than_ten_words_is_shortened(latex):
     assert rf"\lemma{{{LONG}}}" in latex("<p>" + _app(LONG, ("B", "x")) + "</p>")[1]
     body = "<p>" + _app(LONG + " undecim", ("B", "x")) + "</p>"
-    assert r"\lemma{unus duo tres \ldots{} nouem decem undecim}" in latex(body)[1]
+    assert r"\lemma{unus {[}...{]} undecim}" in latex(body)[1]
     assert rf"\lemma{{{LONG} undecim}}" in latex(body, [("longueur-lemme", "0")])[1]
-    assert r"\lemma{unus \ldots{} tres}" in latex("<p>" + _app("unus duo tres", ("B", "x")) + "</p>",
+    assert r"\lemma{unus {[}...{]} tres}" in latex("<p>" + _app("unus duo tres", ("B", "x")) + "</p>",
                                                   [("longueur-lemme", "2")])[1]
 
 

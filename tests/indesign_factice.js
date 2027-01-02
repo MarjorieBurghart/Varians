@@ -48,6 +48,7 @@ class Texte {                       // un <Story> : des caractères, des paragra
         this.overflows_ = i < this.signes.length;
     }
     get overflows() { this.composer(); return this.overflows_; }
+    get contents() { return this.signes.map((s) => s.c).join(""); }
     get textContainers() { return this.blocs.slice(); }
     get paragraphs() {
         return suite(this.paras.map((p) => ({ index: p.index, insertionPoints: point(p.index), appliedParagraphStyle: { name: p.style } })));
@@ -134,6 +135,7 @@ for (let tour = 0; tour < 2; tour++) {               // relancé : le même rés
         return { page: page.name, lignes: bloc.lignes.map((l, i) => signes.slice(l.index, (bloc.lignes[i + 1] || { index: bloc.fin }).index).map((s) => s.repere ? "" : s.c).join("")),
             styles: bloc.lignes.map((l) => paras.filter((p) => p.index <= l.index).pop().style),
             bas: bloc.bornes[2], libre: bloc.bornes[2] - bloc.y, apparat: cadre ? cadre.contents : "", haut: cadre ? cadre.bornes[0] : null,
+            exposants: cadre ? cadre.parentStory.styles.filter((s) => s[2] === "Exposant").map((s) => s.slice(0, 2)) : [],
             etages: cadre ? cadre.parentStory.paras.map((p) => p.style) : [], deborde: cadre ? cadre.parentStory.overflows : false,
             numeros: sur("Varians, numéros de ligne").map((b) => b.contents) };
     }));

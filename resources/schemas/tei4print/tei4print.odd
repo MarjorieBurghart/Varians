@@ -125,10 +125,13 @@
           <note type="message">Un apparat ne peut pas être dans une leçon rejetée</note>
         </div>
         <div type="cas" xml:id="altlem">
-          <head>Lemme écrit par l’éditeur</head>
-          <p>Varians abrège lui-même les lemmes longs. Pour en écrire un autre : <tag>note type="altLem"</tag>, à la fin de l’entrée.</p>
-          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>rex magnus Francorum</lem><rdg wit="#B">dux</rdg><note type="altLem">rex - Francorum</note></app></egXML>
-          <list type="rendu"><item n="texte">rex magnus Francorum</item><item n="apparat">rex - Francorum ] dux <hi rend="italic">B</hi></item></list>
+          <head>Lemme long, lemme écrit par l’éditeur</head>
+          <p>Varians abrège lui-même un lemme de plus de dix mots (un réglage) : il en garde le premier et le dernier, séparés par <val>[...]</val>.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>in principio creauit deus celum et terram terra autem erat inanis</lem><rdg wit="#B"/></app></egXML>
+          <list type="rendu"><item n="texte">in principio creauit deus celum et terram terra autem erat inanis</item><item n="apparat">in [...] inanis ] <hi rend="italic">om. B</hi></item></list>
+          <p>Pour écrire un autre lemme : <tag>note type="altLem"</tag>, à la fin de l’entrée.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>rex magnus Francorum</lem><rdg wit="#B">dux</rdg><note type="altLem">rex [...] Francorum</note></app></egXML>
+          <list type="rendu"><item n="texte">rex magnus Francorum</item><item n="apparat">rex [...] Francorum ] dux <hi rend="italic">B</hi></item></list>
         </div>
         <div type="cas" xml:id="remarque">
           <head>Remarque de l’éditeur</head>
@@ -175,8 +178,15 @@
           <list type="rendu"><item n="texte">res</item><item n="apparat">res ] rems <hi rend="italic">sic pro</hi> rem <hi rend="italic">A</hi></item></list>
           <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem wit="#A"><choice><sic>ress</sic><corr>res</corr></choice></lem><rdg wit="#B">rem</rdg></app></egXML>
           <list type="rendu"><item n="texte">res</item><item n="apparat">res ] ress <hi rend="italic">sic pro</hi> res <hi rend="italic">A</hi>, rem <hi rend="italic">B</hi></item></list>
+          <p>Pour signaler une forme fautive sans la corriger : <gi>sic</gi> seul, dans un <gi>lem</gi> ou un <gi>rdg</gi>. Le mot <hi rend="italic">sic</hi> est imprimé après elle.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>remanent</lem><rdg wit="#B"><sic>reremanent</sic></rdg></app></egXML>
+          <list type="rendu"><item n="texte">remanent</item><item n="apparat">remanent ] reremanent <hi rend="italic">sic B</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem wit="#A"><sic>remanent</sic></lem><rdg wit="#B">manent</rdg></app></egXML>
+          <list type="rendu"><item n="texte">remanent</item><item n="apparat">remanent ] remanent <hi rend="italic">sic A</hi>, manent <hi rend="italic">B</hi></item></list>
           <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">un <sic>res</sic></egXML>
-          <note type="schema"><gi>sic</gi> n’existe que dans un <gi>choice</gi>. De même, <gi>abbr</gi>, <gi>expan</gi>, <gi>orig</gi> et <gi>reg</gi> n’existent pas : on ne garde que la forme à imprimer.</note>
+          <note type="message">&lt;sic&gt; seul n’est permis que dans une leçon</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">un <abbr>dns</abbr></egXML>
+          <note type="schema"><gi>abbr</gi>, <gi>expan</gi>, <gi>orig</gi> et <gi>reg</gi> n’existent pas : on ne garde que la forme à imprimer.</note>
           <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">un <choice><sic>mot</sic><corr/></choice></egXML>
           <note type="message">&lt;corr&gt; est vide</note>
           <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem><choice><sic>ress</sic><corr>res</corr></choice></lem><rdg wit="#B">rem</rdg></app></egXML>
@@ -408,7 +418,7 @@
           <classSpec ident="att.global.linking" type="atts" module="linking" mode="change"><attList><attDef ident="synch" mode="delete"/><attDef ident="sameAs" mode="delete"/><attDef ident="copyOf" mode="delete"/><attDef ident="exclude" mode="delete"/><attDef ident="select" mode="delete"/><attDef ident="next" mode="delete"/><attDef ident="prev" mode="delete"/></attList></classSpec>
           <macroSpec ident="t4p.texte" module="tei4print" mode="add">
             <desc xml:lang="fr">Ce que peut contenir un paragraphe, un vers, un titre ou une leçon, en plus du texte.</desc>
-            <content><alternate><elementRef key="hi"/><elementRef key="foreign"/><elementRef key="title"/><elementRef key="quote"/><elementRef key="cit"/><elementRef key="app"/><elementRef key="choice"/><elementRef key="surplus"/><elementRef key="subst"/><elementRef key="del"/><elementRef key="add"/><elementRef key="unclear"/><elementRef key="supplied"/><elementRef key="gap"/><elementRef key="note"/><elementRef key="index"/><elementRef key="pb"/><elementRef key="lb"/><elementRef key="persName"/><elementRef key="placeName"/></alternate></content>
+            <content><alternate><elementRef key="hi"/><elementRef key="foreign"/><elementRef key="title"/><elementRef key="quote"/><elementRef key="cit"/><elementRef key="app"/><elementRef key="choice"/><elementRef key="sic"/><elementRef key="surplus"/><elementRef key="subst"/><elementRef key="del"/><elementRef key="add"/><elementRef key="unclear"/><elementRef key="supplied"/><elementRef key="gap"/><elementRef key="note"/><elementRef key="index"/><elementRef key="pb"/><elementRef key="lb"/><elementRef key="persName"/><elementRef key="placeName"/></alternate></content>
           </macroSpec>
           <elementSpec ident="front" module="textstructure" mode="change">
             <desc xml:lang="fr">Les préliminaires, imprimés avant le texte.</desc>
@@ -546,8 +556,8 @@
             <content><sequence><elementRef key="sic"/><elementRef key="corr"/></sequence></content>
           </elementSpec>
           <elementSpec ident="sic" module="core" mode="change">
-            <desc xml:lang="fr">La forme fautive.</desc>
-            <classes mode="replace"><memberOf key="att.global"/></classes>
+            <desc xml:lang="fr">La forme fautive ; seule, dans une leçon, elle est suivie de « sic ».</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.pPart.editorial"/></classes>
             <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
           </elementSpec>
           <elementSpec ident="corr" module="core" mode="change">
@@ -711,7 +721,7 @@
             <constraint>
               <sch:rule context="tei:lem">
                 <sch:assert test="count((@wit, @resp, @source)) le 1">Ce lemme a plusieurs origines : gardez @wit, @resp ou @source.</sch:assert>
-                <sch:report test="not(@wit) and exists(.//(tei:subst | tei:del | tei:add | tei:unclear | tei:choice)[empty(ancestor::tei:rdg)][ancestor::tei:lem[1] is current()])">Ce lemme montre le travail d’un témoin sans le nommer : ajoutez @wit.</sch:report>
+                <sch:report test="not(@wit) and exists(.//(tei:subst | tei:del | tei:add | tei:unclear | tei:choice | tei:sic)[empty(ancestor::tei:rdg)][ancestor::tei:lem[1] is current()])">Ce lemme montre le travail d’un témoin sans le nommer : ajoutez @wit.</sch:report>
               </sch:rule>
             </constraint>
           </constraintSpec>
@@ -733,6 +743,16 @@
                 <sch:report test="self::tei:add[parent::tei:subst] and normalize-space(.) = ''">Le &lt;add&gt; d’un &lt;subst&gt; donne le mot corrigé : il ne peut pas être vide.</sch:report>
                 <sch:report test="self::tei:del and normalize-space(.) = '' and empty(.//tei:gap)">Ce &lt;del&gt; est vide : donnez le mot annulé, ou &lt;gap reason="illegible"/&gt;.</sch:report>
                 <sch:report test="exists(ancestor::tei:surplus | ancestor::tei:choice)">&lt;<sch:value-of select="name()"/>&gt; ne peut pas être dans &lt;<sch:value-of select="name(ancestor::*[self::tei:surplus or self::tei:choice][1])"/>&gt;.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-sic" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Une forme fautive, sans correction.</desc>
+            <constraint>
+              <sch:rule context="tei:sic[not(parent::tei:choice)]">
+                <sch:assert test="exists((ancestor::tei:lem | ancestor::tei:rdg)) and empty(ancestor::tei:note | ancestor::tei:bibl)">&lt;sic&gt; seul n’est permis que dans une leçon : ailleurs, écrivez &lt;choice&gt;, avec &lt;sic&gt; et &lt;corr&gt;.</sch:assert>
+                <sch:report test="normalize-space(.) = ''">Ce &lt;sic&gt; est vide : donnez la forme fautive.</sch:report>
+                <sch:report test="exists(ancestor::tei:choice | ancestor::tei:surplus | ancestor::tei:sic)">&lt;sic&gt; seul ne peut pas être dans une autre intervention de l’éditeur.</sch:report>
               </sch:rule>
             </constraint>
           </constraintSpec>

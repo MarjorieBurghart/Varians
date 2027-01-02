@@ -116,7 +116,7 @@ interprétations de noms, personnes, lieux.
 1. Lemmes et variantes en minuscules : c'est la règle du domaine.
 2. Références bibliques, au choix : dans le texte entre chevrons (défaut), ou
    dans un étage de notes.
-3. Lemme abrégé au-delà de 10 mots, réglable.
+3. Lemme abrégé au-delà de 10 mots, réglable : « premier [...] dernier ».
 4. Noms propres en minuscules aussi dans l'apparat ; une case garde la majuscule
    de ceux qui sont balisés (`majuscule-noms-propres`, faux par défaut).
 5. Une addition en tête de paragraphe prend pour lemme le mot suivant, avec
@@ -301,5 +301,30 @@ Schematron comprises, que Varians applique avec F8) et `tei4print.html`.
 rendu dans les feuilles oblige donc à changer l'ODD. Ce que l'ODD interdit et que
 les feuilles acceptent encore (`<app>` dans `<rdg>` ou `<note>`, `<p>` dans
 `<item>`, `<quote>` directement dans `<div>`, lettres ajoutées dans un mot…) reste
-à régler par la conversion vers TEI4Print, qui n'est pas écrite. Aucun module de
+à régler par la conversion (section suivante). Aucun module de
 Varians n'est modifié : l'utilisateur choisit le RNG dans son projet.
+
+`<sic>` seul (décision de l'autrice) : permis dans `<lem>` et `<rdg>` ;
+« remanent ] reremanent sic B ». Dans un lemme, il demande @wit, et le témoin du
+lemme a sa leçon : « remanent ] remanent sic A, manent B » (`f:sic-seul`).
+
+## De la TEI courante à TEI4Print
+
+`rendering/vers-tei4print.xsl` (scénario Saxon, paramètre `temoin-de-base`) :
+importe `edition-latex.xsl` pour lire le fichier comme lui. Rien ne l'appelle
+encore : ni scénario prédéfini, ni formulaire. Ce qu'elle change ou ne sait pas
+régler est dit deux fois : par `xsl:message`, et dans un commentaire en tête du
+résultat, qu'on lit dans Varians. Ce qu'elle ne sait pas régler reste tel quel : le
+schéma le montre. `tests/test_vers_tei4print_saxon.py` prouve qu'un fichier déjà
+en TEI4Print ne change pas, et qu'une édition entière s'imprime comme avant.
+Hors de portée : `<listApp>`, xi:include, tableaux et théâtre (mis en
+paragraphes), habitudes propres à un projet.
+
+## Lemme répété sur sa ligne (InDesign)
+
+« la² ] lu B » : `idml.py` écrit `<r/>` après le lemme dans le repère de fin, et
+`varians-apparat.jsx` y met le numéro d'ordre, style « Exposant », quand le lemme
+est plusieurs fois sur sa ligne. Sans différence de casse ; mots entiers ; les
+folios et les références entre chevrons ne comptent pas ; un lemme abrégé ou
+écrit par l'éditeur n'a pas de numéro. Essayé sur l'InDesign factice des tests,
+pas encore dans InDesign. Le PDF ne le fait pas (reledmac a `\sameword`).

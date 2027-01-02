@@ -255,8 +255,8 @@
     <xsl:text> </xsl:text><xsl:apply-templates mode="mot"/><xsl:text> </xsl:text>
   </xsl:template>
 
-  <!-- Les mots d'un lemme : sans ponctuation, abrégés s'ils sont trop nombreux
-       (les trois premiers … les trois derniers). -->
+  <!-- Les mots d'un lemme : sans ponctuation, abrégés s'ils sont trop nombreux :
+       « premier [...] dernier ». -->
   <xsl:function name="f:mots" as="xs:string*">
     <xsl:param name="texte" as="xs:string"/>
     <xsl:variable name="mots" select="tokenize($texte) ! replace(., '^[,.;:!?…«»“”„&quot;()]+|[,.;:!?…«»“”„&quot;()]+$', '')"/>
@@ -267,11 +267,8 @@
     <xsl:variable name="mots" select="f:mots($texte)"/>
     <!-- Un lemme de seule ponctuation la garde. -->
     <xsl:sequence select="if (empty($mots)) then f:tex(normalize-space($texte))
-      else if ($longueur-lemme gt 0 and count($mots) gt max(($longueur-lemme, 6)))
-        then f:tex(string-join($mots[position() le 3], ' ')) || ' \ldots{} '
-             || f:tex(string-join($mots[position() gt last() - 3], ' '))
-      else if ($longueur-lemme gt 0 and count($mots) gt $longueur-lemme)
-        then f:tex($mots[1]) || ' \ldots{} ' || f:tex($mots[last()])
+      else if ($longueur-lemme gt 0 and count($mots) gt max(($longueur-lemme, 2)))
+        then f:tex($mots[1] || ' [...] ' || $mots[last()])
       else f:tex(string-join($mots, ' '))"/>
   </xsl:function>
 

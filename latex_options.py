@@ -198,7 +198,7 @@ GROUPS = (
             ("crochet", "Un crochet : lemme ] variante"), ("deux-points", "Deux-points : lemme: variante"),
             ("aucun", "Une espace")), help="Vous pouvez aussi écrire un autre signe."),
         Option("longueur-lemme", "int", "10", "Abréger un lemme de plus de", minimum=0, maximum=100, unit=" mots",
-               zero="Ne jamais abréger", help="Le lemme garde ses premiers et ses derniers mots."),
+               zero="Ne jamais abréger", help="Il reste son premier et son dernier mot : rex [...] Francorum."),
         Option("mot-omission", "text", "om.", "Mot pour une omission"),
         Option("mot-addition", "text", "add.", "Mot pour une addition",
                help="L'addition prend pour lemme le mot qui la précède : inquit ] mecum add. B"),
@@ -466,10 +466,8 @@ def sample_html(chosen) -> str:
 
     limit = int(chosen["longueur-lemme"])
     words = "et cum esset in ciuitate magna uidit turbam multam nimis et docebat".split()
-    if limit and len(words) > max(limit, 6):
-        long = " ".join(words[:3]) + " … " + " ".join(words[-3:])
-    elif limit and len(words) > limit:
-        long = f"{words[0]} … {words[-1]}"
+    if limit and len(words) > max(limit, 2):
+        long = f"{words[0]} [...] {words[-1]}"
     else:
         long = " ".join(words)
     entries = [(1, entry(dixit, ("ait", "B"), (italic(said("mot-omission")), "C"))),

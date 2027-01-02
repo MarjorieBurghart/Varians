@@ -361,6 +361,14 @@
     <xsl:param name="montrer" as="element()?"/>
     <xsl:sequence select="$avec-marques and exists($n/self::tei:unclear[empty(ancestor::tei:unclear)]) and f:en-entier($n, $montrer)"/>
   </xsl:function>
+  <!-- <sic> sans <choice> dans la leçon retenue : « remanent ] remanent sic A »,
+       si elle nomme ses témoins. Dans une autre leçon, sa mention suffit. -->
+  <xsl:function name="f:sic-seul" as="xs:boolean">
+    <xsl:param name="n" as="element()"/>
+    <xsl:param name="montrer" as="element()?"/>
+    <xsl:sequence select="$avec-marques and exists($n/self::tei:sic[not(parent::tei:choice)][normalize-space()])
+      and exists(f:wit($montrer)) and f:en-entier($n, $montrer)"/>
+  </xsl:function>
   <xsl:function name="f:flou-ici" as="xs:boolean">
     <xsl:param name="n" as="element()"/>
     <xsl:param name="montrer" as="element()?"/>
@@ -567,6 +575,7 @@
     <xsl:variable name="corrections" select="$retenue/descendant::tei:choice[f:lecon-de(.) is $retenue][f:sic-en-ligne(., $retenue)]
       | $retenue/descendant::*[self::tei:subst or self::tei:del][f:lecon-de(.) is $retenue][f:corr-ex-en-ligne(., $retenue)]
       | $retenue/descendant::tei:unclear[f:lecon-de(.) is $retenue][f:flou(., $retenue)]
+      | $retenue/descendant::tei:sic[f:lecon-de(.) is $retenue][f:sic-seul(., $retenue)]
       | $retenue/descendant::tei:add[f:lecon-de(.) is $retenue][f:ajout-de-scribe(., $retenue)]"/>
     <xsl:variable name="signes" select="$retenue/descendant::*[self::tei:gap or self::tei:space or self::tei:app or self::tei:graphic
       or self::tei:lacunaStart or self::tei:lacunaEnd][empty(ancestor::* intersect ($surplus, $corrections))]"/>

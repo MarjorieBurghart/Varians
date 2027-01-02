@@ -94,7 +94,7 @@ def test_the_sample_follows_the_choices():
     chosen = lo.values(())
     sample = lo.sample_html(chosen)
     assert "petrus&nbsp;] paulus <i>C</i>" in sample and "dixit&nbsp;]" in sample
-    assert "et cum esset … nimis et docebat" in sample and "⟨Gn 1, 1⟩" in sample
+    assert "et [...] docebat" in sample and "⟨Gn 1, 1⟩" in sample
     chosen.update({"majuscule-noms-propres": "true", "longueur-lemme": "0", "references-bibliques": "etage",
                    "mot-omission": "<deest>"})
     sample = lo.sample_html(chosen)
