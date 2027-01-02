@@ -43,7 +43,7 @@
   exclude-result-prefixes="#all">
 
   <xsl:include href="apparat-commun.xsl"/>
-  <xsl:variable name="avec-incertain" as="xs:boolean" select="false()"/>
+  <xsl:variable name="avec-marques" as="xs:boolean" select="false()"/>
   <xsl:variable name="forme-main" as="xs:string" select="'exposant'"/>
   <xsl:output method="xml" encoding="UTF-8"/>
   <xsl:mode on-no-match="shallow-copy"/>

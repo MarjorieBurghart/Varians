@@ -262,7 +262,7 @@ Permis seulement dans un `<lem>` ou un `<rdg>` (décision de l'autrice) : « rex
 lex (?) B ». Dans le `<lem>`, la leçon de ses témoins devient une variante,
 « rex ] rex (?) A, dux B ». La mention vient une fois, à la fin du mot.
 Réglage : `mot-incertain`. Hors d'un apparat, rien n'est signalé à l'impression.
-Word et ODT ne changent pas (`$avec-incertain`) : hors périmètre, décision de
+Word et ODT ne changent pas (`$avec-marques`) : hors périmètre, décision de
 l'autrice.
 Formule « (?) » choisie par l'autrice, plutôt que « ut vid. ».
 
@@ -273,3 +273,12 @@ dans l'ODD : une règle Schematron qui limite l'abréviation du livre à une lis
 celle de la Summa Guiotina : les 76 `@code` de `f:livres` (`index-bible.xsl`).
 La forme `<bibl type="Rm" subtype="15" n="31">` est à convertir ; les feuilles
 lisent déjà les deux.
+
+## Un mot ajouté par le copiste
+
+`<rdg wit="#B"><add place="margin">locum</add></rdg>` : « locum ] locum add. in
+marg. B » (décision de l'autrice ; la leçon est répétée même identique au lemme).
+`@place` : above, below, interlinear → interl. ; margin… → in marg. ; top, bottom →
+in marg. sup., in marg. inf. ; inline → rien ; une autre valeur, telle quelle.
+Pas dans un `<subst>`, ni pour des lettres ajoutées dans un mot. Word et ODT ne
+changent pas.

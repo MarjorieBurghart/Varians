@@ -46,7 +46,7 @@
   exclude-result-prefixes="#all">
 
   <xsl:include href="apparat-commun.xsl"/>
-  <xsl:variable name="avec-incertain" as="xs:boolean" select="true()"/>
+  <xsl:variable name="avec-marques" as="xs:boolean" select="true()"/>
   <xsl:variable name="forme-main" as="xs:string" select="'exposant'"/>
   <xsl:output method="html" html-version="5" encoding="UTF-8" indent="yes"/>
   <xsl:mode name="base" on-no-match="shallow-skip"/>
@@ -540,7 +540,7 @@
           <xsl:otherwise><xsl:apply-templates select="(?lecon[self::tei:del], ?lecon[not(self::tei:del)]/node())" mode="lecture"><xsl:with-param name="montrer" tunnel="yes" select="?lecon"/><xsl:with-param name="dans-apparat" tunnel="yes" select="true()"/><xsl:with-param name="lemme" tunnel="yes" select="false()"/></xsl:apply-templates></xsl:otherwise>
         </xsl:choose>
       </span>
-      <xsl:if test="?genre = 'add' and not(f:rature-seule(?lecon))"><xsl:text> </xsl:text><i class="editeur"><xsl:value-of select="$f:add"/></i></xsl:if>
+      <xsl:if test="?genre = 'add' and not(f:rature-seule(?lecon))"><xsl:text> </xsl:text><i class="editeur"><xsl:value-of select="normalize-space($f:add || ' ' || f:lieu-de-lecon(?lecon))"/></i></xsl:if>
       <xsl:if test="?sigles != ''"><xsl:text> </xsl:text><i class="temoin"><xsl:value-of select="?sigles"/></i></xsl:if>
       <xsl:if test="?suppression"><xsl:value-of select="if (?sigles = '') then ' ' else ', '"/><i class="editeur"><xsl:value-of select="$f:delevi"/></i></xsl:if>
     </xsl:for-each>
@@ -683,6 +683,13 @@
   </xsl:template>
   <xsl:template match="tei:ptr" mode="base lecture">
     <xsl:if test="f:lien(@target)"><a href="{string(@target)}"><xsl:value-of select="f:libelle('publication.reference')"/></a></xsl:if>
+  </xsl:template>
+  <xsl:template match="tei:add" mode="lecture" priority="1">
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:next-match/>
+    <xsl:if test="f:ajout-de-scribe(., $montrer)">
+      <xsl:text> </xsl:text><i class="editeur"><xsl:value-of select="normalize-space($f:add || ' ' || f:lieu(.))"/></i>
+    </xsl:if>
   </xsl:template>
   <xsl:template match="tei:unclear" mode="lecture" priority="1">
     <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>

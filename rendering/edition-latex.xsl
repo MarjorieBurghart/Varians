@@ -40,7 +40,7 @@
   exclude-result-prefixes="#all">
 
   <xsl:include href="apparat-commun.xsl"/>
-  <xsl:variable name="avec-incertain" as="xs:boolean" select="true()"/>
+  <xsl:variable name="avec-marques" as="xs:boolean" select="true()"/>
   <xsl:include href="index-bible.xsl"/>
   <xsl:output method="text" encoding="UTF-8"/>
   <xsl:strip-space elements="tei:TEI tei:teiHeader tei:text tei:front tei:body tei:back tei:div tei:div1
@@ -301,6 +301,14 @@
     <xsl:apply-templates mode="tex"/>
     <xsl:if test="f:flou-ici(., $montrer)"><xsl:value-of select="f:tex-incertain()"/></xsl:if>
   </xsl:template>
+  <!-- <add> : « locum add. interl. ». -->
+  <xsl:template match="tei:add" mode="tex">
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:apply-templates mode="tex"/>
+    <xsl:if test="f:ajout-de-scribe(., $montrer)">
+      <xsl:value-of select="' ' || f:it(f:tex(normalize-space($mot-addition || ' ' || f:lieu(.))))"/>
+    </xsl:if>
+  </xsl:template>
   <!-- <subst> : voir apparat-commun.xsl. -->
   <xsl:template match="tei:subst[f:subst-de-scribe(.)] | tei:del[f:rature-de-mot(.)]" mode="tex">
     <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
@@ -458,7 +466,7 @@
                 <xsl:with-param name="apparat" tunnel="yes" select="true()"/>
                 <xsl:with-param name="montrer" tunnel="yes" select="?lecon"/>
               </xsl:apply-templates>
-              <xsl:if test="?genre = 'add' and not(f:rature-seule(?lecon))"><xsl:text> </xsl:text><xsl:value-of select="f:it(f:tex($add))"/></xsl:if>
+              <xsl:if test="?genre = 'add' and not(f:rature-seule(?lecon))"><xsl:text> </xsl:text><xsl:value-of select="f:it(f:tex(normalize-space($add || ' ' || f:lieu-de-lecon(?lecon))))"/></xsl:if>
             </xsl:otherwise>
           </xsl:choose>
         </xsl:variable>

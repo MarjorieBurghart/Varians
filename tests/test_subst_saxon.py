@@ -205,3 +205,25 @@ def test_a_word_struck_by_the_scribe_is_not_an_addition(render, reading, entry):
     latex = re.sub(r"\\textit\{([^{}]*)\}", r"\1", render("edition-latex.xsl", body))
     assert rf"\Afootnote{{{entry}}}" in latex
     assert entry in re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", render("edition-critique.xsl", body)))
+
+
+@pytest.mark.parametrize("lemma, reading, entry", [
+    ("rex", "<add>rex</add>", "rex add. B"),
+    ("rex", '<add place="above">rex</add>', "rex add. interl. B"),
+    ("rex", '<add place="margin">rex</add>', "rex add. in marg. B"),
+    ("rex", '<add place="margin-left">rex</add>', "rex add. in marg. B"),
+    ("rex", '<add place="bottom">rex</add>', "rex add. in marg. inf. B"),
+    ("rex", '<add place="inline">rex</add>', "rex add. B"),
+    ("rex", '<add hand="#m2" place="margin">rex</add>', "rex add. in marg. B²"),
+    ("rex", "re<add>ge</add>m", "regem B"),                                # des lettres, non le mot
+    ("rex", 'rex <add place="margin">bonus</add>', "rex bonus add. in marg. B"),
+    ('<add place="above">rex</add>', "dux", "rex add. interl. A, dux B"),
+    ("", '<add place="margin">bis</add>', "bis add. in marg. B"),          # « add. » une seule fois
+])
+def test_a_word_added_by_the_scribe(render, lemma, reading, entry):
+    body = app(lemma, ("B", reading))
+    latex = re.sub(r"\\textit\{([^{}]*)\}", r"\1", render("edition-latex.xsl", body))
+    assert rf"\Afootnote{{{entry}}}" in latex
+    html = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", render("edition-critique.xsl", body)))
+    assert entry.replace(", ", " ; ") in html
+    assert "marg." not in render("apparat-en-notes.xsl", body)             # DOCX et ODT : hors périmètre

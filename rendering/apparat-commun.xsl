@@ -52,7 +52,9 @@
     de l'apparat est en romain : l'éditeur met lui-même l'italique, par <hi>.
   - <unclear> dans une leçon : « lex (?) B » ; dans la leçon retenue, la
     leçon de ses témoins devient une variante, « rex ] rex (?) A ».
-    Chaque feuille déclare $avec-incertain (faux pour DOCX et ODT).
+    Chaque feuille déclare $avec-marques (faux pour DOCX et ODT).
+  - <add> seul (hors d'un <subst>) dans une leçon : « locum add. B », et la
+    place donnée par @place, « locum add. in marg. B ».
   - Origine d'une leçon sans témoin (f:mention, f:sigles) : @source, « rex ]
     Migne, … » ; @resp d'un <lem>, « rex ] scripsi, … » si c'est l'éditeur.
 
@@ -357,7 +359,7 @@
   <xsl:function name="f:flou" as="xs:boolean">
     <xsl:param name="n" as="node()?"/>
     <xsl:param name="montrer" as="element()?"/>
-    <xsl:sequence select="$avec-incertain and exists($n/self::tei:unclear[empty(ancestor::tei:unclear)]) and f:en-entier($n, $montrer)"/>
+    <xsl:sequence select="$avec-marques and exists($n/self::tei:unclear[empty(ancestor::tei:unclear)]) and f:en-entier($n, $montrer)"/>
   </xsl:function>
   <xsl:function name="f:flou-ici" as="xs:boolean">
     <xsl:param name="n" as="element()"/>
@@ -370,6 +372,34 @@
     <xsl:param name="montrer" as="element()?"/>
     <xsl:sequence select="matches($t, '^' || $f:lettres) and f:flou($t/preceding-sibling::node()[1], $montrer)
       and not(matches($t, '^' || $f:lettres || '$') and $t/following-sibling::node()[1][self::tei:unclear])"/>
+  </xsl:function>
+  <!-- <add> hors d'un <subst>, dans une leçon imprimée comme variante : un ajout
+       du scribe. Des lettres ajoutées dans un mot ne sont pas signalées (« regem
+       add. » dirait que le mot entier l'est), ni une leçon qui est déjà une
+       addition (voir f:lieu-de-lecon). -->
+  <xsl:function name="f:ajout-de-scribe" as="xs:boolean">
+    <xsl:param name="n" as="element(tei:add)"/>
+    <xsl:param name="montrer" as="element()?"/>
+    <xsl:sequence select="$avec-marques and empty($n/(ancestor::tei:subst | ancestor::tei:add)) and normalize-space($n) != ''
+      and f:en-entier($n, $montrer)
+      and not(f:omission(f:choix(f:lecon-de($n)/ancestor::tei:app[1])))
+      and not(matches(string($n/preceding-sibling::node()[1]), $f:lettres || '$') and matches($n, '^' || $f:lettres))
+      and not(matches(string($n/following-sibling::node()[1]), '^' || $f:lettres) and matches($n, $f:lettres || '$'))"/>
+  </xsl:function>
+  <!-- @place : « interl. », « in marg. »… ; une valeur inconnue telle quelle. -->
+  <xsl:function name="f:lieu" as="xs:string">
+    <xsl:param name="add" as="element()?"/>
+    <xsl:sequence select="string-join(distinct-values(tokenize($add/@place) ! (
+      if (. = ('above', 'below', 'interlinear', 'supralinear', 'infralinear')) then 'interl.'
+      else if (matches(., '^margin|margin$')) then 'in marg.'
+      else if (. = 'top') then 'in marg. sup.' else if (. = 'bottom') then 'in marg. inf.'
+      else if (. = 'inline') then () else .)), ', ')"/>
+  </xsl:function>
+  <!-- La place d'une leçon tout entière dans un <add>. -->
+  <xsl:function name="f:lieu-de-lecon" as="xs:string">
+    <xsl:param name="lecon" as="element()?"/>
+    <xsl:variable name="add" select="$lecon/tei:add"/>
+    <xsl:sequence select="if (count($add) = 1 and empty($lecon/node()[not(self::tei:add)][normalize-space()])) then f:lieu($add) else ''"/>
   </xsl:function>
   <!-- De même, pour l'appel d'une entrée hors de tout apparat. -->
   <xsl:function name="f:subst-seul-a-finir" as="element()?">
@@ -536,7 +566,8 @@
     <xsl:variable name="surplus" select="$retenue/descendant::*[self::tei:surplus or self::tei:del][f:lecon-de(.) is $retenue][f:retire(.)]"/>
     <xsl:variable name="corrections" select="$retenue/descendant::tei:choice[f:lecon-de(.) is $retenue][f:sic-en-ligne(., $retenue)]
       | $retenue/descendant::*[self::tei:subst or self::tei:del][f:lecon-de(.) is $retenue][f:corr-ex-en-ligne(., $retenue)]
-      | $retenue/descendant::tei:unclear[f:lecon-de(.) is $retenue][f:flou(., $retenue)]"/>
+      | $retenue/descendant::tei:unclear[f:lecon-de(.) is $retenue][f:flou(., $retenue)]
+      | $retenue/descendant::tei:add[f:lecon-de(.) is $retenue][f:ajout-de-scribe(., $retenue)]"/>
     <xsl:variable name="signes" select="$retenue/descendant::*[self::tei:gap or self::tei:space or self::tei:app or self::tei:graphic
       or self::tei:lacunaStart or self::tei:lacunaEnd][empty(ancestor::* intersect ($surplus, $corrections))]"/>
     <xsl:variable name="ajouts" select="exists($retenue) and (f:omission($retenue)
