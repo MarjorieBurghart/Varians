@@ -47,6 +47,8 @@
     une leçon, un <del> seul : « rex dux del. B ».
   - La main (@hand d'un <add>, d'un <subst>, d'un <del> ou de la leçon) : en
     exposant du sigle, « rex ] lex corr. ex dux B² » (f:sigles).
+  - Une <note> dans une leçon : telle quelle, à sa place, sans parenthèses,
+    donc avant le sigle, « et cetera ] om. post dixit transp. B ».
   - Origine d'une leçon sans témoin (f:mention, f:sigles) : @source, « rex ]
     Migne, … » ; @resp d'un <lem>, « rex ] scripsi, … » si c'est l'éditeur.
 
@@ -453,6 +455,24 @@
       | $lecon/descendant::tei:subst[f:subst-de-scribe(.)]/(node() except tei:add)
       | $lecon/descendant::tei:del[f:rature-de-mot(.)]"/>
     <xsl:sequence select="normalize-space(string-join($lecon/descendant::text()[empty(ancestor-or-self::node() intersect $hors)], ''))"/>
+  </xsl:function>
+
+  <!-- Une note écrite dans une leçon, et non dans une autre note. -->
+  <xsl:function name="f:note-de-lecon" as="xs:boolean">
+    <xsl:param name="n" as="element(tei:note)"/>
+    <xsl:variable name="lecon" select="f:lecon-de($n)"/>
+    <xsl:sequence select="exists($lecon) and empty($n/ancestor::tei:note intersect $lecon/descendant::*)"/>
+  </xsl:function>
+  <!-- L'espace après cette note, si un mot la touche. -->
+  <xsl:function name="f:apres-note-de-lecon" as="xs:string">
+    <xsl:param name="n" as="element(tei:note)"/>
+    <xsl:sequence select="if (matches(string($n/following-sibling::node()[1]), '^[\p{L}\p{N}]')) then ' ' else ''"/>
+  </xsl:function>
+  <!-- La note d'une leçon vide dit déjà l'omission (« om. per hom. ») : ne pas
+       répéter « om. ». -->
+  <xsl:function name="f:omission-dite" as="xs:boolean">
+    <xsl:param name="lecon" as="element()"/>
+    <xsl:sequence select="matches(normalize-space(string($lecon/descendant::tei:note[1])), '^(om\.|omis|omit|deest|desunt)', 'i')"/>
   </xsl:function>
 
   <!-- Une omission : ni texte, ni lacune, ni rien qui ait valeur de leçon. -->

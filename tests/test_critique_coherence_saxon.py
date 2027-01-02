@@ -102,5 +102,5 @@ def test_the_note_of_the_lemma_is_not_repeated_in_the_apparatus(project):
                                         '<rdg wit="#C"><note>Omittit C.</note></rdg></app> dolor.</p></div>')
     result, tree = _edition(project, name, "A")
     assert result.ok, result.error
-    assert _entries(tree) == [("1", "ipsum ] ipsam (Nota lectionis.) B ; om. (Omittit C.) C")]
+    assert _entries(tree) == [("1", "ipsum ] ipsam Nota lectionis. B ; Omittit C. C")]
     assert _entries(tree, "notes") == [("a", "Nota lemmatis.")]

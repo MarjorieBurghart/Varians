@@ -159,7 +159,7 @@
       <xsl:choose>
         <xsl:when test="?genre = 'corr'"><xsl:call-template name="corr-ex"><xsl:with-param name="subst" select="?lecon"/></xsl:call-template></xsl:when>
         <xsl:when test="?genre = 'om'">
-          <hi rend="italic"><xsl:value-of select="$f:om"/></hi>
+          <xsl:if test="not(f:omission-dite(?lecon))"><hi rend="italic"><xsl:value-of select="$f:om"/></hi></xsl:if>
           <xsl:apply-templates select="?lecon//tei:note" mode="note"/>
         </xsl:when>
         <xsl:otherwise>
@@ -340,7 +340,10 @@
   <xsl:template match="tei:note" mode="note">
     <xsl:param name="lemme" tunnel="yes" as="xs:boolean" select="false()"/>
     <xsl:if test="not($lemme)">
-      <xsl:text> (</xsl:text><hi rend="italic"><xsl:apply-templates mode="note"/></hi><xsl:text>)</xsl:text>
+      <xsl:variable name="nue" select="f:note-de-lecon(.)"/>
+      <xsl:value-of select="if ($nue) then ' ' else ' ('"/>
+      <hi rend="italic"><xsl:apply-templates mode="note"/></hi>
+      <xsl:value-of select="if ($nue) then f:apres-note-de-lecon(.) else ')'"/>
     </xsl:if>
   </xsl:template>
   <xsl:template match="tei:lb" mode="note">

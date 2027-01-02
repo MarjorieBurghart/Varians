@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""<subst> et <del> du scribe : dans l'apparat, jamais dans le texte établi."""
+"""<subst>, <del> et <note> dans une leçon. Ceux du scribe : dans l'apparat, jamais dans le texte établi."""
 from __future__ import annotations
 
 import re
@@ -144,3 +144,22 @@ def test_the_number_of_a_hand_is_read_in_its_description(render, monkeypatch):
 def test_a_raised_digit_missing_from_the_font_has_a_fallback(render):
     assert r"\else\textsuperscript{4}\fi}" in render("edition-latex.xsl", by("#m4", CASES[0][0]))
     assert r"\textsuperscript{4}" not in render("edition-latex.xsl", CASES[0][0])
+
+
+@pytest.mark.parametrize("reading, entry", [
+    ("<note>post dixit transp.</note>", "om. post dixit transp. B"),
+    ("<note>om. per hom.</note>", "om. per hom. B"),                       # « om. » n'est pas répété
+    ("lex <note>in marg.</note> dux", "lex in marg. dux B"),
+    ("lex<note>in marg.</note>", "lex in marg. B"),
+])
+def test_a_note_in_a_reading_is_printed_as_it_is_before_the_siglum(render, reading, entry):
+    body = app("rex", ("B", reading))
+    latex = re.sub(r"\\textit\{([^{}]*)\}", r"\1", render("edition-latex.xsl", body))
+    assert rf"\Afootnote{{{entry}}}" in latex
+    for sheet in ("edition-critique.xsl", "apparat-en-notes.xsl"):
+        assert f"rex ] {entry}" in re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", render(sheet, body)))
+
+
+def test_a_note_on_the_whole_entry_keeps_its_parentheses(render):
+    body = app("rex", ("B", "lex")).replace("</app>", "<note>sic Migne</note></app>")
+    assert r"lex \textit{B} (\textit{sic Migne})" in render("edition-latex.xsl", body)

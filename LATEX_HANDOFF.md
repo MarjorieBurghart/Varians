@@ -244,3 +244,13 @@ dux B² », réglage `forme-main` (`exposant`, `mot` : « B m. 2 »). Le numéro
 `handNote/@n`, sinon les chiffres qui finissent l'identifiant (`#m2`) ; sans
 numéro, l'identifiant est imprimé. Plusieurs témoins : « B C (m. 2) ». Hors d'un
 apparat, sans sigle : « rex ] corr. ex dux m. 2 ».
+
+## `<note>` dans une leçon, et transpositions
+
+Une `<note>` dans un `<rdg>` est imprimée telle quelle, à sa place, sans
+parenthèses : « et cetera ] om. post dixit transp. B ». Si elle dit déjà
+l'omission (« om. per hom. »), « om. » n'est pas répété. Une `<note>` de l'`<app>`
+entier reste à la fin, entre parenthèses.
+
+**À reprendre** (décision de l'autrice) : les transpositions à distance
+(`<app exclude>`). D'ici là, une note dans le `<rdg>`.

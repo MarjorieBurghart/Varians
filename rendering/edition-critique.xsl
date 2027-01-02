@@ -535,7 +535,7 @@
       <span class="variantes">
         <xsl:choose>
           <xsl:when test="?genre = 'corr'"><xsl:call-template name="corr-ex"><xsl:with-param name="subst" select="?lecon"/></xsl:call-template></xsl:when>
-          <xsl:when test="?genre = 'om'"><i class="editeur"><xsl:value-of select="$f:om"/></i><xsl:apply-templates select="?lecon//tei:note" mode="lecture"><xsl:with-param name="dans-apparat" tunnel="yes" select="true()"/><xsl:with-param name="lemme" tunnel="yes" select="false()"/></xsl:apply-templates></xsl:when>
+          <xsl:when test="?genre = 'om'"><xsl:if test="not(f:omission-dite(?lecon))"><i class="editeur"><xsl:value-of select="$f:om"/></i></xsl:if><xsl:apply-templates select="?lecon//tei:note" mode="lecture"><xsl:with-param name="dans-apparat" tunnel="yes" select="true()"/><xsl:with-param name="lemme" tunnel="yes" select="false()"/></xsl:apply-templates></xsl:when>
           <xsl:otherwise><xsl:apply-templates select="(?lecon[self::tei:del], ?lecon[not(self::tei:del)]/node())" mode="lecture"><xsl:with-param name="montrer" tunnel="yes" select="?lecon"/><xsl:with-param name="dans-apparat" tunnel="yes" select="true()"/><xsl:with-param name="lemme" tunnel="yes" select="false()"/></xsl:apply-templates></xsl:otherwise>
         </xsl:choose>
       </span>
@@ -868,12 +868,17 @@
       </xsl:if>
     </xsl:if>
   </xsl:template>
-  <!-- Une note dans une leçon : entre parenthèses ; pas dans le lemme d'une
+  <!-- Une note dans une leçon : telle quelle, sans parenthèses ; pas dans le lemme d'une
        entrée, où elle a son propre appel. -->
   <xsl:template match="tei:note" mode="lecture">
     <xsl:param name="lemme" tunnel="yes" as="xs:boolean" select="false()"/>
     <xsl:if test="not($lemme)">
-      <span class="commentaire"> (<xsl:apply-templates mode="lecture"/>)</span>
+      <xsl:choose>
+        <xsl:when test="f:note-de-lecon(.)">
+          <span class="commentaire"><xsl:text> </xsl:text><xsl:apply-templates mode="lecture"/><xsl:value-of select="f:apres-note-de-lecon(.)"/></span>
+        </xsl:when>
+        <xsl:otherwise><span class="commentaire"> (<xsl:apply-templates mode="lecture"/>)</span></xsl:otherwise>
+      </xsl:choose>
     </xsl:if>
   </xsl:template>
 

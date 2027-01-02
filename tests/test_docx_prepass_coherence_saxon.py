@@ -135,5 +135,5 @@ def test_the_note_of_the_lemma_is_not_repeated_in_the_apparatus(project):
                                                          '</lem><rdg wit="#B">ipsam<note>Nota lectionis.</note></rdg>'
                                                          '<rdg wit="#C"><note>Omittit C.</note></rdg></app> dolor.</p>'))
     assert result.ok, result.error
-    assert _apparatus(tree) == ["ipsum ] ipsam (Nota lectionis.) B ; om. (Omittit C.) C"]
+    assert _apparatus(tree) == ["ipsum ] ipsam Nota lectionis. B ; Omittit C. C"]
     assert [_text(n) for n in tree.iterfind(".//t:body//t:note[@place='end']", NS)] == ["Nota lemmatis."]
