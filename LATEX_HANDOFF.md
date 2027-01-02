@@ -207,13 +207,13 @@ de page d'InDesign, tout reste dans une seule série, avec des appels.
 Décisions de l'autrice, dans `rendering/apparat-commun.xsl`, pour toutes les
 sorties sauf `tei-to-html.xsl` :
 
-- `<lem resp>` sans témoin : « rex scripsi ] res A B » si `@resp` renvoie à
+- `<lem resp>` sans témoin : « rex ] scripsi, res A B » si `@resp` renvoie à
   l'éditeur (nommé dans `titleStmt` ou `editionStmt` ; un renvoi sans fiche
   n'est l'éditeur que si ces éléments n'ont aucun `@xml:id`) ;
-  sinon le nom de la personne. `@source` : « rex Migne ] ». Le nom est le
+  sinon le nom de la personne. `@source` : « rex ] Migne, res A ». Le nom est le
   sigle, le titre abrégé, ou à défaut l'identifiant. Pour un `<rdg>` sans
   témoin, ce nom remplace « éd. ».
-- `<choice>` avec `<sic>` et `<corr>` hors d'un `<app>` : « rex scripsi ] res »,
+- `<choice>` avec `<sic>` et `<corr>` hors d'un `<app>` : « rex ] scripsi, res »,
   sans sigle. `<corr/>` vide : « quatre delevi ».
 - Dans un `<rdg>` : « res ] ress sic pro res A ».
 - Dans le `<lem>` : le texte donne `<corr>`, et la leçon de ses témoins devient

@@ -38,15 +38,15 @@ def plain(markup):
 
 
 CASES = [
-    (CHOICE, "res", r"res \textit{scripsi}", "ress", "res scripsi ] ress"),
+    (CHOICE, "res", "res", r"\textit{scripsi}, ress", "res ] scripsi ; ress"),
     (f'<app><lem wit="#B">res</lem><rdg wit="#A">{CHOICE}</rdg></app>', "res", "res",
      r"ress \textit{sic pro} res \textit{A}", "res ] ress sic pro res A"),
     (f'<app><lem wit="#A">{CHOICE}</lem><rdg wit="#B">rem</rdg></app>', "res", "res",
      r"ress \textit{sic pro} res \textit{A}, rem \textit{B}", "res ] ress sic pro res A ; rem B"),
-    ('<app><lem resp="#MB">rex</lem><rdg wit="#A #B">res</rdg></app>', "rex", r"rex \textit{scripsi}",
-     r"res \textit{A B}", "rex scripsi ] res A B"),
-    ('<app><lem source="#Mg">rex</lem><rdg wit="#A">res</rdg></app>', "rex", r"rex \textit{Mig.}",
-     r"res \textit{A}", "rex Mig. ] res A"),
+    ('<app><lem resp="#MB">rex</lem><rdg wit="#A #B">res</rdg></app>', "rex", "rex",
+     r"\textit{scripsi}, res \textit{A B}", "rex ] scripsi ; res A B"),
+    ('<app><lem source="#Mg">rex</lem><rdg wit="#A">res</rdg></app>', "rex", "rex",
+     r"\textit{Mig.}, res \textit{A}", "rex ] Mig. ; res A"),
     ('<app><lem wit="#A">rex</lem><rdg resp="#Migne">res</rdg></app>', "rex", "rex",
      r"res \textit{Migne}", "rex ] res Migne"),
     # Avec un témoin, @resp dit qui a choisi la leçon : rien à ajouter.
@@ -65,7 +65,7 @@ def test_the_entry_in_every_stylesheet(render, body, text, lemma, entry, words):
 
 def test_the_words_are_settings(render):
     settings = {"mot_conjecture": "conieci", "mot_faute": "pro"}
-    assert r"\lemma{res \textit{conieci}}" in render("edition-latex.xsl", CHOICE, **settings)
+    assert r"\Afootnote{\textit{conieci}, ress}" in render("edition-latex.xsl", CHOICE, **settings)
     assert r"ress \textit{pro} res" in render("edition-latex.xsl", CASES[1][0], **settings)
     assert r"\lemma{res}\Afootnote{ress}" in render("edition-latex.xsl", CHOICE, mot_conjecture="")
 
@@ -86,4 +86,4 @@ def test_what_is_not_a_correction_of_the_text_gives_no_entry(render, body):
 def test_an_undeclared_person_is_not_taken_for_the_editor(render, identifier, mention, monkeypatch):
     monkeypatch.setitem(globals(), "DOCUMENT", DOCUMENT.replace(' xml:id="MB"', identifier))
     body = '<app><lem resp="#Migne">rex</lem><rdg wit="#A">res</rdg></app>'
-    assert rf"\lemma{{rex \textit{{{mention}}}}}" in render("edition-latex.xsl", body)
+    assert rf"\lemma{{rex}}\Afootnote{{\textit{{{mention}}}, res" in render("edition-latex.xsl", body)

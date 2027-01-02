@@ -368,13 +368,14 @@
         </xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
-    <xsl:sequence select="normalize-space($texte) || (if ($impose) then '' else f:tex-mention(f:apparat($a)))"/>
+    <xsl:sequence select="normalize-space($texte)"/>
   </xsl:function>
-  <!-- « scripsi », ou le nom d'une source, après le lemme. -->
+  <!-- « scripsi », ou le nom d'une source : l'origine du lemme, en tête des
+       variantes. -->
   <xsl:function name="f:tex-mention" as="xs:string">
     <xsl:param name="apparat" as="map(*)"/>
     <xsl:variable name="mention" select="if ($apparat?mention = $f:editeur) then $mot-conjecture else $apparat?mention"/>
-    <xsl:sequence select="if ($mention = '') then '' else ' ' || f:it(f:tex($mention))"/>
+    <xsl:sequence select="if ($mention = '') then '' else f:it(f:tex($mention))"/>
   </xsl:function>
   <!-- « variante sigles, variante sigles » ; $add : le mot d'une addition. -->
   <xsl:function name="f:tex-variantes" as="xs:string">
@@ -401,7 +402,7 @@
           || (if (?suppression and $mot-suppression != '') then (if (?sigles = '') then ' ' else ', ') || f:it(f:tex($mot-suppression)) else '')"/>
       </xsl:for-each>
     </xsl:variable>
-    <xsl:sequence select="string-join($variantes, f:tex($separateur-variantes) || ' ')"/>
+    <xsl:sequence select="string-join((if (exists($variantes)) then f:tex-mention($apparat)[. != ''] else (), $variantes), f:tex($separateur-variantes) || ' ')"/>
   </xsl:function>
   <xsl:function name="f:tex-entree" as="xs:string">
     <xsl:param name="a" as="element(tei:app)"/>
@@ -506,7 +507,7 @@
         <f:d n="{generate-id()}"/>
         <xsl:apply-templates select="tei:corr[1]/node()" mode="plat"/>
         <f:f n="{generate-id()}" etage="A" croise="false" addition="{not($a?lemme)}"
-             lemme="{if ($a?lemme) then f:lemme(string($mots)) || f:tex-mention($a) else ''}"
+             lemme="{if ($a?lemme) then f:lemme(string($mots)) else ''}"
              entree="{f:tex-variantes($a, $mot-addition)}" avant="{f:tex-variantes($a, $mot-addition-avant)}"/>
       </xsl:when>
       <xsl:otherwise><xsl:apply-templates select="f:forme(.)" mode="plat"/></xsl:otherwise>

@@ -32,16 +32,16 @@
     « trois ] quatre delevi », sans sigle : rien ne dit quels témoins le
     portent. De même une leçon retenue sans @wit.
   - <sic>/<corr> d'un <choice> : une correction de l'éditeur. Hors d'un
-    apparat, une entrée (f:apparat-correction), « rex scripsi ] res », sans
+    apparat, une entrée (f:apparat-correction), « rex ] scripsi, res », sans
     sigle. Dans une leçon, pas d'entrée dans l'entrée : « ress sic pro res A ».
     Dans la leçon retenue, le texte donne <corr>, et la leçon complète de ses
     témoins devient une variante, comme pour <surplus>.
-  - Origine d'une leçon sans témoin (f:mention, f:sigles) : @source, « rex
-    Migne ] » ; @resp d'un <lem>, « rex scripsi ] » si c'est l'éditeur.
+  - Origine d'une leçon sans témoin (f:mention, f:sigles) : @source, « rex ]
+    Migne, … » ; @resp d'un <lem>, « rex ] scripsi, … » si c'est l'éditeur.
 
   Les deux feuilles mettent en forme ce que donne f:apparat (une map) :
   retenue (la leçon retenue, ou rien), lemme (montrer « leçon ] »),
-  mention (après le lemme : un nom, ou $f:editeur pour « scripsi »),
+  mention (l'origine du lemme, avant les variantes : un nom, ou $f:editeur pour « scripsi »),
   variantes (un tableau de maps : lecon, genre om|lacune|add|lecon, sigles,
   suppression : ajouter « delevi »).
 
@@ -375,7 +375,7 @@
           'sigles': '',
           'suppression': true() } ] }"/>
   </xsl:function>
-  <!-- L'entrée d'un <sic>/<corr> hors de tout apparat : « rex scripsi ] res »,
+  <!-- L'entrée d'un <sic>/<corr> hors de tout apparat : « rex ] scripsi, res »,
        ou, si <corr> est vide, « quatre delevi ». -->
   <xsl:function name="f:apparat-correction" as="map(*)">
     <xsl:param name="c" as="element(tei:choice)"/>
