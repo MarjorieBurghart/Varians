@@ -277,9 +277,10 @@ Formule « (?) » choisie par l'autrice, plutôt que « ut vid. ».
 
 ## Référence biblique dans TEI4Print
 
-Décision de l'autrice : `<cit type="biblia">` et `<ref cRef="Rm 15:31">`. À écrire
-dans l'ODD : une règle Schematron qui limite l'abréviation du livre à une liste,
-celle de la Summa Guiotina : les 76 `@code` de `f:livres` (`index-bible.xsl`).
+Décision de l'autrice : `<cit type="biblia">` et `<ref cRef="Rm 15:31">`, avec une
+règle Schematron qui limite l'abréviation du livre aux 76 `@code` de `f:livres`
+(`index-bible.xsl`). Plusieurs passages : `cRef="Mc 2:7; Lc 5:21"`. Un `<ref>`
+vide n'imprime rien et va seulement dans l'index (décisions de l'autrice).
 La forme `<bibl type="Rm" subtype="15" n="31">` est à convertir ; les feuilles
 lisent déjà les deux.
 

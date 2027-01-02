@@ -89,6 +89,8 @@ CASES = [
     ('<gap reason="illegible" quantity="2" unit="words"/>', '<gap reason="illegible" extent="2 mots"/>', ""),
     ('<cit><quote>x</quote><bibl type="Mt" subtype="22" n="21">Mt 22, 21</bibl></cit>',
      '<cit type="biblia"><quote>x</quote><ref cRef="Mt 22:21">Mt 22, 21</ref></cit>', ""),
+    ('<cit type="bible"><quote>x</quote><bibl type="Gn" subtype="45" n="4"/></cit>',
+     '<cit type="biblia"><quote>x</quote><ref cRef="Gn 45:4"/></cit>', ""),
     ('<cit><quote>arma</quote><ref target="#verg-aen">Verg., Aen. 1, 1</ref></cit>',
      '<cit><quote>arma</quote><bibl corresp="#verg-aen">Verg., Aen. <citedRange>1, 1</citedRange></bibl></cit>', ""),
     ('<persName key="Cesar">Cesar</persName>', '<persName ref="#pers-cesar-1015">Cesar</persName>', ""),
@@ -116,14 +118,14 @@ def test_divisions_are_put_in_order(sheets):
 def test_what_cannot_be_settled_is_said(sheets):
     source = '<listApp><app from="#a"><rdg wit="#A">y</rdg></app></listApp><p><cit type="bible"><quote>x</quote><ref>Mt 4:3; Mc 5:6</ref></cit></p>'
     converted = sheets("vers-tei4print", f'<TEI xmlns="{N[1:-1]}">{HEADER}<text><body>{source}</body></text></TEI>')
-    assert "Apparat séparé du texte (<listApp>)" in converted and "Plusieurs passages dans une référence biblique" in converted
-    assert 'cRef="Mt 4:3; Mc 5:6"' in converted and len(_problems(converted)) == 1
+    assert "Apparat séparé du texte (<listApp>)" in converted
+    assert 'cRef="Mt 4:3; Mc 5:6"' in converted and _problems(converted) == []
 
 
 def test_a_whole_edition_is_printed_as_before(sheets):
     source = (odd.ROOT / "tests" / "data" / "exemple" / "xml" / "edition.xml").read_text(encoding="utf-8")
     converted = sheets("vers-tei4print", source)
-    assert all("Mt " in problem for problem in _problems(converted))            # plusieurs passages dans une référence
+    assert _problems(converted) == []
     before, after = (_printed(sheets("edition-idml", text)) for text in (source, converted))
     differ = [k for k, (a, b) in enumerate(zip(before, after)) if a != b]
     first = differ[0]

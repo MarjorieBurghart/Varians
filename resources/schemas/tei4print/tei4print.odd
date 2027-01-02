@@ -336,9 +336,17 @@
         <p>Un <gi>cit</gi> réunit la citation, <gi>quote</gi>, et sa référence. Le <gi>quote</gi> manque si le texte renvoie sans citer. Un <gi>cit</gi> est toujours dans un paragraphe, un vers, un titre, une puce ou une note.</p>
         <div type="cas" xml:id="bible">
           <head>Référence biblique</head>
-          <p><tag>cit type="biblia"</tag>, avec un <gi>ref</gi>. <att>cRef</att> s’écrit : abréviation du livre, espace, chapitre, deux-points, verset (<val>Rm 1:1</val>, <val>Rm 6:10-13</val>, <val>Ps 43</val>). Le texte du <gi>ref</gi> est ce qui est imprimé.</p>
+          <p><tag>cit type="biblia"</tag>, avec un <gi>ref</gi>. <att>cRef</att> s’écrit : abréviation du livre, espace, chapitre, deux-points, verset (<val>Rm 1:1</val>, <val>Rm 6:10-13</val>, <val>Ps 43</val>). Le texte du <gi>ref</gi> est ce qui est imprimé. Plusieurs passages sont séparés par un point-virgule et une espace, avec le livre à chacun. Un <gi>ref</gi> vide n’imprime rien : le passage est seulement dans l’index.</p>
           <egXML xmlns="http://www.tei-c.org/ns/Examples">dicit <cit type="biblia"><quote>Paulus seruus</quote><ref cRef="Rm 1:1">Rom. 1, 1</ref></cit> et</egXML>
           <list type="rendu"><item n="texte">dicit Paulus seruus ⟨Rom. 1, 1⟩ et</item><item n="index">Ad Romanos, 1, 1</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">dicit <cit type="biblia"><quote>quis potest dimittere peccata</quote><ref cRef="Mc 2:7; Lc 5:21">Mc 2, 7 uel Lc 5, 21</ref></cit> et</egXML>
+          <list type="rendu"><item n="texte">dicit quis potest dimittere peccata ⟨Mc 2, 7 uel Lc 5, 21⟩ et</item><item n="index">Marcus, 2, 7</item><item n="index">Lucas, 5, 21</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">Gen. XLV : <cit type="biblia"><quote>ego sum Ioseph</quote><ref cRef="Gn 45:4"/></cit> et</egXML>
+          <list type="rendu"><item n="texte">Gen. XLV : ego sum Ioseph et</item><item n="index">Genesis, 45, 4</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><cit type="biblia"><quote>x</quote><ref cRef="Mt 4:3; Matt 4:6">Mt. 4, 3 et 6</ref></cit></egXML>
+          <note type="message">« Matt » n’est pas une abréviation de livre biblique</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><cit type="biblia"><quote>x</quote><ref cRef="Mt 4:3; 6">Mt. 4, 3 et 6</ref></cit></egXML>
+          <note type="message">« 6 » n’est pas écrit comme il faut</note>
           <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><cit type="biblia"><quote>x</quote><ref cRef="Matt 22:21">Mt. 22, 21</ref></cit></egXML>
           <note type="message">« Matt » n’est pas une abréviation de livre biblique</note>
           <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><cit type="biblia"><quote>x</quote><ref cRef="Mt 22, 21">Mt. 22, 21</ref></cit></egXML>
@@ -815,7 +823,7 @@
                 <sch:let name="suivant" value="//tei:cit[@xml:id = substring(current()/@next, 2)]"/>
                 <sch:let name="precedent" value="//tei:cit[@xml:id = substring(current()/@prev, 2)]"/>
                 <sch:assert test="exists(tei:ref | tei:bibl) or @next or @prev">Cette citation n’a pas de référence : ajoutez &lt;ref&gt; ou &lt;bibl&gt;.</sch:assert>
-                <sch:report test="exists(tei:ref | tei:bibl) and normalize-space(tei:ref | tei:bibl) = ''">Cette référence est vide : écrivez le texte à imprimer.</sch:report>
+                <sch:report test="exists(tei:bibl) and normalize-space(tei:bibl) = ''">Cette référence est vide : écrivez le texte à imprimer.</sch:report>
                 <sch:report test="exists(tei:ref | tei:bibl) and exists($suivant/(tei:ref | tei:bibl))">Une citation coupée n’a qu’une référence : gardez-en une.</sch:report>
                 <sch:report test="exists(tei:ref) and not(@type)">Une référence biblique demande &lt;cit type="biblia"&gt;.</sch:report>
                 <sch:report test="exists(tei:bibl) and @type">&lt;cit type="biblia"&gt; demande un &lt;ref cRef="…"&gt;, pas un &lt;bibl&gt;.</sch:report>
@@ -828,11 +836,13 @@
             <constraint>
               <sch:rule context="tei:text//tei:ref">
                 <sch:let name="forme" value="'^\S+ \d+(:\d+(-\d+)?)?$'"/>
-                <sch:let name="livre" value="substring-before(@cRef, ' ')"/>
+                <sch:let name="passages" value="tokenize(@cRef, '; ')"/>
+                <sch:let name="mal-ecrits" value="$passages[not(matches(., $forme))]"/>
                 <sch:let name="livres" value="tokenize('Gn Ex Lv Nm Dt Ios Idc Rt 1Rg 2Rg 3Rg 4Rg 1Par 2Par 1Esr 2Esr 3Esr 4Esr Tb Idt Est Iob Ps Prv Ecl Ct Sap Eccli Is Ier Lm Bar Ez Dn Os Ioel Am Abd Ion Mich Na Hab So Agg Za Mal 1Mcc 2Mcc OrMan Mt Mc Lc Io Act Rm 1Cor 2Cor Gal Eph Phlp Col 1Thess 2Thess 1Tim 2Tim Tit Phlm Hbr Iac 1Ptr 2Ptr 1Io 2Io 3Io Iud Apc', ' ')"/>
+                <sch:let name="inconnus" value="(for $p in $passages[matches(., $forme)] return substring-before($p, ' '))[not(. = $livres)]"/>
                 <sch:assert test="parent::tei:cit and @cRef">&lt;ref&gt; est réservé aux références bibliques : &lt;cit type="biblia"&gt; avec @cRef.</sch:assert>
-                <sch:report test="@cRef and not(matches(@cRef, $forme))">« <sch:value-of select="@cRef"/> » n’est pas écrit comme il faut : abréviation, espace, chapitre, deux-points, verset, par exemple « Rm 1:1 ».</sch:report>
-                <sch:report test="matches(@cRef, $forme) and not($livre = $livres)">« <sch:value-of select="$livre"/> » n’est pas une abréviation de livre biblique de la liste (Gn, Ex, Mt, Rm…).</sch:report>
+                <sch:report test="exists($mal-ecrits)">« <sch:value-of select="string-join($mal-ecrits, ' », « ')"/> » n’est pas écrit comme il faut : abréviation, espace, chapitre, deux-points, verset, par exemple « Rm 1:1 », ou « Mc 2:7; Lc 5:21 ».</sch:report>
+                <sch:report test="exists($inconnus)">« <sch:value-of select="string-join($inconnus, ' », « ')"/> » n’est pas une abréviation de livre biblique de la liste (Gn, Ex, Mt, Rm…).</sch:report>
               </sch:rule>
             </constraint>
           </constraintSpec>

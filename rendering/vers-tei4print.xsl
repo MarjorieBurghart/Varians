@@ -306,7 +306,7 @@
   <!-- ===== Citations ===== -->
   <xsl:template match="cit" mode="t4p">
     <xsl:variable name="types" select="tokenize(lower-case(@type))"/>
-    <xsl:variable name="sources" select="(ref | bibl | biblStruct)[normalize-space() or descendant-or-self::bibl[@type and (@subtype or @n)]]"/>
+    <xsl:variable name="sources" select="(ref | bibl | biblStruct)[normalize-space() or self::ref/@cRef or descendant-or-self::bibl[@type and (@subtype or @n)]]"/>
     <xsl:variable name="liee" select="exists(f:chaine(.)[2])"/>
     <xsl:variable name="corps" as="node()*"><xsl:apply-templates select="f:corps-de-cit(.)[not(self::text()[not(normalize-space())])]" mode="t4p"/></xsl:variable>
     <!-- TEI4Print veut une citation dans un <quote>. -->
@@ -363,9 +363,7 @@
         <xsl:sequence select="t:en-ligne(.)"/>
       </xsl:for-each>
     </xsl:variable>
-    <xsl:if test="count(distinct-values($codes)) gt 1"><xsl:sequence select="t:dit('Plusieurs passages dans une référence biblique : à séparer', $sources[1])"/></xsl:if>
     <xsl:if test="empty($references)"><xsl:sequence select="t:dit('Référence biblique illisible : à donner dans @cRef', $sources[1])"/></xsl:if>
-    <xsl:if test="exists($references) and empty($texte)"><xsl:sequence select="t:dit('Référence biblique sans texte : dans l’index seulement', $cit)"/></xsl:if>
     <ref>
       <xsl:if test="exists($codes)"><xsl:attribute name="cRef" select="distinct-values($codes)" separator="; "/></xsl:if>
       <xsl:sequence select="t:ebarber($texte)"/>
