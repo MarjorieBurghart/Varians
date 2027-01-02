@@ -213,6 +213,13 @@ def test_the_index_of_the_other_sources(latex):
     assert entries("<ref>Gn 1, 1</ref>") == []
 
 
+def test_a_source_record_without_a_title_is_not_repeated(latex):
+    body = ('<listBibl><bibl xml:id="thiel"><author>Thiel</author></bibl></listBibl><p>'
+            + _cit('<bibl corresp="#thiel">Thiel, <citedRange>p. 338</citedRange></bibl>', "") + "</p>")
+    text = latex(body, [("index-sources", "true"), ("renvois-index", "page")])[1]
+    assert re.findall(r"\\index\[sources\]\{(.*?)\}(?= |x|\\|$)", text) == [r"thiel@\textbf{Thiel}!pp. 0338@p. 338"]
+
+
 def test_the_exempla_and_the_interpretations(latex):
     body = ('<p><cit type="exemplum"><quote>x</quote><bibl n="12">T.</bibl></cit> '
             '<cit type="interp" n="Esther = abscondita"><quote>y</quote><bibl>Thiel</bibl></cit></p>')

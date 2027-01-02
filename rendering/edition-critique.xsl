@@ -306,7 +306,7 @@
           <xsl:if test="tei:text/@xml:lang">
             <xsl:attribute name="lang" select="tei:text/@xml:lang"/>
           </xsl:if>
-          <xsl:apply-templates select="tei:text/tei:front | tei:text/tei:body | tei:text/tei:back" mode="base"/>
+          <xsl:apply-templates select="tei:text/tei:front | tei:text/tei:body | tei:text/tei:back[* except tei:divGen]" mode="base"/>
         </main>
         <footer class="mention"><xsl:value-of select="f:libelle('publication.critique.footer')"/></footer>
         <xsl:if test="$hors-lemme">
@@ -824,6 +824,8 @@
     </figure>
   </xsl:template>
   <xsl:template match="tei:figDesc" mode="base"/>
+  <!-- Une entrée d'index n'est pas du texte ; cette page n'imprime pas d'index. -->
+  <xsl:template match="tei:index | tei:divGen" mode="base lecture"/>
   <xsl:template match="tei:graphic[parent::tei:figure]" mode="base">
     <img src="{string(@url)}" alt="{normalize-space(string(../tei:figDesc))}"/>
   </xsl:template>

@@ -802,7 +802,8 @@
 
   <!-- Les index voulus, dans l'ordre d'impression. « nombres » : les entrées
        finissent par des nombres, que des points séparent de ceux des pages. -->
-  <xsl:variable name="f:index" as="map(*)*" select="(
+  <xsl:variable name="f:index" as="map(*)*" select="$f:index-automatiques, $f:index-libres"/>
+  <xsl:variable name="f:index-automatiques" as="map(*)*" select="(
     map {'nom': 'bible', 'voulu': $index-bible, 'titre': $titre-index-bible, 'prologue': $prologue-index-bible, 'nombres': true()},
     map {'nom': 'sources', 'voulu': $index-sources, 'titre': $titre-index-sources, 'prologue': $prologue-index-sources, 'nombres': true()},
     map {'nom': 'exempla', 'voulu': $index-exempla, 'titre': $titre-index-exempla, 'prologue': $prologue-index-exempla, 'nombres': true()},
@@ -811,6 +812,83 @@
     map {'nom': 'noms', 'voulu': $index-noms, 'titre': $titre-index-noms, 'prologue': $prologue-index-noms, 'nombres': false()},
     map {'nom': 'lieux', 'voulu': $index-lieux, 'titre': $titre-index-lieux, 'prologue': $prologue-index-lieux, 'nombres': false()}
     )[?voulu]"/>
+
+  <!-- ===== Index libres (TEI P5, 3.9.2) =====
+       <index indexName="themes"><term>vertus</term><index><term>foi</term></index></index>
+       là où mène l'entrée, et <divGen type="themes"><head>…</head></divGen> pour
+       chaque index à imprimer, dans cet ordre. Sans @indexName : type="index". -->
+  <xsl:function name="f:nom-index" as="xs:string">
+    <xsl:param name="index" as="element(tei:index)"/>
+    <xsl:sequence select="normalize-space(string((($index/ancestor-or-self::tei:index)[1]/@indexName[normalize-space()], 'index')[1]))"/>
+  </xsl:function>
+  <!-- Les entrées : pas celles que rien n'imprime, dans une note ou une leçon écartée. -->
+  <xsl:variable name="f:entrees-libres" as="element(tei:index)*" select="$f:racine//tei:text//tei:index[not(parent::tei:index)][tei:term[normalize-space()]]"/>
+  <xsl:variable name="f:index-libres" as="map(*)*">
+    <xsl:for-each-group select="$f:racine//tei:text//tei:divGen" group-by="normalize-space(@type)">
+      <xsl:variable name="entrees" select="$f:entrees-libres[f:nom-index(.) = current-grouping-key()]"/>
+      <xsl:if test="exists($entrees)">
+        <!-- Un nom sans accent ni signe : c'est aussi celui d'un fichier. -->
+        <xsl:variable name="emboite" select="exists($entrees//tei:index/tei:term)"/>
+        <!-- Avec des sous-entrées : « varians-ref », qui ne les sépare pas de leur tête. -->
+        <xsl:sequence select="map {'nom': 'libre' || position(), 'type': current-grouping-key(), 'prologue': '', 'nombres': $emboite,
+          'titre': string((current-group()/(tei:head, @n)[normalize-space()] ! normalize-space(.), 'Index')[1]),
+          'emboite': $emboite}"/>
+      </xsl:if>
+    </xsl:for-each-group>
+  </xsl:variable>
+  <xsl:template name="f:verifier-index">
+    <xsl:for-each-group select="$f:entrees-libres" group-by="f:nom-index(.)">
+      <xsl:if test="not(current-grouping-key() = $f:index-libres?type)">
+        <xsl:message select="'Index « ' || current-grouping-key() || ' » : il n''est pas imprimé, faute de &lt;divGen type=&quot;' || current-grouping-key()
+          || '&quot;> (entrées : ' || count(current-group()) || ')'"/>
+      </xsl:if>
+    </xsl:for-each-group>
+    <xsl:for-each select="distinct-values($f:racine//tei:text//tei:divGen/@type ! normalize-space(.))[not(. = ('toc', 'figlist', 'tablist', $f:index-libres?type))]">
+      <xsl:message select="'Index « ' || . || ' » : aucune entrée &lt;index indexName=&quot;' || . || '&quot;>'"/>
+    </xsl:for-each>
+    <xsl:variable name="perdues" select="$f:entrees-libres[f:entree-perdue(.)]"/>
+    <xsl:if test="exists($perdues)">
+      <xsl:message select="'Index : entrées ignorées, car elles sont dans une note ou dans une variante : ' || count($perdues)
+        || ' (« ' || normalize-space($perdues[1]/tei:term[1]) || ' »…)'"/>
+    </xsl:if>
+  </xsl:template>
+  <xsl:function name="f:entree-perdue" as="xs:boolean">
+    <xsl:param name="index" as="element(tei:index)"/>
+    <xsl:variable name="lecon" select="f:lecon-de($index)"/>
+    <xsl:sequence select="exists($index/(ancestor::tei:note | ancestor::tei:ref | ancestor::tei:bibl))
+      or (exists($lecon) and not($lecon is f:choix($lecon/ancestor::tei:app[1])))"/>
+  </xsl:function>
+  <xsl:template match="tei:index" mode="plat">
+    <xsl:variable name="index" select="$f:index-libres[?type = f:nom-index(current())]"/>
+    <xsl:if test="exists($index)">
+      <xsl:for-each select="f:chemins(., 1, $index?emboite)"><f:i index="{$index?nom}" tex="{.}"/></xsl:for-each>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template match="tei:divGen" mode="plat"/>
+  <xsl:template match="tei:index" mode="tex mot"/>
+  <!-- « clé@texte!clé@texte » : chaque <term>, avec les sous-entrées de l'<index>
+       qui le suit. Trois niveaux, comme makeindex ; au-delà, à la suite. -->
+  <xsl:function name="f:chemins" as="xs:string*">
+    <xsl:param name="index" as="element(tei:index)"/>
+    <xsl:param name="rang" as="xs:integer"/>
+    <xsl:param name="gras" as="xs:boolean"/>
+    <xsl:for-each select="$index/tei:term[normalize-space()]">
+      <xsl:variable name="suite" select="following-sibling::*[1][self::tei:index]"/>
+      <xsl:variable name="termes" select="., (if ($rang = 3) then $suite//tei:term else ())"/>
+      <xsl:variable name="textes" as="xs:string*">
+        <xsl:for-each select="$termes">
+          <xsl:variable name="t"><xsl:apply-templates mode="tex"><xsl:with-param name="apparat" tunnel="yes" select="false()"/></xsl:apply-templates></xsl:variable>
+          <xsl:sequence select="normalize-space($t)"/>
+        </xsl:for-each>
+      </xsl:variable>
+      <xsl:variable name="tex" select="replace(string-join($textes, ', '), '([!@|&quot;])', '&quot;$1')"/>
+      <xsl:variable name="cle" select="f:cle-de-tri(string((@sortKey[normalize-space()], .)[1]))"/>
+      <!-- makeindex refuse une clé vide. -->
+      <xsl:variable name="niveau" select="(if ($cle = '') then '0' else $cle) || '@' || (if ($gras and $rang = 1) then '\textbf{' || $tex || '}' else $tex)"/>
+      <xsl:sequence select="if ($rang lt 3 and exists($suite/tei:term[normalize-space()]))
+        then f:chemins($suite, $rang + 1, $gras) ! ($niveau || '!' || .) else $niveau"/>
+    </xsl:for-each>
+  </xsl:function>
 
   <!-- Le début d'un élément, pour un message. -->
   <xsl:function name="f:extrait" as="xs:string">
@@ -910,7 +988,7 @@
   </xsl:function>
   <xsl:function name="f:titre-de-fiche" as="xs:string">
     <xsl:param name="fiche" as="element()?"/>
-    <xsl:sequence select="normalize-space(string(($fiche//tei:title, $fiche)[1]))"/>
+    <xsl:sequence select="normalize-space(string(($fiche//tei:title, $fiche[not(.//tei:author)])[1]))"/>
   </xsl:function>
   <xsl:function name="f:entree-source" as="element(f:i)?">
     <xsl:param name="auteur" as="xs:string"/>
@@ -1086,13 +1164,17 @@
     <xsl:param name="entree" as="xs:string"/>
     <xsl:sequence select="f:niveau((), $entree, '')"/>
   </xsl:function>
+  <xsl:function name="f:cle-de-tri" as="xs:string">
+    <xsl:param name="texte" as="xs:string"/>
+    <xsl:sequence select="replace(lower-case(replace(normalize-unicode(normalize-space($texte), 'NFD'), '\p{M}', '')), '[^\p{L}\p{N} ,.\-]', '')"/>
+  </xsl:function>
   <!-- Un niveau d'une entrée : sa clé (à défaut, son texte), sa mise en forme. -->
   <xsl:function name="f:niveau" as="xs:string">
     <xsl:param name="cle" as="xs:string?"/>
     <xsl:param name="texte" as="xs:string"/>
     <xsl:param name="commande" as="xs:string"/>
     <xsl:variable name="tex" select="replace(f:tex($texte), '([!@|&quot;])', '&quot;$1')"/>
-    <xsl:sequence select="replace(lower-case(replace(normalize-unicode(($cle, $texte)[1], 'NFD'), '\p{M}', '')), '[^\p{L}\p{N} ,.\-]', '')
+    <xsl:sequence select="f:cle-de-tri(($cle, $texte)[1])
       || '@' || (if ($commande = '') then $tex else $commande || '{' || $tex || '}')"/>
   </xsl:function>
 
@@ -1170,6 +1252,7 @@
 
   <xsl:template match="/">
     <xsl:call-template name="f:verifier"/>
+    <xsl:call-template name="f:verifier-index"/>
     <xsl:variable name="plat" as="element()*">
       <!-- Un <teiCorpus> est imprimé comme une seule édition. -->
       <xsl:apply-templates select="/tei:TEI/tei:text | /tei:teiCorpus//tei:TEI/tei:text" mode="plat"/>

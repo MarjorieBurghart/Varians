@@ -31,6 +31,7 @@
 
   <xsl:template match="/">
     <xsl:call-template name="f:verifier"/>
+    <xsl:call-template name="f:verifier-index"/>
     <xsl:variable name="plat" as="element()*">
       <xsl:apply-templates select="/tei:TEI/tei:text | /tei:teiCorpus//tei:TEI/tei:text" mode="plat"/>
     </xsl:variable>

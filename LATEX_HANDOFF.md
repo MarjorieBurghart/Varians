@@ -99,6 +99,15 @@ interprétations de noms, personnes, lieux.
   (« Verg., Aen. 1, 1 »).
 - **Exempla** : `<cit type="exemplum">` et `bibl/@n` ; **interprétations** :
   `<cit type="interp" n="Esther = abscondita">`.
+- **Index libres** (TEI P5, 3.9.2), le mécanisme de TEI4Print : `<index
+  indexName="themes"><term sortKey="…">vertus</term><index><term>foi</term></index></index>`
+  là où mène l'entrée, et `<divGen type="themes"><head>Index…</head></divGen>` pour
+  chaque index à imprimer, dans cet ordre, après les six autres. Sans `@indexName` :
+  `<divGen type="index">`. Trois niveaux. `@spanTo` n'est pas lu. Le journal dit les
+  noms sans `<divGen>`, l'inverse, et les entrées ignorées (dans une note ou une
+  variante). Rien dans le formulaire : le fichier décide. L'édition critique HTML
+  n'imprime pas d'index ; `<index>` n'y est plus du texte. `<cit type="interp">`,
+  `<cit type="exemplum">` et `<term target>` restent lus, mais ne sont pas de TEI4Print.
 - makeindex ne tourne pas avec Tectonic : `latex_index.py` le remplace, avec le
   même résultat (comparé par un test).
 
