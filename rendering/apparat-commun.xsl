@@ -50,6 +50,9 @@
   - Une <note> dans une leçon : telle quelle, à sa place, sans parenthèses,
     donc avant le sigle, « et cetera ] om. post dixit transp. B ». Toute note
     de l'apparat est en romain : l'éditeur met lui-même l'italique, par <hi>.
+  - <unclear> dans une leçon : « lex (?) B » ; dans la leçon retenue, la
+    leçon de ses témoins devient une variante, « rex ] rex (?) A ».
+    Chaque feuille déclare $avec-incertain (faux pour DOCX et ODT).
   - Origine d'une leçon sans témoin (f:mention, f:sigles) : @source, « rex ]
     Migne, … » ; @resp d'un <lem>, « rex ] scripsi, … » si c'est l'éditeur.
 
@@ -150,6 +153,7 @@
   <xsl:variable name="f:sic-pro" select="'sic pro'"/>
   <xsl:variable name="f:corr-ex" select="'corr. ex'"/>
   <xsl:variable name="f:e-corr" select="'e corr.'"/>
+  <xsl:variable name="f:incertain" select="'(?)'"/>
   <!-- La mention d'une conjecture de l'éditeur, et d'une de ses corrections
        (<corr>) : chaque feuille a ses mots. -->
   <xsl:variable name="f:editeur" select="'#editeur'"/>
@@ -348,6 +352,25 @@
     <xsl:param name="montrer" as="element()?"/>
     <xsl:sequence select="f:lecon-de($t)/descendant::*[self::tei:subst or self::tei:del[not(parent::tei:subst)]][. &lt;&lt; $t][last()][f:corr-ex-en-ligne(., $montrer)][f:fin-de-mot(.) is $t]"/>
   </xsl:function>
+  <!-- <unclear> dans une leçon imprimée comme variante. La mention vient une
+       fois, à la fin du mot : après l'élément, ou dans le texte qui le suit. -->
+  <xsl:function name="f:flou" as="xs:boolean">
+    <xsl:param name="n" as="node()?"/>
+    <xsl:param name="montrer" as="element()?"/>
+    <xsl:sequence select="$avec-incertain and exists($n/self::tei:unclear[empty(ancestor::tei:unclear)]) and f:en-entier($n, $montrer)"/>
+  </xsl:function>
+  <xsl:function name="f:flou-ici" as="xs:boolean">
+    <xsl:param name="n" as="element()"/>
+    <xsl:param name="montrer" as="element()?"/>
+    <xsl:variable name="suivant" select="$n/following-sibling::node()[1]"/>
+    <xsl:sequence select="f:flou($n, $montrer) and empty($suivant[self::tei:unclear or self::text()[matches(., '^' || $f:lettres)]])"/>
+  </xsl:function>
+  <xsl:function name="f:flou-a-finir" as="xs:boolean">
+    <xsl:param name="t" as="text()"/>
+    <xsl:param name="montrer" as="element()?"/>
+    <xsl:sequence select="matches($t, '^' || $f:lettres) and f:flou($t/preceding-sibling::node()[1], $montrer)
+      and not(matches($t, '^' || $f:lettres || '$') and $t/following-sibling::node()[1][self::tei:unclear])"/>
+  </xsl:function>
   <!-- De même, pour l'appel d'une entrée hors de tout apparat. -->
   <xsl:function name="f:subst-seul-a-finir" as="element()?">
     <xsl:param name="t" as="text()"/>
@@ -506,7 +529,8 @@
     <xsl:variable name="retenue" select="f:choix($a)"/>
     <xsl:variable name="surplus" select="$retenue/descendant::*[self::tei:surplus or self::tei:del][f:lecon-de(.) is $retenue][f:retire(.)]"/>
     <xsl:variable name="corrections" select="$retenue/descendant::tei:choice[f:lecon-de(.) is $retenue][f:sic-en-ligne(., $retenue)]
-      | $retenue/descendant::*[self::tei:subst or self::tei:del][f:lecon-de(.) is $retenue][f:corr-ex-en-ligne(., $retenue)]"/>
+      | $retenue/descendant::*[self::tei:subst or self::tei:del][f:lecon-de(.) is $retenue][f:corr-ex-en-ligne(., $retenue)]
+      | $retenue/descendant::tei:unclear[f:lecon-de(.) is $retenue][f:flou(., $retenue)]"/>
     <xsl:variable name="signes" select="$retenue/descendant::*[self::tei:gap or self::tei:space or self::tei:app or self::tei:graphic
       or self::tei:lacunaStart or self::tei:lacunaEnd][empty(ancestor::* intersect ($surplus, $corrections))]"/>
     <xsl:variable name="ajouts" select="exists($retenue) and (f:omission($retenue)

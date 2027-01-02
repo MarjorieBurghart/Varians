@@ -174,3 +174,23 @@ def test_a_note_of_the_apparatus_is_in_italics_only_where_the_editor_says_so(ren
     assert ' post <hi rend="italic">dixit</hi> transp.' in render("apparat-en-notes.xsl", body)
     whole = app("rex", ("B", "lex")).replace("</app>", '<note>sic <hi rend="italic">Migne</hi></note></app>')
     assert r"(sic \textit{Migne})" in render("edition-latex.xsl", whole)
+
+
+@pytest.mark.parametrize("body, entry", [
+    (app("rex", ("B", "<unclear>lex</unclear>")), "lex (?) B"),
+    (app("rex", ("B", "l<unclear>e</unclear>x bona")), "lex (?) bona B"),
+    (app("rex", ("B", "r<unclear>e</unclear>g<unclear>e</unclear>m")), "regem (?) B"),
+    (app("<unclear>rex</unclear>", ("B", "dux")), "rex (?) A, dux B"),
+    (app("rex", ("B", subst("<unclear>dux</unclear>", "lex"))), "lex corr. ex dux (?) B"),
+])
+def test_an_uncertain_reading(render, body, entry):
+    latex = re.sub(r"\\textit\{([^{}]*)\}", r"\1", render("edition-latex.xsl", body))
+    assert rf"un \edtext{{rex}}{{\lemma{{rex}}\Afootnote{{{entry}}}}}, fin." in latex
+    html = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", render("edition-critique.xsl", body)))
+    assert f"rex ] {entry.replace(', ', ' ; ')}" in html
+    assert "(?)" not in render("apparat-en-notes.xsl", body)           # DOCX et ODT : hors périmètre
+
+
+def test_an_uncertain_lemma_changes_nothing_in_docx_and_odt(render):
+    notes = re.sub(r"<[^>]+>", "", render("apparat-en-notes.xsl", app("<unclear>rex</unclear>", ("B", "dux"))))
+    assert "rex ] dux B" in notes

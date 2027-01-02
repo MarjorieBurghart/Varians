@@ -222,6 +222,8 @@ GROUPS = (
         Option("numero-ligne-unique", "bool", "true", "Ne pas répéter le numéro d'une même ligne"),
         Option("separateur-entrees", "text", "", "Signe entre deux entrées d'une même ligne",
                needs=("numero-ligne-unique", _ON), help="Par exemple ‖ ou •. Vide : une espace."),
+        Option("mot-incertain", "text", "(?)", "Mots pour une lecture incertaine",
+               help="Par exemple : rex ] lex (?) B"),
         Option("forme-main", "choice", "exposant", "Main d'une correction", (
             ("exposant", "En exposant : B²"), ("mot", "En toutes lettres : B m. 2"))),
         Option("sigles-italiques", "bool", "true", "Sigles des témoins en italique"),

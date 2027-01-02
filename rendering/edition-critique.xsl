@@ -46,6 +46,7 @@
   exclude-result-prefixes="#all">
 
   <xsl:include href="apparat-commun.xsl"/>
+  <xsl:variable name="avec-incertain" as="xs:boolean" select="true()"/>
   <xsl:variable name="forme-main" as="xs:string" select="'exposant'"/>
   <xsl:output method="html" html-version="5" encoding="UTF-8" indent="yes"/>
   <xsl:mode name="base" on-no-match="shallow-skip"/>
@@ -553,9 +554,11 @@
   <xsl:template match="text()" mode="lecture">
     <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
     <xsl:variable name="subst" select="f:subst-a-finir(., $montrer)"/>
-    <xsl:variable name="coupe" select="if ($subst) then string-length(f:lettres-de-fin(.)) else 0"/>
+    <xsl:variable name="flou" select="f:flou-a-finir(., $montrer)"/>
+    <xsl:variable name="coupe" select="if ($subst or $flou) then string-length(f:lettres-de-fin(.)) else 0"/>
     <xsl:value-of select="substring(f:texte-net(.), 1, $coupe)"/>
     <xsl:if test="$subst"><xsl:call-template name="corr-ex"><xsl:with-param name="subst" select="$subst"/></xsl:call-template></xsl:if>
+    <xsl:if test="$flou"><xsl:text> </xsl:text><xsl:value-of select="$f:incertain"/></xsl:if>
     <xsl:value-of select="substring(f:texte-net(.), $coupe + 1)"/>
   </xsl:template>
   <!-- <subst> : voir apparat-commun.xsl. -->
@@ -680,6 +683,11 @@
   </xsl:template>
   <xsl:template match="tei:ptr" mode="base lecture">
     <xsl:if test="f:lien(@target)"><a href="{string(@target)}"><xsl:value-of select="f:libelle('publication.reference')"/></a></xsl:if>
+  </xsl:template>
+  <xsl:template match="tei:unclear" mode="lecture" priority="1">
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:next-match/>
+    <xsl:if test="f:flou-ici(., $montrer)"><xsl:text> </xsl:text><xsl:value-of select="$f:incertain"/></xsl:if>
   </xsl:template>
   <xsl:template match="tei:unclear" mode="base lecture">
     <span class="incertain" title="{f:libelle('publication.unclear')}"><xsl:apply-templates mode="#current"/></span>

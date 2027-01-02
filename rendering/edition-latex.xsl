@@ -40,6 +40,7 @@
   exclude-result-prefixes="#all">
 
   <xsl:include href="apparat-commun.xsl"/>
+  <xsl:variable name="avec-incertain" as="xs:boolean" select="true()"/>
   <xsl:include href="index-bible.xsl"/>
   <xsl:output method="text" encoding="UTF-8"/>
   <xsl:strip-space elements="tei:TEI tei:teiHeader tei:text tei:front tei:body tei:back tei:div tei:div1
@@ -110,6 +111,7 @@
   <xsl:param name="mot-addition" as="xs:string" select="'add.'"/>
   <xsl:param name="mot-addition-avant" as="xs:string" select="'praem.'"/>
   <xsl:param name="mot-suppression" as="xs:string" select="'delevi'"/>
+  <xsl:param name="mot-incertain" as="xs:string" select="'(?)'"/>
   <xsl:param name="forme-main" as="xs:string" select="'exposant'"/>
   <xsl:param name="mot-rature" as="xs:string" select="'del.'"/>
   <xsl:param name="mot-conjecture" as="xs:string" select="'scripsi'"/>
@@ -281,10 +283,23 @@
     <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
     <xsl:variable name="texte" select="if ($apparat) then f:casse(., f:texte-net(.)) else f:texte-net(.)"/>
     <xsl:variable name="subst" select="f:subst-a-finir(., $montrer)"/>
-    <xsl:variable name="coupe" select="if ($subst) then string-length(f:lettres-de-fin(.)) else 0"/>
+    <xsl:variable name="flou" select="f:flou-a-finir(., $montrer)"/>
+    <xsl:variable name="coupe" select="if ($subst or $flou) then string-length(f:lettres-de-fin(.)) else 0"/>
     <xsl:value-of select="f:tex(substring($texte, 1, $coupe))"/>
     <xsl:if test="$subst"><xsl:call-template name="f:tex-corr-ex"><xsl:with-param name="subst" select="$subst"/></xsl:call-template></xsl:if>
+    <xsl:if test="$flou"><xsl:value-of select="f:tex-incertain()"/></xsl:if>
     <xsl:value-of select="f:tex(substring($texte, $coupe + 1))"/>
+  </xsl:template>
+  <!-- <unclear> : « lex (?) ». -->
+  <xsl:function name="f:tex-incertain" as="xs:string">
+    <xsl:variable name="mot" select="if (normalize-space($mot-incertain) = '') then $f:incertain else $mot-incertain"/>
+    <!-- Un signe, « (?) », est en romain ; un mot latin, en italique. -->
+    <xsl:sequence select="' ' || (if (matches($mot, '\p{L}')) then f:it(f:tex($mot)) else f:tex($mot))"/>
+  </xsl:function>
+  <xsl:template match="tei:unclear" mode="tex">
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:apply-templates mode="tex"/>
+    <xsl:if test="f:flou-ici(., $montrer)"><xsl:value-of select="f:tex-incertain()"/></xsl:if>
   </xsl:template>
   <!-- <subst> : voir apparat-commun.xsl. -->
   <xsl:template match="tei:subst[f:subst-de-scribe(.)] | tei:del[f:rature-de-mot(.)]" mode="tex">

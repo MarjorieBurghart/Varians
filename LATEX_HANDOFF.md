@@ -255,3 +255,14 @@ lui-même l'italique, par `<hi rend="italic">` (décision de l'autrice).
 
 **À reprendre** (décision de l'autrice) : les transpositions à distance
 (`<app exclude>`). D'ici là, une note dans le `<rdg>`.
+
+## `<unclear>`
+
+Permis seulement dans un `<lem>` ou un `<rdg>` (décision de l'autrice) : « rex ]
+lex (?) B ». Dans le `<lem>`, la leçon de ses témoins devient une variante,
+« rex ] rex (?) A, dux B ». La mention vient une fois, à la fin du mot.
+Réglage : `mot-incertain`. Hors d'un apparat, rien n'est signalé à l'impression.
+Word et ODT ne changent pas (`$avec-incertain`) : hors périmètre, décision de
+l'autrice.
+La formule « (?) » est provisoire : l'autrice a refusé « ut vid. » et n'a pas
+encore choisi.
