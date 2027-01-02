@@ -143,3 +143,15 @@ def test_the_books_are_those_of_the_biblical_index():
     assert len(books) == 76
     for name in ("tei4print.odd", "tei4print.rng"):
         assert f"tokenize('{' '.join(books)}', ' ')" in (FOLDER / name).read_text(encoding="utf-8")
+
+
+def test_every_book_is_indexed_whole_by_chapter_and_by_verses(printed):
+    books = re.findall(r'code="([^"]+)"', (ROOT / "rendering" / "index-bible.xsl").read_text(encoding="utf-8"))
+    books = list(dict.fromkeys(books))
+    assert len(books) == 76
+    for shape, ending in (("{}", ""), ("{} 2", ", 2"), ("{} 2:7-9", ", 2, 7-9")):
+        cits = " ".join(f'<cit type="biblia"><quote>x</quote><ref cRef="{shape.format(b)}"/></cit>' for b in books)
+        rows = printed(f'<TEI xmlns="{TEI[1:-1]}"><teiHeader/><text><body><p>{cits}</p></body></text></TEI>'.encode())
+        entries = [text for kind, text in rows if kind == "index"]
+        assert rows[0][1] == " ".join(f"x ⟨{shape.format(b)}⟩" for b in books)
+        assert len(entries) == 76 and len(set(entries)) == 76 and all(re.sub(r"(, 2|, 2, 7-9)$", "", e) + ending == e for e in entries)
