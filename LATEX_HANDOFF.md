@@ -265,3 +265,11 @@ Réglage : `mot-incertain`. Hors d'un apparat, rien n'est signalé à l'impressi
 Word et ODT ne changent pas (`$avec-incertain`) : hors périmètre, décision de
 l'autrice.
 Formule « (?) » choisie par l'autrice, plutôt que « ut vid. ».
+
+## Référence biblique dans TEI4Print
+
+Décision de l'autrice : `<cit type="biblia">` et `<bibl type="Rm" subtype="15" n="31">`,
+plutôt que `@cRef`, qui ne permet pas de proposer la liste des livres à la saisie.
+À écrire dans l'ODD : une liste fermée pour `@type` ; des règles Schematron (livre
+et chapitre présents, chapitre existant, pas de `@type` sur un autre `<bibl>`).
+Les feuilles lisent déjà cette forme, et continuent de lire `@cRef`.
