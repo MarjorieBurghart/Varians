@@ -458,7 +458,7 @@
                 <xsl:with-param name="apparat" tunnel="yes" select="true()"/>
                 <xsl:with-param name="montrer" tunnel="yes" select="?lecon"/>
               </xsl:apply-templates>
-              <xsl:if test="?genre = 'add'"><xsl:text> </xsl:text><xsl:value-of select="f:it(f:tex($add))"/></xsl:if>
+              <xsl:if test="?genre = 'add' and not(f:rature-seule(?lecon))"><xsl:text> </xsl:text><xsl:value-of select="f:it(f:tex($add))"/></xsl:if>
             </xsl:otherwise>
           </xsl:choose>
         </xsl:variable>

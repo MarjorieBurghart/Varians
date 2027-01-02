@@ -194,3 +194,14 @@ def test_an_uncertain_reading(render, body, entry):
 def test_an_uncertain_lemma_changes_nothing_in_docx_and_odt(render):
     notes = re.sub(r"<[^>]+>", "", render("apparat-en-notes.xsl", app("<unclear>rex</unclear>", ("B", "dux"))))
     assert "rex ] dux B" in notes
+
+
+@pytest.mark.parametrize("reading, entry", [
+    ("<del>debet</del>", "debet del. B"),                 # le mot barré n'est pas une addition
+    ("<del>debet</del> bis", "debet del. bis add. B"),
+])
+def test_a_word_struck_by_the_scribe_is_not_an_addition(render, reading, entry):
+    body = '<p>un <app><lem/><rdg wit="#B">' + reading + "</rdg></app>, fin.</p>"
+    latex = re.sub(r"\\textit\{([^{}]*)\}", r"\1", render("edition-latex.xsl", body))
+    assert rf"\Afootnote{{{entry}}}" in latex
+    assert entry in re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", render("edition-critique.xsl", body)))

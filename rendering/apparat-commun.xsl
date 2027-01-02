@@ -499,6 +499,12 @@
     <xsl:sequence select="matches(normalize-space(string($lecon/descendant::tei:note[1])), '^(om\.|omis|omit|deest|desunt)', 'i')"/>
   </xsl:function>
 
+  <!-- Une leçon que le scribe a entièrement barrée : « debet del. B », sans « add. ». -->
+  <xsl:function name="f:rature-seule" as="xs:boolean">
+    <xsl:param name="lecon" as="element()?"/>
+    <xsl:sequence select="exists($lecon//tei:del) and empty($lecon//text()[normalize-space()][empty(ancestor::tei:del | ancestor::tei:note)])"/>
+  </xsl:function>
+
   <!-- Une omission : ni texte, ni lacune, ni rien qui ait valeur de leçon. -->
   <xsl:function name="f:omission" as="xs:boolean">
     <xsl:param name="lecon" as="element()?"/>
