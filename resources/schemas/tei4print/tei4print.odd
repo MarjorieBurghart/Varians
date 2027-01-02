@@ -1,0 +1,871 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEI4Print : documentation, schéma et exemples en un seul fichier. Voir LISEZMOI.md.
+     Chaque <egXML> est vérifié par tests/test_tei4print.py : un exemple suivi d'une
+     <list type="rendu"> est valide et donne exactement ce rendu ; un exemple
+     valid="false" est refusé, avec le message de la <note> qui le suit
+     (type="schema" : refusé par la grammaire, type="alerte" : simple avertissement). -->
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xmlns:sch="http://purl.oclc.org/dsdl/schematron" xml:lang="fr">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt><title>TEI4Print</title><title type="sub">Une TEI sans ambiguïté, pour imprimer une édition critique</title></titleStmt>
+      <editionStmt><edition>Version 1, projet</edition></editionStmt>
+      <publicationStmt><p>Fait partie de Varians.</p></publicationStmt>
+      <sourceDesc><p>Né numérique.</p></sourceDesc>
+    </fileDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <div xml:id="presentation">
+        <head>Présentation</head>
+        <p>TEI4Print est une TEI sans ambiguïté, prête à être mise en page. Si un fichier est valide selon ce format, Varians l’imprime comme le montrent les exemples de ce document, en PDF et pour InDesign.</p>
+        <p>La TEI permet de dire la même chose de plusieurs façons ; TEI4Print en garde une seule pour chaque phénomène. Il n’ajoute aucun élément : un fichier TEI4Print est aussi un fichier TEI.</p>
+        <p>Ce n’est pas un format de travail imposé : on peut garder sa TEI, et en tirer une version TEI4Print pour l’impression. Ce n’est pas non plus TEI simplePrint, qui sert à encoder des imprimés anciens.</p>
+        <p>Le fichier dit le sens, le formulaire de Varians règle l’aspect : « om. », « scripsi », les crochets, l’italique des sigles ou la place des sources ne sont pas dans le fichier. Les rendus montrés ici sont ceux des réglages de départ.</p>
+        <p>Restent hors de la version 1 : l’apparat séparé du texte, les transpositions à distance, plusieurs étages d’apparat critique, la traduction en regard, le théâtre, les tableaux et les images.</p>
+      </div>
+
+      <div xml:id="fichier">
+        <head>Le fichier</head>
+        <div type="cas" xml:id="modele">
+          <head>Un fichier complet</head>
+          <p>L’en-tête donne le titre, les éditeurs, les témoins, et les fiches auxquelles le texte renvoie : mains, sources, personnes, lieux.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">
+<TEI>
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Vita regis</title>
+        <editor xml:id="MB">M. B.</editor>
+      </titleStmt>
+      <publicationStmt><p>Inédit.</p></publicationStmt>
+      <sourceDesc>
+        <listWit>
+          <witness xml:id="A"><idno type="siglum">A</idno> Paris, BnF, lat. 1</witness>
+          <witness xml:id="B"><idno type="siglum">B</idno> Lyon, BM, 2</witness>
+          <witness xml:id="C"><idno type="siglum">C</idno> Rome, BAV, 3</witness>
+        </listWit>
+        <listBibl>
+          <bibl xml:id="verg-aen"><author>Vergilius</author>, <title>Aeneis</title></bibl>
+          <bibl xml:id="migne"><idno type="siglum">Migne</idno> <title>Patrologia latina</title>, t. 1</bibl>
+        </listBibl>
+      </sourceDesc>
+    </fileDesc>
+    <profileDesc>
+      <particDesc><listPerson><person xml:id="paulus"><persName>Paulus apostolus</persName></person></listPerson></particDesc>
+      <settingDesc><listPlace><place xml:id="roma"><placeName>Roma</placeName></place></listPlace></settingDesc>
+      <handNotes><handNote xml:id="m2" n="2">Correcteur de B, XVe siècle</handNote></handNotes>
+    </profileDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <div>
+        <head>Prologus</head>
+        <p>Magnus <app><lem wit="#A">rex</lem><rdg wit="#B">dux</rdg></app> uenit.</p>
+      </div>
+    </body>
+  </text>
+</TEI></egXML>
+          <list type="rendu"><item n="texte">Prologus</item><item n="texte">Magnus rex uenit.</item><item n="apparat">rex ] dux <hi rend="italic">B</hi></item></list>
+        </div>
+        <div type="cas" xml:id="temoin">
+          <head>Témoins et sigles</head>
+          <p>Chaque <gi>witness</gi> a un <att>xml:id</att>. Le sigle imprimé est celui de son <tag>idno type="siglum"</tag> ; à défaut, c’est l’identifiant. Tout <att>wit</att> renvoie à un témoin déclaré.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem wit="#A">rex</lem><rdg wit="#D">dux</rdg></app></egXML>
+          <note type="message">Le témoin « #D » n’est pas déclaré</note>
+        </div>
+      </div>
+
+      <div xml:id="apparat">
+        <head>L’apparat</head>
+        <p>L’apparat est placé dans le texte. Une entrée <gi>app</gi> contient un <gi>lem</gi>, le texte établi, puis au moins un <gi>rdg</gi>, et s’il le faut une <gi>note</gi> à la fin.</p>
+        <div type="cas" xml:id="variante">
+          <head>Variante</head>
+          <p>Les témoins du lemme sont facultatifs. Chaque <gi>rdg</gi> a un <att>wit</att> ou une <att>source</att>.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">un <app><lem wit="#A">rex</lem><rdg wit="#B">dux</rdg><rdg wit="#C">lex</rdg></app> uenit</egXML>
+          <list type="rendu"><item n="texte">un rex uenit</item><item n="apparat">rex ] dux <hi rend="italic">B</hi>, lex <hi rend="italic">C</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><rdg wit="#A">rex</rdg><rdg wit="#B">dux</rdg></app></egXML>
+          <note type="schema">Il manque le <gi>lem</gi>.</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem>rex</lem></app></egXML>
+          <note type="schema">Il manque un <gi>rdg</gi>. Un <gi>app</gi> qui n’a qu’un lemme est remplacé par son texte, et sa note par une note de l’éditeur.</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem>rex</lem><rdg>dux</rdg></app></egXML>
+          <note type="message">Cette leçon n’a pas d’origine</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem wit="#A">rex</lem><rdg wit="#A #B">dux</rdg></app></egXML>
+          <note type="message">Le témoin « #A » a deux leçons dans le même apparat</note>
+        </div>
+        <div type="cas" xml:id="omission">
+          <head>Omission</head>
+          <p>Un <gi>rdg</gi> vide. Le lemme peut contenir des paragraphes entiers, ou des vers.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">un <app><lem>rex</lem><rdg wit="#B"/></app> uenit</egXML>
+          <list type="rendu"><item n="texte">un rex uenit</item><item n="apparat">rex ] <hi rend="italic">om. B</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><p>Ante.</p><app><lem><p>Rex uenit.</p><p>Dux abiit.</p></lem><rdg wit="#B"/></app><p>Post.</p></egXML>
+          <list type="rendu"><item n="texte">Ante.</item><item n="texte">Rex uenit.</item><item n="texte">Dux abiit.</item><item n="apparat">rex uenit dux abiit ] <hi rend="italic">om. B</hi></item><item n="texte">Post.</item></list>
+        </div>
+        <div type="cas" xml:id="addition">
+          <head>Addition d’un témoin</head>
+          <p>Un <gi>lem</gi> vide. Le mot voisin sert de lemme : le précédent, ou le suivant au début d’un paragraphe.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">trois <app><lem/><rdg wit="#B">quatre</rdg></app> cinq</egXML>
+          <list type="rendu"><item n="texte">trois cinq</item><item n="apparat">trois ] quatre <hi rend="italic">add. B</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem/><rdg wit="#B">quatre</rdg></app> cinq</egXML>
+          <list type="rendu"><item n="texte">cinq</item><item n="apparat">cinq ] quatre <hi rend="italic">praem. B</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">trois <app><lem/><rdg wit="#B"/></app></egXML>
+          <note type="message">Le lemme et une leçon sont vides tous les deux</note>
+        </div>
+        <div type="cas" xml:id="interversion">
+          <head>Mots intervertis</head>
+          <p>Un seul <gi>app</gi> sur tout le passage. Une transposition à distance n’a pas encore d’encodage propre : on l’explique dans une <gi>note</gi> de la leçon.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">una <app><lem>alba rosa</lem><rdg wit="#B">rosa alba</rdg></app></egXML>
+          <list type="rendu"><item n="texte">una alba rosa</item><item n="apparat">alba rosa ] rosa alba <hi rend="italic">B</hi></item></list>
+        </div>
+        <div type="cas" xml:id="imbrique">
+          <head>Apparat dans un lemme</head>
+          <p>Un <gi>app</gi> est permis dans un <gi>lem</gi>, interdit dans un <gi>rdg</gi> : chaque témoin reçoit sa leçon complète.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>rex <app><lem>magnus</lem><rdg wit="#C">paruus</rdg></app></lem><rdg wit="#B">dux</rdg></app></egXML>
+          <list type="rendu"><item n="texte">rex magnus</item><item n="apparat">magnus ] paruus <hi rend="italic">C</hi></item><item n="apparat">rex magnus ] dux <hi rend="italic">B</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem>rex</lem><rdg wit="#B #C">dux <app><lem>magnus</lem><rdg wit="#C">paruus</rdg></app></rdg></app></egXML>
+          <note type="message">Un apparat ne peut pas être dans une leçon rejetée</note>
+        </div>
+        <div type="cas" xml:id="altlem">
+          <head>Lemme écrit par l’éditeur</head>
+          <p>Varians abrège lui-même les lemmes longs. Pour en écrire un autre : <tag>note type="altLem"</tag>, à la fin de l’entrée.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>rex magnus Francorum</lem><rdg wit="#B">dux</rdg><note type="altLem">rex - Francorum</note></app></egXML>
+          <list type="rendu"><item n="texte">rex magnus Francorum</item><item n="apparat">rex - Francorum ] dux <hi rend="italic">B</hi></item></list>
+        </div>
+        <div type="cas" xml:id="remarque">
+          <head>Remarque de l’éditeur</head>
+          <p>Sur l’entrée : une <gi>note</gi> à la fin, imprimée entre parenthèses. Sur une leçon : une <gi>note</gi> dans le <gi>rdg</gi>, imprimée telle quelle, avant le sigle. Une note est en romain : l’éditeur met lui-même en italique, avec <gi>hi</gi>, ce qui doit l’être.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>rex</lem><rdg wit="#B">dux</rdg><note>fortasse <hi rend="italic">recte</hi></note></app></egXML>
+          <list type="rendu"><item n="texte">rex</item><item n="apparat">rex ] dux <hi rend="italic">B</hi> (fortasse <hi rend="italic">recte</hi>)</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>et cetera</lem><rdg wit="#B"><note>post <hi rend="italic">dixit</hi> transp.</note></rdg></app></egXML>
+          <list type="rendu"><item n="texte">et cetera</item><item n="apparat">et cetera ] <hi rend="italic">om.</hi> post <hi rend="italic">dixit</hi> transp. <hi rend="italic">B</hi></item></list>
+        </div>
+        <div type="cas" xml:id="lacune-temoin">
+          <head>Lacune matérielle d’un témoin</head>
+          <p><gi>lacunaStart</gi> et <gi>lacunaEnd</gi> sont seuls dans leur <gi>rdg</gi>.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>rex</lem><rdg wit="#B"><lacunaStart/></rdg></app> uenit <app><lem>Romam</lem><rdg wit="#B"><lacunaEnd/></rdg></app></egXML>
+          <list type="rendu"><item n="texte">rex uenit Romam</item><item n="apparat">rex ] <hi rend="italic">lacuna incipit B</hi></item><item n="apparat">romam ] <hi rend="italic">lacuna desinit B</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem>rex</lem><rdg wit="#B">re<lacunaStart/></rdg></app></egXML>
+          <note type="message">&lt;lacunaStart&gt; doit être seul dans sa leçon</note>
+        </div>
+      </div>
+
+      <div xml:id="editeur">
+        <head>Les interventions de l’éditeur</head>
+        <div type="cas" xml:id="conjecture">
+          <head>Conjecture</head>
+          <p><att>resp</att> sur le <gi>lem</gi> renvoie à l’éditeur, déclaré dans <gi>titleStmt</gi> ou <gi>editionStmt</gi>. Un lemme a une seule origine : <att>wit</att>, <att>resp</att> ou <att>source</att>.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">un <app><lem resp="#MB">rex</lem><rdg wit="#A #B">res</rdg></app></egXML>
+          <list type="rendu"><item n="texte">un rex</item><item n="apparat">rex ] <hi rend="italic">scripsi</hi>, res <hi rend="italic">A B</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem resp="#MB" wit="#A">rex</lem><rdg wit="#B">res</rdg></app></egXML>
+          <note type="message">Ce lemme a plusieurs origines</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem resp="#XY">rex</lem><rdg wit="#B">res</rdg></app></egXML>
+          <note type="message">« #XY » n’est déclaré nulle part</note>
+        </div>
+        <div type="cas" xml:id="edition-anterieure">
+          <head>Leçon d’une édition antérieure</head>
+          <p><att>source</att>, sur le <gi>lem</gi> ou sur un <gi>rdg</gi>, renvoie à une fiche <gi>bibl</gi>. Le nom imprimé est son <tag>idno type="siglum"</tag>.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem source="#migne">rex</lem><rdg wit="#A #B">res</rdg></app> et <app><lem>dux</lem><rdg source="#migne">lux</rdg></app></egXML>
+          <list type="rendu"><item n="texte">rex et dux</item><item n="apparat">rex ] <hi rend="italic">Migne</hi>, res <hi rend="italic">A B</hi></item><item n="apparat">dux ] lux <hi rend="italic">Migne</hi></item></list>
+        </div>
+        <div type="cas" xml:id="correction">
+          <head>Correction</head>
+          <p><gi>choice</gi>, avec <gi>sic</gi> puis <gi>corr</gi>. Hors d’un apparat, il donne sa propre entrée. Dans une leçon, la forme fautive est expliquée sur place. Dans un lemme, le texte donne la forme corrigée, et le témoin du lemme devient une variante.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">un <choice><sic>res</sic><corr>rex</corr></choice> uenit</egXML>
+          <list type="rendu"><item n="texte">un rex uenit</item><item n="apparat">rex ] <hi rend="italic">correxi</hi>, res</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>res</lem><rdg wit="#A"><choice><sic>rems</sic><corr>rem</corr></choice></rdg></app></egXML>
+          <list type="rendu"><item n="texte">res</item><item n="apparat">res ] rems <hi rend="italic">sic pro</hi> rem <hi rend="italic">A</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem wit="#A"><choice><sic>ress</sic><corr>res</corr></choice></lem><rdg wit="#B">rem</rdg></app></egXML>
+          <list type="rendu"><item n="texte">res</item><item n="apparat">res ] ress <hi rend="italic">sic pro</hi> res <hi rend="italic">A</hi>, rem <hi rend="italic">B</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">un <sic>res</sic></egXML>
+          <note type="schema"><gi>sic</gi> n’existe que dans un <gi>choice</gi>. De même, <gi>abbr</gi>, <gi>expan</gi>, <gi>orig</gi> et <gi>reg</gi> n’existent pas : on ne garde que la forme à imprimer.</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">un <choice><sic>mot</sic><corr/></choice></egXML>
+          <note type="message">&lt;corr&gt; est vide</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem><choice><sic>ress</sic><corr>res</corr></choice></lem><rdg wit="#B">rem</rdg></app></egXML>
+          <note type="message">Ce lemme montre le travail d’un témoin sans le nommer</note>
+        </div>
+        <div type="cas" xml:id="suppression">
+          <head>Suppression</head>
+          <p><gi>surplus</gi> : le mot quitte le texte, sans être barré, et donne une entrée. Elle n’a pas de sigle. Dans un apparat, <gi>surplus</gi> est inutile : chaque témoin y a déjà sa leçon.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">trois <surplus>quatre</surplus> cinq</egXML>
+          <list type="rendu"><item n="texte">trois cinq</item><item n="apparat">trois ] quatre <hi rend="italic">delevi</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem>rex</lem><rdg wit="#B">rex <surplus>rex</surplus></rdg></app></egXML>
+          <note type="message">&lt;surplus&gt; est inutile dans un apparat</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">trois <app><lem resp="#MB"/><rdg wit="#A">quatre</rdg></app></egXML>
+          <note type="message">Un lemme vide n’a ni @resp ni @source</note>
+        </div>
+        <div type="cas" xml:id="restitution">
+          <head>Restitution</head>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">un <supplied>rex</supplied> uenit</egXML>
+          <list type="rendu"><item n="texte">un [rex] uenit</item></list>
+        </div>
+        <div type="cas" xml:id="lacune">
+          <head>Lacune du texte</head>
+          <p>L’étendue s’écrit en toutes lettres dans <att>extent</att>. <att>reason</att> n’est pas imprimé, sauf pour un mot corrigé devenu illisible.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">un <gap extent="3 mots"/> uenit <gap reason="illegible"/></egXML>
+          <list type="rendu"><item n="texte">un <hi rend="italic">[lacune : 3 mots]</hi> uenit <hi rend="italic">[lacune]</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">un <gap quantity="3" unit="words"/></egXML>
+          <note type="schema">Écrire <att>extent</att>.</note>
+        </div>
+        <div type="cas" xml:id="note">
+          <head>Note de l’éditeur</head>
+          <p>Une <gi>note</gi> dans le texte, appelée en bas de page. Elle n’a qu’un paragraphe, et pas d’apparat.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">un rex<note>De hoc <hi rend="italic">rege</hi> nihil notum.</note> uenit</egXML>
+          <list type="rendu"><item n="texte">un rex uenit</item><item n="note">De hoc <hi rend="italic">rege</hi> nihil notum.</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">rex<note>uide <app><lem>a</lem><rdg wit="#B">b</rdg></app></note></egXML>
+          <note type="message">Un apparat ne peut pas être dans une note</note>
+        </div>
+      </div>
+
+      <div xml:id="scribe">
+        <head>Les interventions du copiste</head>
+        <p>Elles ne paraissent que dans l’apparat : <gi>subst</gi>, <gi>del</gi>, <gi>add</gi> et <gi>unclear</gi> sont toujours dans un <gi>lem</gi> ou un <gi>rdg</gi>.</p>
+        <div type="cas" xml:id="subst">
+          <head>Mot corrigé par le copiste</head>
+          <p>Un <gi>subst</gi>, avec <gi>del</gi> puis <gi>add</gi>. La leçon est imprimée même si la correction rejoint le lemme.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>rex</lem><rdg wit="#B"><subst><del>dux</del><add>lex</add></subst></rdg></app></egXML>
+          <list type="rendu"><item n="texte">rex</item><item n="apparat">rex ] lex <hi rend="italic">corr. ex</hi> dux <hi rend="italic">B</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>regem</lem><rdg wit="#B">reg<subst><del>is</del><add>em</add></subst></rdg></app></egXML>
+          <list type="rendu"><item n="texte">regem</item><item n="apparat">regem ] regem <hi rend="italic">corr. ex</hi> regis <hi rend="italic">B</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">un <subst><del>dux</del><add>lex</add></subst></egXML>
+          <note type="message">&lt;subst&gt; n’est permis que dans une leçon</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem>rex</lem><rdg wit="#B"><subst><del>dux</del><add place="margin">lex</add></subst></rdg></app></egXML>
+          <note type="message">Dans un &lt;subst&gt;, @place n’est pas imprimé</note>
+        </div>
+        <div type="cas" xml:id="illisible">
+          <head>Premier état illisible</head>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>rex</lem><rdg wit="#B"><subst><del><gap reason="illegible"/></del><add>lex</add></subst></rdg></app></egXML>
+          <list type="rendu"><item n="texte">rex</item><item n="apparat">rex ] lex <hi rend="italic">e corr. B</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem>rex</lem><rdg wit="#B"><subst><del/><add>lex</add></subst></rdg></app></egXML>
+          <note type="message">Ce &lt;del&gt; est vide</note>
+        </div>
+        <div type="cas" xml:id="main">
+          <head>Main d’une correction</head>
+          <p><att>hand</att>, sur <gi>add</gi> ou sur un <gi>del</gi> seul, renvoie à un <gi>handNote</gi>. Le numéro imprimé est son <att>n</att>.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>rex</lem><rdg wit="#B"><subst><del>dux</del><add hand="#m2">lex</add></subst></rdg></app></egXML>
+          <list type="rendu"><item n="texte">rex</item><item n="apparat">rex ] lex <hi rend="italic">corr. ex</hi> dux <hi rend="italic">B²</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem>rex</lem><rdg wit="#B #C"><add hand="#m2">rex</add></rdg></app></egXML>
+          <note type="message">Une main demande un seul témoin</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem>rex</lem><rdg wit="#B"><add hand="#m9">rex</add></rdg></app></egXML>
+          <note type="message">La main « #m9 » n’est pas déclarée</note>
+        </div>
+        <div type="cas" xml:id="ajout">
+          <head>Mot ajouté par le copiste</head>
+          <p><gi>add</gi> seul, pour des mots entiers. <att>place</att> précise où : <val>above</val> et <val>below</val> donnent « interl. », <val>margin</val> « in marg. », <val>top</val> « in marg. sup. », <val>bottom</val> « in marg. inf. ».</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>locum</lem><rdg wit="#B"><add>locum</add></rdg><rdg wit="#C"><add place="margin">locum</add></rdg></app></egXML>
+          <list type="rendu"><item n="texte">locum</item><item n="apparat">locum ] locum <hi rend="italic">add. B</hi>, locum <hi rend="italic">add. in marg. C</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><app><lem>regem</lem><rdg wit="#B">reg<add>em</add></rdg></app></egXML>
+          <note type="message">Des lettres ajoutées dans un mot ne sont pas signalées à l’impression</note>
+        </div>
+        <div type="cas" xml:id="rature">
+          <head>Mot annulé par le copiste</head>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>rex</lem><rdg wit="#B">rex <del>dux</del></rdg></app></egXML>
+          <list type="rendu"><item n="texte">rex</item><item n="apparat">rex ] rex dux <hi rend="italic">del. B</hi></item></list>
+        </div>
+        <div type="cas" xml:id="incertain">
+          <head>Lecture incertaine</head>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><app><lem>rex</lem><rdg wit="#B"><unclear>lex</unclear></rdg></app></egXML>
+          <list type="rendu"><item n="texte">rex</item><item n="apparat">rex ] lex (?) <hi rend="italic">B</hi></item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">un <unclear>rex</unclear></egXML>
+          <note type="message">&lt;unclear&gt; n’est permis que dans une leçon</note>
+        </div>
+      </div>
+
+      <div xml:id="texte">
+        <head>Le texte</head>
+        <div type="cas" xml:id="prose">
+          <head>Prose et titres</head>
+          <p>Des <gi>div</gi>, avec un <gi>head</gi> et des <gi>p</gi>. Une <gi>div</gi> peut en contenir d’autres, après ses paragraphes.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><div><head>Liber primus</head><p>Rex uenit.</p><div><head>Capitulum</head><p>Dux abiit.</p></div></div></egXML>
+          <list type="rendu"><item n="texte">Liber primus</item><item n="texte">Rex uenit.</item><item n="texte">Capitulum</item><item n="texte">Dux abiit.</item></list>
+        </div>
+        <div type="cas" xml:id="vers">
+          <head>Vers</head>
+          <p>Des <gi>lg</gi> de <gi>l</gi>, entre les paragraphes ou dans une citation. Un <gi>app</gi> peut contenir des vers entiers.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><lg><l>Arma uirumque cano</l><app><lem><l>Troiae qui primus</l></lem><rdg wit="#B"/></app></lg></egXML>
+          <list type="rendu"><item n="texte">Arma uirumque cano</item><item n="texte">Troiae qui primus</item><item n="apparat">troiae qui primus ] <hi rend="italic">om. B</hi></item></list>
+        </div>
+        <div type="cas" xml:id="liste">
+          <head>Listes</head>
+          <p>Des <gi>item</gi> sans <gi>p</gi>. <tag>list type="ordered"</tag> donne une liste numérotée.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><list><item>primo</item><item>secundo</item></list></egXML>
+          <list type="rendu"><item n="texte">primo</item><item n="texte">secundo</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><list><item><p>primo</p></item></list></egXML>
+          <note type="schema">Pas de <gi>p</gi> dans un <gi>item</gi>.</note>
+        </div>
+        <div type="cas" xml:id="relief">
+          <head>Mise en relief</head>
+          <p><gi>hi</gi>, avec dans <att>rend</att> une ou plusieurs de ces valeurs : <val>italic</val>, <val>bold</val>, <val>smallcaps</val>, <val>underline</val>, <val>sup</val>, <val>sub</val>.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">un <hi rend="italic">rex</hi> uenit</egXML>
+          <list type="rendu"><item n="texte">un <hi rend="italic">rex</hi> uenit</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">un <hi rend="red">rex</hi></egXML>
+          <note type="schema">Valeur hors de la liste.</note>
+        </div>
+        <div type="cas" xml:id="langue">
+          <head>Autre langue, titre d’œuvre</head>
+          <p><gi>foreign</gi> et <gi>title</gi> sont imprimés en italique.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">dicitur <foreign xml:lang="fro">li rois</foreign> in <title>Vita</title></egXML>
+          <list type="rendu"><item n="texte">dicitur <hi rend="italic">li rois</hi> in <hi rend="italic">Vita</hi></item></list>
+        </div>
+        <div type="cas" xml:id="mot-coupe">
+          <head>Mot coupé en fin de ligne</head>
+          <p><tag>lb break="no"</tag> ressoude le mot. Un <gi>lb</gi> sans <att>break</att> vaut une espace.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">ma<lb break="no"/>nus <lb/>regis</egXML>
+          <list type="rendu"><item n="texte">manus regis</item></list>
+        </div>
+        <div type="cas" xml:id="folio">
+          <head>Folios</head>
+          <p><gi>pb</gi>, avec le témoin dans <att>edRef</att> et le numéro dans <att>n</att>. Un folio qui change dans un mot porte <code>break="no"</code>.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">rex <pb edRef="#A" n="12r"/>uenit Ro<pb edRef="#A" n="12v" break="no"/>mam</egXML>
+          <list type="rendu"><item n="texte">rex uenit Romam</item><item n="folio">12r</item><item n="folio">12v</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">rex <pb/>uenit</egXML>
+          <note type="schema">Il manque <att>n</att> et <att>edRef</att>.</note>
+        </div>
+      </div>
+
+      <div xml:id="references">
+        <head>Citations et sources</head>
+        <p>Un <gi>cit</gi> réunit la citation, <gi>quote</gi>, et sa référence. Le <gi>quote</gi> manque si le texte renvoie sans citer. Un <gi>cit</gi> est toujours dans un paragraphe, un vers, un titre, une puce ou une note.</p>
+        <div type="cas" xml:id="bible">
+          <head>Référence biblique</head>
+          <p><tag>cit type="biblia"</tag>, avec un <gi>ref</gi>. <att>cRef</att> s’écrit : abréviation du livre, espace, chapitre, deux-points, verset (<val>Rm 1:1</val>, <val>Rm 6:10-13</val>, <val>Ps 43</val>). Le texte du <gi>ref</gi> est ce qui est imprimé.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">dicit <cit type="biblia"><quote>Paulus seruus</quote><ref cRef="Rm 1:1">Rom. 1, 1</ref></cit> et</egXML>
+          <list type="rendu"><item n="texte">dicit Paulus seruus ⟨Rom. 1, 1⟩ et</item><item n="index">Ad Romanos, 1, 1</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><cit type="biblia"><quote>x</quote><ref cRef="Matt 22:21">Mt. 22, 21</ref></cit></egXML>
+          <note type="message">« Matt » n’est pas une abréviation de livre biblique</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><cit type="biblia"><quote>x</quote><ref cRef="Mt 22, 21">Mt. 22, 21</ref></cit></egXML>
+          <note type="message">« Mt 22, 21 » n’est pas écrit comme il faut</note>
+        </div>
+        <div type="cas" xml:id="source">
+          <head>Autre source</head>
+          <p>Un <gi>bibl</gi>, qui renvoie par <att>corresp</att> à une fiche de l’en-tête : l’index des sources en tire l’auteur et le titre. Le passage cité est dans <gi>citedRange</gi>.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">ut <cit><quote>arma uirumque</quote><bibl corresp="#verg-aen">Verg., <title>Aen.</title> <citedRange>1, 1</citedRange></bibl></cit> ait</egXML>
+          <list type="rendu"><item n="texte">ut arma uirumque ait</item><item n="source">Verg., <hi rend="italic">Aen.</hi> 1, 1</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><cit><quote>arma</quote><bibl>Verg., Aen. 1, 1</bibl></cit></egXML>
+          <note type="message">Cette source n’a pas de fiche</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><cit><quote>arma</quote><bibl corresp="#verg-aen"/></cit></egXML>
+          <note type="message">Cette référence est vide</note>
+        </div>
+        <div type="cas" xml:id="citation-coupee">
+          <head>Citation coupée</head>
+          <p>Chaque morceau est un <gi>cit</gi>, relié aux autres par <att>next</att> et <att>prev</att>. Un seul morceau porte la référence.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><cit type="biblia" xml:id="c1" next="#c2"><quote>Paulus</quote></cit> inquit <cit type="biblia" xml:id="c2" prev="#c1"><quote>seruus</quote><ref cRef="Rm 1:1">Rom. 1, 1</ref></cit></egXML>
+          <list type="rendu"><item n="texte">Paulus inquit seruus ⟨Rom. 1, 1⟩</item><item n="index">Ad Romanos, 1, 1</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><cit type="biblia"><quote>Paulus</quote></cit></egXML>
+          <note type="message">Cette citation n’a pas de référence</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><cit type="biblia" xml:id="c3" next="#c4"><quote>Paulus</quote></cit> <cit type="biblia" xml:id="c4"><quote>seruus</quote><ref cRef="Rm 1:1">Rom. 1, 1</ref></cit></egXML>
+          <note type="message">@next et @prev ne se répondent pas</note>
+        </div>
+      </div>
+
+      <div xml:id="index">
+        <head>Les index</head>
+        <p>L’index biblique et celui des sources viennent des <gi>cit</gi>. Le formulaire de Varians dit lesquels imprimer.</p>
+        <div type="cas" xml:id="noms">
+          <head>Noms de personnes et de lieux</head>
+          <p><att>ref</att> renvoie à un <gi>person</gi> ou à un <gi>place</gi> de l’en-tête, dont le premier nom est celui de l’index.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><persName ref="#paulus">Paulus</persName> uenit <placeName ref="#roma">Romam</placeName></egXML>
+          <list type="rendu"><item n="texte">Paulus uenit Romam</item><item n="index">Paulus apostolus</item><item n="index">Roma</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><persName>Paulus</persName></egXML>
+          <note type="alerte">Ce nom n’a pas de @ref : il ne sera pas dans l’index</note>
+        </div>
+        <div type="cas" xml:id="index-libre">
+          <head>Index libre</head>
+          <p>Pour tout autre index (thèmes, interprétations des noms…) : un <gi>index</gi> à l’endroit où mène l’entrée, et dans <gi>back</gi> un <gi>divGen</gi> du même nom, avec son titre. Les index sont imprimés dans l’ordre des <gi>divGen</gi>. Un <gi>index</gi> dans un autre donne une sous-entrée, sur trois niveaux au plus. <att>sortKey</att> change le classement.</p>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples"><text>
+  <body>
+    <p>Rex iustus<index indexName="themes"><term>Virtutes</term><index><term>iustitia</term></index></index> uenit.</p>
+  </body>
+  <back>
+    <divGen type="themes"><head>Index rerum</head></divGen>
+  </back>
+</text></egXML>
+          <list type="rendu"><item n="texte">Rex iustus uenit.</item><item n="index">Virtutes, iustitia</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false">rex<index indexName="themes"><term>Reges</term></index></egXML>
+          <note type="message">L’index « themes » ne sera pas imprimé</note>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><text><body><p>rex<note>dux<index indexName="themes"><term>Duces</term></index></note></p></body><back><divGen type="themes"><head>Index</head></divGen></back></text></egXML>
+          <note type="message">Une entrée d’index ne peut être ni dans une note ni dans une leçon rejetée</note>
+        </div>
+      </div>
+
+      <div xml:id="schema">
+        <head>Le schéma</head>
+        <p>Les éléments ci-dessous sont les seuls permis dans le texte. Partout, on peut ajouter <att>xml:id</att>, <att>n</att>, <att>xml:lang</att> et <att>corresp</att> ; sauf mention contraire, ils ne sont pas imprimés.</p>
+        <schemaSpec ident="tei4print" start="TEI" docLang="fr" targetLang="fr">
+          <moduleRef key="tei"/>
+          <moduleRef key="textstructure" include="TEI text front body back div"/>
+          <moduleRef key="header" include="teiHeader fileDesc titleStmt sponsor funder principal editionStmt edition publicationStmt authority distributor idno availability licence seriesStmt notesStmt sourceDesc encodingDesc projectDesc editorialDecl profileDesc creation langUsage language abstract textClass keywords handNote revisionDesc change"/>
+          <moduleRef key="core" include="p hi foreign title quote cit ref bibl author editor biblScope citedRange date publisher pubPlace note choice sic corr add del gap unclear list item head lg l pb lb index term divGen listBibl name respStmt resp"/>
+          <moduleRef key="corpus" include="particDesc settingDesc"/>
+          <moduleRef key="namesdates" include="persName placeName forename surname genName roleName nameLink orgName listPerson person listPlace place"/>
+          <moduleRef key="textcrit" include="app lem rdg listWit witness lacunaStart lacunaEnd variantEncoding"/>
+          <moduleRef key="transcr" include="subst supplied surplus handNotes"/>
+          <moduleRef key="linking" include=""/>
+          <classSpec ident="att.global" type="atts" module="tei" mode="change"><attList><attDef ident="xml:base" mode="delete"/><attDef ident="xml:space" mode="delete"/></attList></classSpec>
+          <classSpec ident="att.global.rendition" type="atts" module="tei" mode="delete"/>
+          <classSpec ident="att.global.source" type="atts" module="tei" mode="delete"/>
+          <classSpec ident="att.global.responsibility" type="atts" module="tei" mode="delete"/>
+          <classSpec ident="att.global.facs" type="atts" module="transcr" mode="delete"/>
+          <classSpec ident="att.global.change" type="atts" module="transcr" mode="delete"/>
+          <classSpec ident="att.global.linking" type="atts" module="linking" mode="change"><attList><attDef ident="synch" mode="delete"/><attDef ident="sameAs" mode="delete"/><attDef ident="copyOf" mode="delete"/><attDef ident="exclude" mode="delete"/><attDef ident="select" mode="delete"/><attDef ident="next" mode="delete"/><attDef ident="prev" mode="delete"/></attList></classSpec>
+          <macroSpec ident="t4p.texte" module="tei4print" mode="add">
+            <desc xml:lang="fr">Ce que peut contenir un paragraphe, un vers, un titre ou une leçon, en plus du texte.</desc>
+            <content><alternate><elementRef key="hi"/><elementRef key="foreign"/><elementRef key="title"/><elementRef key="quote"/><elementRef key="cit"/><elementRef key="app"/><elementRef key="choice"/><elementRef key="surplus"/><elementRef key="subst"/><elementRef key="del"/><elementRef key="add"/><elementRef key="unclear"/><elementRef key="supplied"/><elementRef key="gap"/><elementRef key="note"/><elementRef key="index"/><elementRef key="pb"/><elementRef key="lb"/><elementRef key="persName"/><elementRef key="placeName"/></alternate></content>
+          </macroSpec>
+          <elementSpec ident="front" module="textstructure" mode="change">
+            <desc xml:lang="fr">Les préliminaires, imprimés avant le texte.</desc>
+            <classes mode="replace"><memberOf key="att.global"/></classes>
+            <content><sequence><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="pb"/><elementRef key="index"/></alternate><elementRef key="head" minOccurs="0"/><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="p"/><elementRef key="lg"/><elementRef key="list"/><elementRef key="app"/><elementRef key="index"/><elementRef key="pb"/></alternate><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="div"/></alternate></sequence></content>
+          </elementSpec>
+          <elementSpec ident="body" module="textstructure" mode="change">
+            <desc xml:lang="fr">Le texte.</desc>
+            <classes mode="replace"><memberOf key="att.global"/></classes>
+            <content><sequence><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="pb"/><elementRef key="index"/></alternate><elementRef key="head" minOccurs="0"/><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="p"/><elementRef key="lg"/><elementRef key="list"/><elementRef key="app"/><elementRef key="index"/><elementRef key="pb"/></alternate><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="div"/></alternate></sequence></content>
+          </elementSpec>
+          <elementSpec ident="back" module="textstructure" mode="change">
+            <desc xml:lang="fr">Les annexes, et les index libres à imprimer.</desc>
+            <classes mode="replace"><memberOf key="att.global"/></classes>
+            <content><sequence><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="pb"/><elementRef key="index"/></alternate><elementRef key="head" minOccurs="0"/><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="p"/><elementRef key="lg"/><elementRef key="list"/><elementRef key="app"/><elementRef key="index"/><elementRef key="pb"/></alternate><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="div"/></alternate><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="divGen"/></alternate></sequence></content>
+          </elementSpec>
+          <elementSpec ident="div" module="textstructure" mode="change">
+            <desc xml:lang="fr">Une division du texte.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.divLike"/></classes>
+            <content><sequence><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="pb"/><elementRef key="index"/></alternate><elementRef key="head" minOccurs="0"/><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="p"/><elementRef key="lg"/><elementRef key="list"/><elementRef key="app"/><elementRef key="index"/><elementRef key="pb"/></alternate><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="div"/></alternate></sequence></content>
+            <attList><attDef ident="type" mode="add" usage="opt"><desc xml:lang="fr">Le genre de division ; n’est pas imprimé.</desc><datatype><dataRef key="teidata.enumerated"/></datatype></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="head" module="core" mode="change">
+            <desc xml:lang="fr">Un titre.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.headLike"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+          </elementSpec>
+          <elementSpec ident="p" module="core" mode="change">
+            <desc xml:lang="fr">Un paragraphe.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.pLike"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/><elementRef key="lg"/><elementRef key="list"/><elementRef key="name"/><elementRef key="date"/><elementRef key="idno"/><elementRef key="bibl"/><elementRef key="ref"/></alternate></content>
+          </elementSpec>
+          <elementSpec ident="lg" module="core" mode="change">
+            <desc xml:lang="fr">Une strophe, ou une suite de vers.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.divPart"/></classes>
+            <content><sequence><elementRef key="head" minOccurs="0"/><alternate minOccurs="1" maxOccurs="unbounded"><elementRef key="l"/><elementRef key="app"/><elementRef key="index"/><elementRef key="pb"/></alternate></sequence></content>
+            <attList><attDef ident="org" mode="delete"/><attDef ident="sample" mode="delete"/><attDef ident="part" mode="delete"/></attList>
+          </elementSpec>
+          <elementSpec ident="l" module="core" mode="change">
+            <desc xml:lang="fr">Un vers.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.lLike"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+          </elementSpec>
+          <elementSpec ident="list" module="core" mode="change">
+            <desc xml:lang="fr">Une liste.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.listLike"/></classes>
+            <content><sequence><elementRef key="head" minOccurs="0"/><elementRef key="item" minOccurs="1" maxOccurs="unbounded"/></sequence></content>
+            <attList><attDef ident="type" mode="add" usage="opt"><desc xml:lang="fr">Le genre de liste.</desc><datatype><dataRef key="teidata.enumerated"/></datatype><valList type="closed" mode="add"><valItem ident="ordered"><desc xml:lang="fr">Liste numérotée.</desc></valItem></valList></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="item" module="core" mode="change">
+            <desc xml:lang="fr">Un élément de liste.</desc>
+            <classes mode="replace"><memberOf key="att.global"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/><elementRef key="list"/></alternate></content>
+          </elementSpec>
+          <elementSpec ident="hi" module="core" mode="change">
+            <desc xml:lang="fr">Une mise en relief.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.hiLike"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+            <attList><attDef ident="rend" mode="add" usage="req"><desc xml:lang="fr">Le style, ou plusieurs.</desc><datatype maxOccurs="unbounded"><dataRef key="teidata.enumerated"/></datatype><valList type="closed" mode="add"><valItem ident="italic"><desc xml:lang="fr">Italique.</desc></valItem><valItem ident="bold"><desc xml:lang="fr">Gras.</desc></valItem><valItem ident="smallcaps"><desc xml:lang="fr">Petites capitales.</desc></valItem><valItem ident="underline"><desc xml:lang="fr">Souligné.</desc></valItem><valItem ident="sup"><desc xml:lang="fr">Exposant.</desc></valItem><valItem ident="sub"><desc xml:lang="fr">Indice.</desc></valItem></valList></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="foreign" module="core" mode="change">
+            <desc xml:lang="fr">Un passage dans une autre langue, en italique.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.emphLike"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+          </elementSpec>
+          <elementSpec ident="title" module="core" mode="change">
+            <desc xml:lang="fr">Un titre d’œuvre, en italique.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.emphLike"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+            <attList><attDef ident="type" mode="add" usage="opt"><desc xml:lang="fr">Le genre de titre, dans l’en-tête.</desc><datatype><dataRef key="teidata.enumerated"/></datatype><valList type="open" mode="add"><valItem ident="main"><desc xml:lang="fr">Titre principal.</desc></valItem><valItem ident="sub"><desc xml:lang="fr">Sous-titre.</desc></valItem><valItem ident="short"><desc xml:lang="fr">Titre abrégé.</desc></valItem></valList></attDef><attDef ident="level" mode="delete"/></attList>
+          </elementSpec>
+          <elementSpec ident="quote" module="core" mode="change">
+            <desc xml:lang="fr">Une citation.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.quoteLike"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/><elementRef key="lg"/></alternate></content>
+          </elementSpec>
+          <elementSpec ident="cit" module="core" mode="change">
+            <desc xml:lang="fr">Une citation et sa référence.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.quoteLike"/></classes>
+            <content><sequence><elementRef key="quote" minOccurs="0"/><alternate minOccurs="0"><elementRef key="ref"/><elementRef key="bibl"/></alternate></sequence></content>
+            <attList><attDef ident="type" mode="add" usage="opt"><desc xml:lang="fr">Le genre de source.</desc><datatype><dataRef key="teidata.enumerated"/></datatype><valList type="closed" mode="add"><valItem ident="biblia"><desc xml:lang="fr">La Bible.</desc></valItem></valList></attDef><attDef ident="next" mode="add" usage="opt"><desc xml:lang="fr">Le morceau suivant d’une citation coupée.</desc><datatype><dataRef key="teidata.pointer"/></datatype></attDef><attDef ident="prev" mode="add" usage="opt"><desc xml:lang="fr">Le morceau précédent.</desc><datatype><dataRef key="teidata.pointer"/></datatype></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="ref" module="core" mode="change">
+            <desc xml:lang="fr">Une référence biblique ; dans l’en-tête, un lien.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.ptrLike"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><elementRef key="hi"/></alternate></content>
+            <attList><attDef ident="cRef" mode="add" usage="opt"><desc xml:lang="fr">Le passage : « Rm 1:1 ».</desc><datatype><dataRef key="teidata.text"/></datatype></attDef><attDef ident="target" mode="add" usage="opt"><desc xml:lang="fr">L’adresse, dans l’en-tête seulement.</desc><datatype><dataRef key="teidata.pointer"/></datatype></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="bibl" module="core" mode="change">
+            <desc xml:lang="fr">Une source, ou sa fiche dans l’en-tête.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.biblLike"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><elementRef key="author"/><elementRef key="editor"/><elementRef key="title"/><elementRef key="biblScope"/><elementRef key="citedRange"/><elementRef key="date"/><elementRef key="publisher"/><elementRef key="pubPlace"/><elementRef key="idno"/><elementRef key="hi"/><elementRef key="foreign"/></alternate></content>
+          </elementSpec>
+          <elementSpec ident="citedRange" module="core" mode="change">
+            <desc xml:lang="fr">Le passage cité.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.biblPart"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><elementRef key="hi"/></alternate></content>
+            <attList><attDef ident="unit" mode="delete"/><attDef ident="from" mode="delete"/><attDef ident="to" mode="delete"/></attList>
+          </elementSpec>
+          <elementSpec ident="note" module="core" mode="change">
+            <desc xml:lang="fr">Une note de l’éditeur, dans le texte ou dans l’apparat.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.noteLike"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+            <attList><attDef ident="type" mode="add" usage="opt"><desc xml:lang="fr">Un lemme écrit par l’éditeur.</desc><datatype><dataRef key="teidata.enumerated"/></datatype><valList type="closed" mode="add"><valItem ident="altLem"><desc xml:lang="fr">Le lemme à imprimer, à la fin d’un &lt;app&gt;.</desc></valItem></valList></attDef><attDef ident="anchored" mode="delete"/><attDef ident="targetEnd" mode="delete"/></attList>
+          </elementSpec>
+          <elementSpec ident="app" module="textcrit" mode="change">
+            <desc xml:lang="fr">Une entrée de l’apparat.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.global.edit"/></classes>
+            <content><sequence><elementRef key="lem"/><elementRef key="rdg" minOccurs="1" maxOccurs="unbounded"/><elementRef key="note" minOccurs="0" maxOccurs="unbounded"/></sequence></content>
+            <attList><attDef ident="type" mode="delete"/><attDef ident="from" mode="delete"/><attDef ident="to" mode="delete"/><attDef ident="loc" mode="delete"/></attList>
+          </elementSpec>
+          <elementSpec ident="lem" module="textcrit" mode="change">
+            <desc xml:lang="fr">La leçon retenue, qui est le texte établi.</desc>
+            <classes mode="replace"><memberOf key="att.global"/></classes>
+            <content><alternate><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/><elementRef key="lacunaStart"/><elementRef key="lacunaEnd"/></alternate><elementRef key="p" minOccurs="1" maxOccurs="unbounded"/><elementRef key="l" minOccurs="1" maxOccurs="unbounded"/></alternate></content>
+            <attList><attDef ident="wit" mode="add" usage="opt"><desc xml:lang="fr">Ses témoins.</desc><datatype maxOccurs="unbounded"><dataRef key="teidata.pointer"/></datatype></attDef><attDef ident="resp" mode="add" usage="opt"><desc xml:lang="fr">L’éditeur, pour une conjecture.</desc><datatype><dataRef key="teidata.pointer"/></datatype></attDef><attDef ident="source" mode="add" usage="opt"><desc xml:lang="fr">L’édition antérieure d’où elle vient.</desc><datatype><dataRef key="teidata.pointer"/></datatype></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="rdg" module="textcrit" mode="change">
+            <desc xml:lang="fr">Une leçon rejetée.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.rdgLike"/></classes>
+            <content><alternate><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/><elementRef key="lacunaStart"/><elementRef key="lacunaEnd"/></alternate><elementRef key="l" minOccurs="1" maxOccurs="unbounded"/></alternate></content>
+            <attList><attDef ident="wit" mode="add" usage="opt"><desc xml:lang="fr">Ses témoins.</desc><datatype maxOccurs="unbounded"><dataRef key="teidata.pointer"/></datatype></attDef><attDef ident="source" mode="add" usage="opt"><desc xml:lang="fr">L’édition antérieure d’où elle vient.</desc><datatype><dataRef key="teidata.pointer"/></datatype></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="lacunaStart" module="textcrit" mode="change">
+            <desc xml:lang="fr">Le début d’une lacune du témoin.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.rdgPart"/></classes>
+          </elementSpec>
+          <elementSpec ident="lacunaEnd" module="textcrit" mode="change">
+            <desc xml:lang="fr">La fin d’une lacune du témoin.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.rdgPart"/></classes>
+          </elementSpec>
+          <elementSpec ident="choice" module="core" mode="change">
+            <desc xml:lang="fr">Une correction de l’éditeur : &lt;sic&gt;, puis &lt;corr&gt;.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.pPart.editorial"/></classes>
+            <content><sequence><elementRef key="sic"/><elementRef key="corr"/></sequence></content>
+          </elementSpec>
+          <elementSpec ident="sic" module="core" mode="change">
+            <desc xml:lang="fr">La forme fautive.</desc>
+            <classes mode="replace"><memberOf key="att.global"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+          </elementSpec>
+          <elementSpec ident="corr" module="core" mode="change">
+            <desc xml:lang="fr">La forme corrigée.</desc>
+            <classes mode="replace"><memberOf key="att.global"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+          </elementSpec>
+          <elementSpec ident="surplus" module="transcr" mode="change">
+            <desc xml:lang="fr">Un texte que l’éditeur supprime.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.pPart.transcriptional"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+            <attList><attDef ident="reason" mode="delete"/></attList>
+          </elementSpec>
+          <elementSpec ident="supplied" module="transcr" mode="change">
+            <desc xml:lang="fr">Un texte que l’éditeur restitue.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.pPart.transcriptional"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+            <attList><attDef ident="reason" mode="delete"/></attList>
+          </elementSpec>
+          <elementSpec ident="gap" module="core" mode="change">
+            <desc xml:lang="fr">Une lacune du texte.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.global.edit"/></classes>
+            <content><empty/></content>
+            <attList><attDef ident="reason" mode="change" usage="opt"><desc xml:lang="fr">La raison ; n’est pas imprimée.</desc><datatype><dataRef key="teidata.enumerated"/></datatype><valList type="open" mode="replace"><valItem ident="lacuna"><desc xml:lang="fr">Le texte manque.</desc></valItem><valItem ident="illegible"><desc xml:lang="fr">Le texte est illisible.</desc></valItem></valList></attDef><attDef ident="extent" mode="add" usage="opt"><desc xml:lang="fr">L’étendue, en toutes lettres.</desc><datatype><dataRef key="teidata.text"/></datatype></attDef><attDef ident="agent" mode="delete"/></attList>
+          </elementSpec>
+          <elementSpec ident="subst" module="transcr" mode="change">
+            <desc xml:lang="fr">Un mot corrigé par le copiste : &lt;del&gt;, puis &lt;add&gt;.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.pPart.editorial"/></classes>
+            <content><sequence><elementRef key="del"/><elementRef key="add"/></sequence></content>
+          </elementSpec>
+          <elementSpec ident="del" module="core" mode="change">
+            <desc xml:lang="fr">Un texte annulé par le copiste.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.pPart.transcriptional"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+            <attList><attDef ident="hand" mode="add" usage="opt"><desc xml:lang="fr">La main.</desc><datatype><dataRef key="teidata.pointer"/></datatype></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="add" module="core" mode="change">
+            <desc xml:lang="fr">Un texte ajouté par le copiste.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.pPart.transcriptional"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+            <attList><attDef ident="place" mode="add" usage="opt"><desc xml:lang="fr">L’endroit de l’ajout.</desc><datatype><dataRef key="teidata.enumerated"/></datatype><valList type="closed" mode="add"><valItem ident="above"><desc xml:lang="fr">Au-dessus de la ligne.</desc></valItem><valItem ident="below"><desc xml:lang="fr">Sous la ligne.</desc></valItem><valItem ident="margin"><desc xml:lang="fr">Dans la marge.</desc></valItem><valItem ident="top"><desc xml:lang="fr">Dans la marge du haut.</desc></valItem><valItem ident="bottom"><desc xml:lang="fr">Dans la marge du bas.</desc></valItem></valList></attDef><attDef ident="hand" mode="add" usage="opt"><desc xml:lang="fr">La main.</desc><datatype><dataRef key="teidata.pointer"/></datatype></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="unclear" module="core" mode="change">
+            <desc xml:lang="fr">Une lecture incertaine.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.pPart.transcriptional"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+            <attList><attDef ident="reason" mode="delete"/><attDef ident="agent" mode="delete"/></attList>
+          </elementSpec>
+          <elementSpec ident="pb" module="core" mode="change">
+            <desc xml:lang="fr">Un changement de folio ou de page.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.milestoneLike"/></classes>
+            <content><empty/></content>
+            <attList><attDef ident="edRef" mode="add" usage="req"><desc xml:lang="fr">Le témoin.</desc><datatype><dataRef key="teidata.pointer"/></datatype></attDef><attDef ident="n" mode="change" usage="req"><desc xml:lang="fr">Le numéro du folio.</desc><datatype><dataRef key="teidata.text"/></datatype></attDef><attDef ident="break" mode="add" usage="opt"><desc xml:lang="fr">Le mot continue.</desc><datatype><dataRef key="teidata.enumerated"/></datatype><valList type="closed" mode="add"><valItem ident="no"><desc xml:lang="fr">Le changement est dans un mot.</desc></valItem></valList></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="lb" module="core" mode="change">
+            <desc xml:lang="fr">Une fin de ligne du manuscrit.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.milestoneLike"/></classes>
+            <content><empty/></content>
+            <attList><attDef ident="break" mode="add" usage="opt"><desc xml:lang="fr">Le mot continue.</desc><datatype><dataRef key="teidata.enumerated"/></datatype><valList type="closed" mode="add"><valItem ident="no"><desc xml:lang="fr">La fin de ligne coupe un mot.</desc></valItem></valList></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="persName" module="namesdates" mode="change">
+            <desc xml:lang="fr">Un nom de personne.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.nameLike.agent"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/><elementRef key="forename"/><elementRef key="surname"/><elementRef key="genName"/><elementRef key="roleName"/><elementRef key="nameLink"/></alternate></content>
+            <attList><attDef ident="ref" mode="add" usage="opt"><desc xml:lang="fr">Sa fiche &lt;person&gt;.</desc><datatype><dataRef key="teidata.pointer"/></datatype></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="placeName" module="namesdates" mode="change">
+            <desc xml:lang="fr">Un nom de lieu.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.placeNamePart"/><memberOf key="model.nameLike"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><macroRef key="t4p.texte"/></alternate></content>
+            <attList><attDef ident="ref" mode="add" usage="opt"><desc xml:lang="fr">Sa fiche &lt;place&gt;.</desc><datatype><dataRef key="teidata.pointer"/></datatype></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="index" module="core" mode="change">
+            <desc xml:lang="fr">Une entrée d’index libre.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.global.meta"/></classes>
+            <content><sequence><elementRef key="term"/><elementRef key="index" minOccurs="0"/></sequence></content>
+            <attList><attDef ident="indexName" mode="change" usage="opt"><desc xml:lang="fr">Le nom de l’index, celui du &lt;divGen&gt;.</desc><datatype><dataRef key="teidata.enumerated"/></datatype></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="term" module="core" mode="change">
+            <desc xml:lang="fr">Le texte d’une entrée d’index.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.emphLike"/></classes>
+            <content><alternate minOccurs="0" maxOccurs="unbounded"><textNode/><elementRef key="hi"/><elementRef key="foreign"/></alternate></content>
+            <attList><attDef ident="sortKey" mode="add" usage="opt"><desc xml:lang="fr">La clé de classement.</desc><datatype><dataRef key="teidata.text"/></datatype></attDef></attList>
+          </elementSpec>
+          <elementSpec ident="listPerson" module="namesdates" mode="change">
+            <desc xml:lang="fr">Les fiches des personnes, dans l’en-tête.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.listLike"/></classes>
+            <content><sequence><elementRef key="head" minOccurs="0"/><elementRef key="person" minOccurs="1" maxOccurs="unbounded"/></sequence></content>
+            <attList><attDef ident="type" mode="delete"/></attList>
+          </elementSpec>
+          <elementSpec ident="listPlace" module="namesdates" mode="change">
+            <desc xml:lang="fr">Les fiches des lieux, dans l’en-tête.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.listLike"/></classes>
+            <content><sequence><elementRef key="head" minOccurs="0"/><elementRef key="place" minOccurs="1" maxOccurs="unbounded"/></sequence></content>
+            <attList><attDef ident="type" mode="delete"/></attList>
+          </elementSpec>
+          <elementSpec ident="person" module="namesdates" mode="change">
+            <desc xml:lang="fr">La fiche d’une personne ; son premier nom est celui de l’index.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.personLike"/></classes>
+            <content><sequence><elementRef key="persName" minOccurs="1" maxOccurs="unbounded"/><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="idno"/><elementRef key="note"/></alternate></sequence></content>
+            <attList><attDef ident="role" mode="delete"/><attDef ident="sex" mode="delete"/><attDef ident="gender" mode="delete"/><attDef ident="age" mode="delete"/></attList>
+          </elementSpec>
+          <elementSpec ident="place" module="namesdates" mode="change">
+            <desc xml:lang="fr">La fiche d’un lieu ; son premier nom est celui de l’index.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.placeLike"/></classes>
+            <content><sequence><elementRef key="placeName" minOccurs="1" maxOccurs="unbounded"/><alternate minOccurs="0" maxOccurs="unbounded"><elementRef key="idno"/><elementRef key="note"/></alternate></sequence></content>
+          </elementSpec>
+          <elementSpec ident="divGen" module="core" mode="change">
+            <desc xml:lang="fr">Un index à imprimer.</desc>
+            <classes mode="replace"><memberOf key="att.global"/><memberOf key="model.divGenLike"/></classes>
+            <content><elementRef key="head"/></content>
+            <attList><attDef ident="type" mode="add" usage="req"><desc xml:lang="fr">Le nom de l’index.</desc><datatype><dataRef key="teidata.enumerated"/></datatype></attDef></attList>
+          </elementSpec>
+          <constraintSpec ident="t4p-contexte" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Éléments réservés à l’en-tête.</desc>
+            <constraint>
+              <sch:rule context="tei:text//tei:name | tei:text//tei:respStmt | tei:text//tei:idno | tei:text//tei:listBibl | tei:text//tei:listPerson | tei:text//tei:listPlace | tei:text//tei:listWit | tei:text//tei:editor[not(parent::tei:bibl)] | tei:text//tei:author[not(parent::tei:bibl)] | tei:text//tei:date[not(parent::tei:bibl)] | tei:text//tei:orgName">
+                <sch:report test="true()">&lt;<sch:value-of select="name()"/>&gt; n’est pas prévu ici : gardez seulement son texte.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-temoins" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Chaque @wit renvoie à un témoin déclaré.</desc>
+            <constraint>
+              <sch:rule context="tei:lem[@wit] | tei:rdg[@wit]">
+                <sch:let name="ids" value="//tei:listWit//tei:witness/@xml:id"/>
+                <sch:let name="inconnus" value="tokenize(@wit)[not(starts-with(., '#') and substring(., 2) = $ids)]"/>
+                <sch:report test="exists($inconnus)">Le témoin « <sch:value-of select="$inconnus[1]"/> » n’est pas déclaré : ajoutez un &lt;witness&gt; dans l’en-tête, ou corrigez @wit.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-leçons" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Origine et contenu des leçons.</desc>
+            <constraint>
+              <sch:rule context="tei:app">
+                <sch:let name="temoins" value="(tei:lem | tei:rdg)/tokenize(@wit)"/>
+                <sch:let name="doubles" value="for $t in distinct-values($temoins) return $t[count($temoins[. = $t]) &gt; 1]"/>
+                <sch:let name="vide" value="empty(tei:lem/*[not(self::tei:pb or self::tei:lb)]) and normalize-space(tei:lem) = ''"/>
+                <sch:report test="exists($doubles)">Le témoin « <sch:value-of select="$doubles[1]"/> » a deux leçons dans le même apparat : gardez-en une.</sch:report>
+                <sch:report test="$vide and exists(tei:rdg[not(node()[not(self::comment())][not(self::text()[not(normalize-space())])])])">Le lemme et une leçon sont vides tous les deux : retirez cette leçon.</sch:report>
+                <sch:report test="$vide and exists(tei:lem/(@resp | @source))">Un lemme vide n’a ni @resp ni @source : pour un mot que l’éditeur supprime, écrivez &lt;surplus&gt;.</sch:report>
+                <sch:report test="count(tei:note[@type = 'altLem']) &gt; 1">Un seul lemme écrit par l’éditeur : gardez une seule &lt;note type="altLem"&gt;.</sch:report>
+                <sch:report test="exists(ancestor::tei:rdg)">Un apparat ne peut pas être dans une leçon rejetée : donnez à chaque témoin sa leçon complète.</sch:report>
+                <sch:report test="exists(ancestor::tei:note)">Un apparat ne peut pas être dans une note : écrivez la variante dans le texte de la note.</sch:report>
+                <sch:report test="exists(ancestor::tei:choice | ancestor::tei:surplus | ancestor::tei:subst)">Un apparat ne peut pas être dans &lt;<sch:value-of select="name(ancestor::*[self::tei:choice or self::tei:surplus or self::tei:subst][1])"/>&gt;.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-origine-rdg" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Une leçon rejetée a une origine.</desc>
+            <constraint>
+              <sch:rule context="tei:rdg">
+                <sch:assert test="@wit or @source">Cette leçon n’a pas d’origine : ajoutez @wit, ou @source pour une édition antérieure.</sch:assert>
+                <sch:report test="@wit and @source">Cette leçon a plusieurs origines : gardez @wit ou @source.</sch:report>
+                <sch:report test="exists(.//tei:index)">Une entrée d’index ne peut être ni dans une note ni dans une leçon rejetée.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-origine-lem" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Un lemme a une seule origine.</desc>
+            <constraint>
+              <sch:rule context="tei:lem">
+                <sch:assert test="count((@wit, @resp, @source)) le 1">Ce lemme a plusieurs origines : gardez @wit, @resp ou @source.</sch:assert>
+                <sch:report test="not(@wit) and exists(.//(tei:subst | tei:del | tei:add | tei:unclear | tei:choice)[empty(ancestor::tei:rdg)][ancestor::tei:lem[1] is current()])">Ce lemme montre le travail d’un témoin sans le nommer : ajoutez @wit.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-lacune-temoin" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Lacune d’un témoin.</desc>
+            <constraint>
+              <sch:rule context="tei:lacunaStart | tei:lacunaEnd">
+                <sch:report test="exists(parent::tei:lem) or exists(../* except .) or normalize-space(..) != ''">&lt;<sch:value-of select="name()"/>&gt; doit être seul dans sa leçon, un &lt;rdg&gt; : mettez le reste dans un autre &lt;app&gt;.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-scribe" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Le travail du copiste est dans l’apparat.</desc>
+            <constraint>
+              <sch:rule context="tei:subst | tei:del | tei:add | tei:unclear">
+                <sch:assert test="parent::tei:subst or (exists((ancestor::tei:lem | ancestor::tei:rdg)) and empty(ancestor::tei:note | ancestor::tei:bibl))">&lt;<sch:value-of select="name()"/>&gt; n’est permis que dans une leçon : mettez-le dans le &lt;lem&gt; ou le &lt;rdg&gt; d’un &lt;app&gt;.</sch:assert>
+                <sch:report test="self::tei:add[parent::tei:subst][@place]">Dans un &lt;subst&gt;, @place n’est pas imprimé : expliquez-le dans une &lt;note&gt; de la leçon.</sch:report>
+                <sch:report test="self::tei:add[not(parent::tei:subst)][matches(string(preceding-sibling::node()[1]), '[\p{L}\p{M}]$') and matches(., '^[\p{L}\p{M}]') or matches(string(following-sibling::node()[1]), '^[\p{L}\p{M}]') and matches(., '[\p{L}\p{M}]$')]">Des lettres ajoutées dans un mot ne sont pas signalées à l’impression : mettez le mot entier dans &lt;add&gt;, ou un &lt;subst&gt; si le mot est corrigé.</sch:report>
+                <sch:report test="self::tei:add[parent::tei:subst] and normalize-space(.) = ''">Le &lt;add&gt; d’un &lt;subst&gt; donne le mot corrigé : il ne peut pas être vide.</sch:report>
+                <sch:report test="self::tei:del and normalize-space(.) = '' and empty(.//tei:gap)">Ce &lt;del&gt; est vide : donnez le mot annulé, ou &lt;gap reason="illegible"/&gt;.</sch:report>
+                <sch:report test="exists(ancestor::tei:surplus | ancestor::tei:choice)">&lt;<sch:value-of select="name()"/>&gt; ne peut pas être dans &lt;<sch:value-of select="name(ancestor::*[self::tei:surplus or self::tei:choice][1])"/>&gt;.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-main" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Mains.</desc>
+            <constraint>
+              <sch:rule context="tei:add[@hand] | tei:del[@hand]">
+                <sch:let name="fiche" value="//tei:handNote[@xml:id = substring(current()/@hand, 2)]"/>
+                <sch:assert test="starts-with(@hand, '#') and exists($fiche)">La main « <sch:value-of select="@hand"/> » n’est pas déclarée : ajoutez un &lt;handNote&gt; dans l’en-tête.</sch:assert>
+                <sch:report test="exists($fiche) and not(matches($fiche/@n, '^[0-9]+$') or matches(@hand, '[0-9]$'))">La main « <sch:value-of select="@hand"/> » n’a pas de numéro : ajoutez @n à son &lt;handNote&gt;.</sch:report>
+                <sch:report test="count(ancestor::*[self::tei:lem or self::tei:rdg][1]/tokenize(@wit)) != 1">Une main demande un seul témoin : séparez les témoins de cette leçon.</sch:report>
+                <sch:report test="exists(parent::tei:subst) and self::tei:del">La main d’une correction se met sur &lt;add&gt;, pas sur &lt;del&gt;.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-correction" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Interventions de l’éditeur.</desc>
+            <constraint>
+              <sch:rule context="tei:choice | tei:surplus">
+                <sch:report test="self::tei:surplus and exists((ancestor::tei:lem | ancestor::tei:rdg))">&lt;surplus&gt; est inutile dans un apparat : donnez à chaque témoin sa leçon complète.</sch:report>
+                <sch:assert test="empty(ancestor::tei:note | ancestor::tei:bibl)">&lt;<sch:value-of select="name()"/>&gt; ne peut pas être dans une note : expliquez-le dans le texte de la note.</sch:assert>
+                <sch:report test="normalize-space(tei:corr) = '' and self::tei:choice">&lt;corr&gt; est vide : pour un mot que l’éditeur supprime, écrivez &lt;surplus&gt;.</sch:report>
+                <sch:report test="normalize-space(tei:sic) = '' and self::tei:choice">&lt;sic&gt; est vide : pour un mot que l’éditeur ajoute, écrivez &lt;supplied&gt;.</sch:report>
+                <sch:report test="exists(ancestor::tei:choice | ancestor::tei:surplus)">&lt;<sch:value-of select="name()"/>&gt; ne peut pas être dans une autre intervention de l’éditeur.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-renvois" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Les renvois internes ont une fiche.</desc>
+            <constraint>
+              <sch:rule context="tei:lem | tei:rdg | tei:persName | tei:placeName | tei:pb | tei:cit/tei:bibl">
+                <sch:let name="ids" value="//@xml:id"/>
+                <sch:let name="manque" value="(tokenize(@resp)[starts-with(., '#')][not(substring(., 2) = $ids)], tokenize(@source)[starts-with(., '#')][not(substring(., 2) = $ids)], tokenize(@ref)[starts-with(., '#')][not(substring(., 2) = $ids)], tokenize(@edRef)[starts-with(., '#')][not(substring(., 2) = $ids)], tokenize(@corresp)[starts-with(., '#')][not(substring(., 2) = $ids)])"/>
+                <sch:report test="exists($manque)">« <sch:value-of select="$manque[1]"/> » n’est déclaré nulle part : ajoutez la fiche dans l’en-tête, ou corrigez le renvoi.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-conjecture" scheme="schematron" mode="add">
+            <desc xml:lang="fr">L’éditeur est déclaré.</desc>
+            <constraint>
+              <sch:rule context="tei:lem[@resp]">
+                <sch:assert test="starts-with(@resp, '#')">@resp renvoie à l’éditeur : écrivez « # », puis son identifiant.</sch:assert>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-notes" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Notes.</desc>
+            <constraint>
+              <sch:rule context="tei:note[ancestor::tei:text]">
+                <sch:report test="exists(ancestor::tei:note)">Une note ne peut pas être dans une autre note.</sch:report>
+                <sch:report test="@type = 'altLem' and not(parent::tei:app)">&lt;note type="altLem"&gt; se met à la fin d’un &lt;app&gt;.</sch:report>
+                <sch:report test="exists(.//tei:index)">Une entrée d’index ne peut être ni dans une note ni dans une leçon rejetée.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-citations" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Citations et références.</desc>
+            <constraint>
+              <sch:rule context="tei:text//tei:cit">
+                <sch:let name="suivant" value="//tei:cit[@xml:id = substring(current()/@next, 2)]"/>
+                <sch:let name="precedent" value="//tei:cit[@xml:id = substring(current()/@prev, 2)]"/>
+                <sch:assert test="exists(tei:ref | tei:bibl) or @next or @prev">Cette citation n’a pas de référence : ajoutez &lt;ref&gt; ou &lt;bibl&gt;.</sch:assert>
+                <sch:report test="exists(tei:ref | tei:bibl) and normalize-space(tei:ref | tei:bibl) = ''">Cette référence est vide : écrivez le texte à imprimer.</sch:report>
+                <sch:report test="exists(tei:ref | tei:bibl) and exists($suivant/(tei:ref | tei:bibl))">Une citation coupée n’a qu’une référence : gardez-en une.</sch:report>
+                <sch:report test="exists(tei:ref) and not(@type)">Une référence biblique demande &lt;cit type="biblia"&gt;.</sch:report>
+                <sch:report test="exists(tei:bibl) and @type">&lt;cit type="biblia"&gt; demande un &lt;ref cRef="…"&gt;, pas un &lt;bibl&gt;.</sch:report>
+                <sch:report test="(@next and not($suivant/@prev = concat('#', @xml:id))) or (@prev and not($precedent/@next = concat('#', @xml:id)))">@next et @prev ne se répondent pas : chaque morceau a un @xml:id, et renvoie à l’autre.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-bible" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Abréviation du livre et forme de @cRef.</desc>
+            <constraint>
+              <sch:rule context="tei:text//tei:ref">
+                <sch:let name="forme" value="'^\S+ \d+(:\d+(-\d+)?)?$'"/>
+                <sch:let name="livre" value="substring-before(@cRef, ' ')"/>
+                <sch:let name="livres" value="tokenize('Gn Ex Lv Nm Dt Ios Idc Rt 1Rg 2Rg 3Rg 4Rg 1Par 2Par 1Esr 2Esr 3Esr 4Esr Tb Idt Est Iob Ps Prv Ecl Ct Sap Eccli Is Ier Lm Bar Ez Dn Os Ioel Am Abd Ion Mich Na Hab So Agg Za Mal 1Mcc 2Mcc OrMan Mt Mc Lc Io Act Rm 1Cor 2Cor Gal Eph Phlp Col 1Thess 2Thess 1Tim 2Tim Tit Phlm Hbr Iac 1Ptr 2Ptr 1Io 2Io 3Io Iud Apc', ' ')"/>
+                <sch:assert test="parent::tei:cit and @cRef">&lt;ref&gt; est réservé aux références bibliques : &lt;cit type="biblia"&gt; avec @cRef.</sch:assert>
+                <sch:report test="@cRef and not(matches(@cRef, $forme))">« <sch:value-of select="@cRef"/> » n’est pas écrit comme il faut : abréviation, espace, chapitre, deux-points, verset, par exemple « Rm 1:1 ».</sch:report>
+                <sch:report test="matches(@cRef, $forme) and not($livre = $livres)">« <sch:value-of select="$livre"/> » n’est pas une abréviation de livre biblique de la liste (Gn, Ex, Mt, Rm…).</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-sources" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Une source a une fiche.</desc>
+            <constraint>
+              <sch:rule context="tei:text//tei:bibl">
+                <sch:assert test="not(parent::tei:cit) or @corresp">Cette source n’a pas de fiche : ajoutez @corresp, qui renvoie à un &lt;bibl&gt; de l’en-tête.</sch:assert>
+                <sch:assert test="parent::tei:cit">&lt;bibl&gt; se met dans un &lt;cit&gt;.</sch:assert>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-noms" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Noms à indexer.</desc>
+            <constraint>
+              <sch:rule context="tei:text//tei:persName | tei:text//tei:placeName">
+                <sch:let name="fiche" value="//*[@xml:id = substring(current()/@ref, 2)]"/>
+                <sch:assert test="@ref" role="warning">Ce nom n’a pas de @ref : il ne sera pas dans l’index.</sch:assert>
+                <sch:assert test="not(starts-with(@ref, '#')) or empty($fiche) or exists($fiche/(tei:persName | tei:placeName)[normalize-space()])">La fiche « <sch:value-of select="@ref"/> » n’a pas de nom : ajoutez-lui un &lt;persName&gt; ou un &lt;placeName&gt;.</sch:assert>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-index" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Entrées des index libres.</desc>
+            <constraint>
+              <sch:rule context="tei:text//tei:index">
+                <sch:report test="not(parent::tei:index) and not(@indexName)">Cette entrée n’a pas de nom d’index : ajoutez @indexName.</sch:report>
+                <sch:report test="parent::tei:index and @indexName">Une sous-entrée n’a pas de @indexName : il est sur l’entrée principale.</sch:report>
+                <sch:report test="@indexName and not(//tei:divGen/@type = @indexName)">L’index « <sch:value-of select="@indexName"/> » ne sera pas imprimé : ajoutez &lt;divGen type="<sch:value-of select="@indexName"/>"&gt; dans &lt;back&gt;.</sch:report>
+                <sch:report test="count(ancestor::tei:index) &gt; 2">Une entrée a trois niveaux au plus.</sch:report>
+                <sch:report test="normalize-space(tei:term) = ''">Cette entrée d’index est vide.</sch:report>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-divgen" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Index à imprimer.</desc>
+            <constraint>
+              <sch:rule context="tei:divGen">
+                <sch:report test="@type = preceding::tei:divGen/@type">L’index « <sch:value-of select="@type"/> » est demandé deux fois.</sch:report>
+                <sch:assert test="//tei:index/@indexName = @type">L’index « <sch:value-of select="@type"/> » n’a aucune entrée : ajoutez des &lt;index indexName="<sch:value-of select="@type"/>"&gt;.</sch:assert>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+          <constraintSpec ident="t4p-terme" scheme="schematron" mode="add">
+            <desc xml:lang="fr">Termes.</desc>
+            <constraint>
+              <sch:rule context="tei:text//tei:term">
+                <sch:assert test="parent::tei:index">&lt;term&gt; se met dans un &lt;index&gt; : hors d’un index, gardez seulement son texte.</sch:assert>
+              </sch:rule>
+            </constraint>
+          </constraintSpec>
+        </schemaSpec>
+      </div>
+    </body>
+  </text>
+</TEI>

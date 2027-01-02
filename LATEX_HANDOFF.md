@@ -291,3 +291,15 @@ marg. B » (décision de l'autrice ; la leçon est répétée même identique au
 in marg. sup., in marg. inf. ; inline → rien ; une autre valeur, telle quelle.
 Pas dans un `<subst>`, ni pour des lettres ajoutées dans un mot. Word et ODT ne
 changent pas.
+
+## TEI4Print : l'ODD (janvier 2027)
+
+`resources/schemas/tei4print/` (voir son `LISEZMOI.md`) : `tei4print.odd` est la
+source unique ; `packaging/tei4print.py` en tire `tei4print.rng` (règles
+Schematron comprises, que Varians applique avec F8) et `tei4print.html`.
+`tests/test_tei4print.py` imprime chaque exemple de l'ODD et compare : changer un
+rendu dans les feuilles oblige donc à changer l'ODD. Ce que l'ODD interdit et que
+les feuilles acceptent encore (`<app>` dans `<rdg>` ou `<note>`, `<p>` dans
+`<item>`, `<quote>` directement dans `<div>`, lettres ajoutées dans un mot…) reste
+à régler par la conversion vers TEI4Print, qui n'est pas écrite. Aucun module de
+Varians n'est modifié : l'utilisateur choisit le RNG dans son projet.
