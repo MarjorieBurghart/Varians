@@ -280,7 +280,7 @@ Formule « (?) » choisie par l'autrice, plutôt que « ut vid. ».
 Décision de l'autrice : `<cit type="biblia">` et `<ref cRef="Rm 15:31">`, avec une
 règle Schematron qui limite l'abréviation du livre aux 76 `@code` de `f:livres`
 (`index-bible.xsl`). Plusieurs passages : `cRef="Mc 2:7; Lc 5:21"`. Un `<ref>`
-vide n'imprime rien et va seulement dans l'index (décisions de l'autrice).
+sans texte imprime son @cRef tel quel : « ⟨Gn 45:4⟩ » (décisions de l'autrice).
 La forme `<bibl type="Rm" subtype="15" n="31">` est à convertir ; les feuilles
 lisent déjà les deux.
 

@@ -336,13 +336,13 @@
         <p>Un <gi>cit</gi> réunit la citation, <gi>quote</gi>, et sa référence. Le <gi>quote</gi> manque si le texte renvoie sans citer. Un <gi>cit</gi> est toujours dans un paragraphe, un vers, un titre, une puce ou une note.</p>
         <div type="cas" xml:id="bible">
           <head>Référence biblique</head>
-          <p><tag>cit type="biblia"</tag>, avec un <gi>ref</gi>. <att>cRef</att> s’écrit : abréviation du livre, espace, chapitre, deux-points, verset (<val>Rm 1:1</val>, <val>Rm 6:10-13</val>, <val>Ps 43</val>). Le texte du <gi>ref</gi> est ce qui est imprimé. Plusieurs passages sont séparés par un point-virgule et une espace, avec le livre à chacun. Un <gi>ref</gi> vide n’imprime rien : le passage est seulement dans l’index.</p>
+          <p><tag>cit type="biblia"</tag>, avec un <gi>ref</gi>. <att>cRef</att> s’écrit : abréviation du livre, espace, chapitre, deux-points, verset (<val>Rm 1:1</val>, <val>Rm 6:10-13</val>, <val>Ps 43</val>). Le texte du <gi>ref</gi> est ce qui est imprimé. Plusieurs passages sont séparés par un point-virgule et une espace, avec le livre à chacun. Sans texte dans le <gi>ref</gi>, c’est <att>cRef</att> qui est imprimé, tel quel : on n’écrit le texte que pour imprimer autre chose. Dans les deux cas, chaque passage a son entrée d’index.</p>
           <egXML xmlns="http://www.tei-c.org/ns/Examples">dicit <cit type="biblia"><quote>Paulus seruus</quote><ref cRef="Rm 1:1">Rom. 1, 1</ref></cit> et</egXML>
           <list type="rendu"><item n="texte">dicit Paulus seruus ⟨Rom. 1, 1⟩ et</item><item n="index">Ad Romanos, 1, 1</item></list>
           <egXML xmlns="http://www.tei-c.org/ns/Examples">dicit <cit type="biblia"><quote>quis potest dimittere peccata</quote><ref cRef="Mc 2:7; Lc 5:21">Mc 2, 7 uel Lc 5, 21</ref></cit> et</egXML>
           <list type="rendu"><item n="texte">dicit quis potest dimittere peccata ⟨Mc 2, 7 uel Lc 5, 21⟩ et</item><item n="index">Marcus, 2, 7</item><item n="index">Lucas, 5, 21</item></list>
-          <egXML xmlns="http://www.tei-c.org/ns/Examples">Gen. XLV : <cit type="biblia"><quote>ego sum Ioseph</quote><ref cRef="Gn 45:4"/></cit> et</egXML>
-          <list type="rendu"><item n="texte">Gen. XLV : ego sum Ioseph et</item><item n="index">Genesis, 45, 4</item></list>
+          <egXML xmlns="http://www.tei-c.org/ns/Examples">dixit <cit type="biblia"><quote>ego sum Ioseph</quote><ref cRef="Gn 45:4"/></cit> et <cit type="biblia"><quote>quis potest</quote><ref cRef="Mc 2:7; Lc 5:21"/></cit></egXML>
+          <list type="rendu"><item n="texte">dixit ego sum Ioseph ⟨Gn 45:4⟩ et quis potest ⟨Mc 2:7; Lc 5:21⟩</item><item n="index">Genesis, 45, 4</item><item n="index">Marcus, 2, 7</item><item n="index">Lucas, 5, 21</item></list>
           <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><cit type="biblia"><quote>x</quote><ref cRef="Mt 4:3; Matt 4:6">Mt. 4, 3 et 6</ref></cit></egXML>
           <note type="message">« Matt » n’est pas une abréviation de livre biblique</note>
           <egXML xmlns="http://www.tei-c.org/ns/Examples" valid="false"><cit type="biblia"><quote>x</quote><ref cRef="Mt 4:3; 6">Mt. 4, 3 et 6</ref></cit></egXML>

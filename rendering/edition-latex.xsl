@@ -489,9 +489,10 @@
   </xsl:function>
 
   <!-- ===== Citations ===== -->
+  <!-- La référence d'une citation. <ref cRef="Gn 45:4"/>, sans texte : son @cRef. -->
   <xsl:function name="f:source" as="element()*">
     <xsl:param name="cit" as="element(tei:cit)"/>
-    <xsl:sequence select="$cit/(tei:ref | tei:bibl | tei:biblStruct)[normalize-space()]"/>
+    <xsl:sequence select="$cit/(tei:ref | tei:bibl | tei:biblStruct)[normalize-space() or self::tei:ref[normalize-space(@cRef)]]"/>
   </xsl:function>
   <xsl:function name="f:corps-de-cit" as="node()*">
     <xsl:param name="cit" as="element(tei:cit)"/>
@@ -502,7 +503,7 @@
     <xsl:variable name="sources" as="xs:string*">
       <xsl:for-each select="f:source($cit)">
         <xsl:variable name="s"><xsl:apply-templates mode="tex"/></xsl:variable>
-        <xsl:sequence select="normalize-space($s)"/>
+        <xsl:sequence select="if (normalize-space()) then normalize-space($s) else f:tex(normalize-space(@cRef))"/>
       </xsl:for-each>
     </xsl:variable>
     <xsl:sequence select="string-join($sources, '; ')"/>
@@ -914,12 +915,12 @@
         <xsl:if test="$index-bible">
           <xsl:variable name="references" select="$chaine ! f:references(.)"/>
           <xsl:if test="empty($references)">
-            <xsl:message select="'Index biblique : citation sans référence lisible : « ' || f:extrait(($chaine ! f:source(.), $chaine)[1]) || ' »'"/>
+            <xsl:message select="'Index biblique : citation sans référence lisible : « ' || f:extrait(($chaine ! f:source(.)[normalize-space()], $chaine)[1]) || ' »'"/>
           </xsl:if>
           <xsl:for-each select="$references">
             <xsl:if test="f:hors-du-livre(.)">
               <xsl:message select="'Index biblique : ' || f:nom-du-livre(?livre, $noms-des-livres) || ' n''a pas de chapitre ' || ?chapitre
-                || ' : « ' || f:extrait(($chaine ! f:source(.), $chaine)[1]) || ' »'"/>
+                || ' : « ' || f:extrait(($chaine ! f:source(.)[normalize-space()], $chaine)[1]) || ' »'"/>
             </xsl:if>
             <xsl:variable name="livre" select="f:niveau('l' || f:rang-du-livre(?livre), f:nom-du-livre(?livre, $noms-des-livres), '\textbf')"/>
             <f:i index="bible" tex="{$livre}{if (?chapitre = 0) then '' else '!' || f:niveau(

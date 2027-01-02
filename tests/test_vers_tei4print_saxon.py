@@ -90,7 +90,7 @@ CASES = [
     ('<cit><quote>x</quote><bibl type="Mt" subtype="22" n="21">Mt 22, 21</bibl></cit>',
      '<cit type="biblia"><quote>x</quote><ref cRef="Mt 22:21">Mt 22, 21</ref></cit>', ""),
     ('<cit type="bible"><quote>x</quote><bibl type="Gn" subtype="45" n="4"/></cit>',
-     '<cit type="biblia"><quote>x</quote><ref cRef="Gn 45:4"/></cit>', ""),
+     '<cit type="biblia"><quote>x</quote><ref cRef="Gn 45:4"/></cit>', "imprimée d’après @cRef"),
     ('<cit><quote>arma</quote><ref target="#verg-aen">Verg., Aen. 1, 1</ref></cit>',
      '<cit><quote>arma</quote><bibl corresp="#verg-aen">Verg., Aen. <citedRange>1, 1</citedRange></bibl></cit>', ""),
     ('<persName key="Cesar">Cesar</persName>', '<persName ref="#pers-cesar-1015">Cesar</persName>', ""),

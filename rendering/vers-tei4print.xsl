@@ -363,6 +363,7 @@
         <xsl:sequence select="t:en-ligne(.)"/>
       </xsl:for-each>
     </xsl:variable>
+    <xsl:if test="exists($references) and empty($texte) and not($sources/self::ref/@cRef)"><xsl:sequence select="t:dit('Référence biblique sans texte : elle sera imprimée d’après @cRef', $cit)"/></xsl:if>
     <xsl:if test="empty($references)"><xsl:sequence select="t:dit('Référence biblique illisible : à donner dans @cRef', $sources[1])"/></xsl:if>
     <ref>
       <xsl:if test="exists($codes)"><xsl:attribute name="cRef" select="distinct-values($codes)" separator="; "/></xsl:if>
