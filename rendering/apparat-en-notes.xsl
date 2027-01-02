@@ -302,11 +302,11 @@
     </xsl:if>
   </xsl:template>
   <!-- La mise en forme est gardée, sans les identifiants (déjà dans le texte),
-       mais une leçon est en romain : l'italique est réservé au texte de
+       mais une leçon (non une note) est en romain : l'italique est réservé au texte de
        l'éditeur (V0.9.3.0). -->
   <xsl:template match="tei:hi" mode="note">
     <xsl:choose>
-      <xsl:when test="matches(lower-case(string-join((@rend, @style), ' ')), 'italic|italique')">
+      <xsl:when test="matches(lower-case(string-join((@rend, @style), ' ')), 'italic|italique') and empty(ancestor::tei:note)">
         <xsl:apply-templates mode="note"/>
       </xsl:when>
       <xsl:otherwise>
@@ -342,7 +342,7 @@
     <xsl:if test="not($lemme)">
       <xsl:variable name="nue" select="f:note-de-lecon(.)"/>
       <xsl:value-of select="if ($nue) then ' ' else ' ('"/>
-      <hi rend="italic"><xsl:apply-templates mode="note"/></hi>
+      <xsl:apply-templates mode="note"/>
       <xsl:value-of select="if ($nue) then f:apres-note-de-lecon(.) else ')'"/>
     </xsl:if>
   </xsl:template>

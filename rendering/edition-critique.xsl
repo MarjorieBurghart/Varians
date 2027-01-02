@@ -13,8 +13,8 @@
     appelé par des chiffres, et les notes, moins nombreuses, appelées par
     des lettres (a, b… z, aa…). La leçon précède ses sigles ; om., add., lacuna
     incipit, lacuna desinit ; les leçons d'un <rdgGrp> comptent. Tout texte
-    de l'apparat qui ne vient pas d'un témoin (sigles, om., add., lacunes,
-    commentaires) est en italique ; les leçons, même un <sic> (suivi de
+    de l'apparat qui ne vient pas d'un témoin (sigles, om., add., lacunes)
+    est en italique, sauf une note, où l'éditeur met l'italique par <hi> ; les leçons, même un <sic> (suivi de
     « sic »), une citation ou une mise en relief, y sont en romain.
   - Titre d'une division sans <head> : son @n, sinon rien.
   - Folios : ceux du témoin choisi (et sans @edRef) ; tous avec « aucun ».
@@ -238,7 +238,7 @@
           .temoin {font-variant:normal; font-style:italic; font-weight:normal;}
           .editeur {font-style:italic; font-weight:normal;}
           .separateur {color:var(--secondaire); margin:0 .2em;}
-          .commentaire {font-style:italic; color:var(--secondaire);}
+          .commentaire {color:var(--secondaire);}
           .retour {text-decoration:none; font-size:.8em; margin-left:.4em;}
           .groupe-vers-variant {display:inline-block; vertical-align:top; margin:0 .2em;}
           .vers-variant {display:block; white-space:normal;}
@@ -875,9 +875,9 @@
     <xsl:if test="not($lemme)">
       <xsl:choose>
         <xsl:when test="f:note-de-lecon(.)">
-          <span class="commentaire"><xsl:text> </xsl:text><xsl:apply-templates mode="lecture"/><xsl:value-of select="f:apres-note-de-lecon(.)"/></span>
+          <span class="commentaire"><xsl:text> </xsl:text><xsl:apply-templates mode="lecture"><xsl:with-param name="dans-apparat" tunnel="yes" select="false()"/></xsl:apply-templates><xsl:value-of select="f:apres-note-de-lecon(.)"/></span>
         </xsl:when>
-        <xsl:otherwise><span class="commentaire"> (<xsl:apply-templates mode="lecture"/>)</span></xsl:otherwise>
+        <xsl:otherwise><span class="commentaire"> (<xsl:apply-templates mode="lecture"><xsl:with-param name="dans-apparat" tunnel="yes" select="false()"/></xsl:apply-templates>)</span></xsl:otherwise>
       </xsl:choose>
     </xsl:if>
   </xsl:template>

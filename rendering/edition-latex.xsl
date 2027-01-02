@@ -378,8 +378,8 @@
   <xsl:template match="tei:note" mode="tex">
     <xsl:variable name="contenu"><xsl:apply-templates mode="tex">
       <xsl:with-param name="apparat" tunnel="yes" select="false()"/></xsl:apply-templates></xsl:variable>
-    <xsl:value-of select="if (f:note-de-lecon(.)) then ' ' || f:it(normalize-space($contenu)) || f:apres-note-de-lecon(.)
-                          else ' (' || f:it(normalize-space($contenu)) || ')'"/>
+    <xsl:value-of select="if (f:note-de-lecon(.)) then ' ' || normalize-space($contenu) || f:apres-note-de-lecon(.)
+                          else ' (' || normalize-space($contenu) || ')'"/>
   </xsl:template>
   <xsl:template match="tei:note[@type = 'altLem'][ancestor::tei:app]" mode="tex" priority="1"/>
   <!-- Un apparat dans une leçon ou dans une note : la leçon retenue, puis son
@@ -459,8 +459,8 @@
     <!-- Une note de l'apparat entier (<app><note>, <witDetail>). -->
     <xsl:variable name="remarques" as="xs:string*">
       <xsl:for-each select="$a/(tei:note[not(@type = 'altLem')] | tei:witDetail)">
-        <xsl:variable name="note"><xsl:apply-templates mode="tex"/></xsl:variable>
-        <xsl:sequence select="' (' || f:it(normalize-space($note)) || ')'"/>
+        <xsl:variable name="note"><xsl:apply-templates mode="tex"><xsl:with-param name="apparat" tunnel="yes" select="false()"/></xsl:apply-templates></xsl:variable>
+        <xsl:sequence select="' (' || normalize-space($note) || ')'"/>
       </xsl:for-each>
     </xsl:variable>
     <xsl:variable name="entree" select="f:tex-variantes(f:apparat($a), $add) || string-join($remarques, '')"/>

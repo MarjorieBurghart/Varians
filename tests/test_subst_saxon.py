@@ -162,4 +162,15 @@ def test_a_note_in_a_reading_is_printed_as_it_is_before_the_siglum(render, readi
 
 def test_a_note_on_the_whole_entry_keeps_its_parentheses(render):
     body = app("rex", ("B", "lex")).replace("</app>", "<note>sic Migne</note></app>")
-    assert r"lex \textit{B} (\textit{sic Migne})" in render("edition-latex.xsl", body)
+    assert r"lex \textit{B} (sic Migne)" in render("edition-latex.xsl", body)
+
+
+def test_a_note_of_the_apparatus_is_in_italics_only_where_the_editor_says_so(render):
+    body = app("rex", ("B", '<note>post <hi rend="italic">dixit</hi> transp.</note>'))
+    assert r"\textit{om.} post \textit{dixit} transp. \textit{B}" in render("edition-latex.xsl", body)
+    html = render("edition-critique.xsl", body)
+    assert re.search(r'commentaire"> post <i[^>]*>dixit</i> transp\.', html)
+    assert ".commentaire {color" in html
+    assert ' post <hi rend="italic">dixit</hi> transp.' in render("apparat-en-notes.xsl", body)
+    whole = app("rex", ("B", "lex")).replace("</app>", '<note>sic <hi rend="italic">Migne</hi></note></app>')
+    assert r"(sic \textit{Migne})" in render("edition-latex.xsl", whole)

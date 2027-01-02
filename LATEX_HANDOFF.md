@@ -250,7 +250,8 @@ apparat, sans sigle : « rex ] corr. ex dux m. 2 ».
 Une `<note>` dans un `<rdg>` est imprimée telle quelle, à sa place, sans
 parenthèses : « et cetera ] om. post dixit transp. B ». Si elle dit déjà
 l'omission (« om. per hom. »), « om. » n'est pas répété. Une `<note>` de l'`<app>`
-entier reste à la fin, entre parenthèses.
+entier reste à la fin, entre parenthèses. Toutes sont en romain : l'éditeur met
+lui-même l'italique, par `<hi rend="italic">` (décision de l'autrice).
 
 **À reprendre** (décision de l'autrice) : les transpositions à distance
 (`<app exclude>`). D'ici là, une note dans le `<rdg>`.

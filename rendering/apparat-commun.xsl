@@ -48,7 +48,8 @@
   - La main (@hand d'un <add>, d'un <subst>, d'un <del> ou de la leçon) : en
     exposant du sigle, « rex ] lex corr. ex dux B² » (f:sigles).
   - Une <note> dans une leçon : telle quelle, à sa place, sans parenthèses,
-    donc avant le sigle, « et cetera ] om. post dixit transp. B ».
+    donc avant le sigle, « et cetera ] om. post dixit transp. B ». Toute note
+    de l'apparat est en romain : l'éditeur met lui-même l'italique, par <hi>.
   - Origine d'une leçon sans témoin (f:mention, f:sigles) : @source, « rex ]
     Migne, … » ; @resp d'un <lem>, « rex ] scripsi, … » si c'est l'éditeur.
 
