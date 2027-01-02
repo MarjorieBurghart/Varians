@@ -222,6 +222,8 @@ GROUPS = (
         Option("numero-ligne-unique", "bool", "true", "Ne pas répéter le numéro d'une même ligne"),
         Option("separateur-entrees", "text", "", "Signe entre deux entrées d'une même ligne",
                needs=("numero-ligne-unique", _ON), help="Par exemple ‖ ou •. Vide : une espace."),
+        Option("forme-main", "choice", "exposant", "Main d'une correction", (
+            ("exposant", "En exposant : B²"), ("mot", "En toutes lettres : B m. 2"))),
         Option("sigles-italiques", "bool", "true", "Sigles des témoins en italique"),
         Option("numeros-gras", "bool", "true", "Numéros de ligne en gras"),
         _space("espace-avant-apparat", "8", "Espace au-dessus de l'apparat", unit=" points"),

@@ -46,6 +46,7 @@
   exclude-result-prefixes="#all">
 
   <xsl:include href="apparat-commun.xsl"/>
+  <xsl:variable name="forme-main" as="xs:string" select="'exposant'"/>
   <xsl:output method="html" html-version="5" encoding="UTF-8" indent="yes"/>
   <xsl:mode name="base" on-no-match="shallow-skip"/>
   <xsl:mode name="lecture" on-no-match="shallow-skip"/>
@@ -535,12 +536,12 @@
         <xsl:choose>
           <xsl:when test="?genre = 'corr'"><xsl:call-template name="corr-ex"><xsl:with-param name="subst" select="?lecon"/></xsl:call-template></xsl:when>
           <xsl:when test="?genre = 'om'"><i class="editeur"><xsl:value-of select="$f:om"/></i><xsl:apply-templates select="?lecon//tei:note" mode="lecture"><xsl:with-param name="dans-apparat" tunnel="yes" select="true()"/><xsl:with-param name="lemme" tunnel="yes" select="false()"/></xsl:apply-templates></xsl:when>
-          <xsl:otherwise><xsl:apply-templates select="?lecon/node()" mode="lecture"><xsl:with-param name="montrer" tunnel="yes" select="?lecon"/><xsl:with-param name="dans-apparat" tunnel="yes" select="true()"/><xsl:with-param name="lemme" tunnel="yes" select="false()"/></xsl:apply-templates></xsl:otherwise>
+          <xsl:otherwise><xsl:apply-templates select="(?lecon[self::tei:del], ?lecon[not(self::tei:del)]/node())" mode="lecture"><xsl:with-param name="montrer" tunnel="yes" select="?lecon"/><xsl:with-param name="dans-apparat" tunnel="yes" select="true()"/><xsl:with-param name="lemme" tunnel="yes" select="false()"/></xsl:apply-templates></xsl:otherwise>
         </xsl:choose>
       </span>
       <xsl:if test="?genre = 'add'"><xsl:text> </xsl:text><i class="editeur"><xsl:value-of select="$f:add"/></i></xsl:if>
       <xsl:if test="?sigles != ''"><xsl:text> </xsl:text><i class="temoin"><xsl:value-of select="?sigles"/></i></xsl:if>
-      <xsl:if test="?suppression"><xsl:value-of select="if (?sigles = '') then ' ' else ', '"/><i class="editeur"><xsl:value-of select="if (?lecon/self::tei:del) then $f:del else $f:delevi"/></i></xsl:if>
+      <xsl:if test="?suppression"><xsl:value-of select="if (?sigles = '') then ' ' else ', '"/><i class="editeur"><xsl:value-of select="$f:delevi"/></i></xsl:if>
     </xsl:for-each>
   </xsl:template>
 
@@ -740,7 +741,7 @@
   <!-- <del> du scribe : « dux del. ». -->
   <xsl:template match="tei:del[f:rature(.)]" mode="lecture">
     <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
-    <xsl:if test="not(f:retire(.)) or f:lecon-de(.) is $montrer">
+    <xsl:if test="not(f:retire(.)) or . is $montrer or f:lecon-de(.) is $montrer">
       <xsl:apply-templates mode="lecture"/><xsl:text> </xsl:text><i class="editeur"><xsl:value-of select="$f:del"/></i>
     </xsl:if>
   </xsl:template>

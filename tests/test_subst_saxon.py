@@ -28,12 +28,13 @@ def render():
         compiler = processor.new_xslt30_processor()
         sheets = {}
 
-        def run(sheet, body, word=None):
-            if (sheet, word) not in sheets:
-                sheets[sheet, word] = compiler.compile_stylesheet(stylesheet_file=str(ROOT / "rendering" / sheet))
+        def run(sheet, body, word=None, name="mot-correction-scribe"):
+            key = (sheet, name, word)
+            if key not in sheets:
+                sheets[key] = compiler.compile_stylesheet(stylesheet_file=str(ROOT / "rendering" / sheet))
                 if word is not None:
-                    sheets[sheet, word].set_parameter("mot-correction-scribe", processor.make_string_value(word))
-            return sheets[sheet, word].transform_to_string(xdm_node=processor.parse_xml(xml_text=DOCUMENT % body))
+                    sheets[key].set_parameter(name, processor.make_string_value(word))
+            return sheets[key].transform_to_string(xdm_node=processor.parse_xml(xml_text=DOCUMENT % body))
         yield run
 
 
@@ -107,3 +108,39 @@ def test_a_deletion_is_in_the_apparatus_and_never_in_the_text(render, body, text
 def test_a_deletion_in_an_editor_s_note_stays_in_the_note(render):
     text = render("edition-latex.xsl", "rex <note>ita <del>dux</del></note>")
     assert r"\sout{dux}" in text and r"\Afootnote{" not in text
+
+
+def by(hand, body):
+    return body.replace("<add>", f'<add hand="{hand}">')
+
+
+HANDS = [
+    (by("#m2", CASES[0][0]), "lex corr. ex dux B²", "lex corr. ex dux B m. 2"),
+    (by("#m12", CASES[2][0]), "rex corr. ex dux A¹², lex B", "rex corr. ex dux A m. 12, lex B"),
+    (by("#corrector", CASES[0][0]), "lex corr. ex dux B corrector", "lex corr. ex dux B corrector"),
+    (by("#m2", CASES[0][0]).replace('wit="#B"', 'wit="#B #C"'), "lex corr. ex dux B C (m. 2)", "lex corr. ex dux B C (m. 2)"),
+    (app("rex", ("B", '<del hand="#m2">rex</del>')), "rex del. B²", "rex del. B m. 2"),
+    (by("#m2", subst("dux", "rex")), "corr. ex dux m. 2", "corr. ex dux m. 2"),
+    ('rex <del hand="#m2">dux</del>', "dux del. m. 2", "dux del. m. 2"),
+]
+
+
+@pytest.mark.parametrize("body, raised, words", HANDS)
+def test_the_hand_of_a_correction(render, body, raised, words):
+    for form, entry in (("exposant", raised), ("mot", words)):
+        latex = re.sub(r"\\textit\{([^{}]*)\}", r"\1", render("edition-latex.xsl", body, form, "forme-main"))
+        assert rf"\Afootnote{{{entry}}}" in latex
+    for sheet in ("edition-critique.xsl", "apparat-en-notes.xsl"):
+        assert raised.replace(", ", " ; ") in re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", render(sheet, body)))
+
+
+def test_the_number_of_a_hand_is_read_in_its_description(render, monkeypatch):
+    described = DOCUMENT.replace("</fileDesc>", '</fileDesc><profileDesc><handNotes><handNote xml:id="corrector" n="2"/>'
+                                 "</handNotes></profileDesc>")
+    monkeypatch.setitem(globals(), "DOCUMENT", described)
+    assert r"\textit{B²}" in render("edition-latex.xsl", by("#corrector", CASES[0][0]))
+
+
+def test_a_raised_digit_missing_from_the_font_has_a_fallback(render):
+    assert r"\else\textsuperscript{4}\fi}" in render("edition-latex.xsl", by("#m4", CASES[0][0]))
+    assert r"\textsuperscript{4}" not in render("edition-latex.xsl", CASES[0][0])

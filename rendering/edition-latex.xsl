@@ -110,6 +110,7 @@
   <xsl:param name="mot-addition" as="xs:string" select="'add.'"/>
   <xsl:param name="mot-addition-avant" as="xs:string" select="'praem.'"/>
   <xsl:param name="mot-suppression" as="xs:string" select="'delevi'"/>
+  <xsl:param name="forme-main" as="xs:string" select="'exposant'"/>
   <xsl:param name="mot-rature" as="xs:string" select="'del.'"/>
   <xsl:param name="mot-conjecture" as="xs:string" select="'scripsi'"/>
   <xsl:param name="mot-correction" as="xs:string" select="'correxi'"/>
@@ -339,7 +340,7 @@
   <!-- <del> du scribe : « dux del. ». -->
   <xsl:template match="tei:del[f:rature(.)]" mode="tex">
     <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
-    <xsl:if test="not(f:retire(.)) or f:lecon-de(.) is $montrer">
+    <xsl:if test="not(f:retire(.)) or . is $montrer or f:lecon-de(.) is $montrer">
       <xsl:apply-templates mode="tex"/><xsl:value-of select="' ' || f:it(f:tex(f:mot-rature()))"/>
     </xsl:if>
   </xsl:template>
@@ -437,7 +438,7 @@
               <xsl:apply-templates select="?lecon//tei:note" mode="tex"/>
             </xsl:when>
             <xsl:otherwise>
-              <xsl:apply-templates select="?lecon/node()" mode="tex">
+              <xsl:apply-templates select="(?lecon[self::tei:del], ?lecon[not(self::tei:del)]/node())" mode="tex">
                 <xsl:with-param name="apparat" tunnel="yes" select="true()"/>
                 <xsl:with-param name="montrer" tunnel="yes" select="?lecon"/>
               </xsl:apply-templates>
@@ -445,9 +446,8 @@
             </xsl:otherwise>
           </xsl:choose>
         </xsl:variable>
-        <xsl:variable name="suppression" select="if (?lecon/self::tei:del) then f:mot-rature() else $mot-suppression"/>
         <xsl:sequence select="normalize-space($lecon) || (if (?sigles = '') then '' else ' ' || f:tex-sigles(?sigles))
-          || (if (?suppression and $suppression != '') then (if (?sigles = '') then ' ' else ', ') || f:it(f:tex($suppression)) else '')"/>
+          || (if (?suppression and $mot-suppression != '') then (if (?sigles = '') then ' ' else ', ') || f:it(f:tex($mot-suppression)) else '')"/>
       </xsl:for-each>
     </xsl:variable>
     <xsl:sequence select="string-join((if (exists($variantes)) then f:tex-mention($apparat)[. != ''] else (), $variantes), f:tex($separateur-variantes) || ' ')"/>
@@ -1233,6 +1233,13 @@
       <xsl:text>\usepackage{polyglossia}&#10;</xsl:text>
       <xsl:value-of select="if ($f:langue-latex != '') then f:declarer-langue('setmainlanguage', $f:code-langue) else '\setmainlanguage{english}&#10;'"/>
       <xsl:if test="$f:langue-des-notes != ''"><xsl:value-of select="f:declarer-langue('setotherlanguage', $langue-notes)"/></xsl:if>
+    </xsl:if>
+    <!-- La main d'une correction (B⁴) : toutes les polices n'ont pas ces exposants. -->
+    <xsl:if test="exists(//tei:text//@hand)">
+      <xsl:for-each select="0, 4 to 9">
+        <xsl:variable name="c" select="codepoints-to-string(8304 + .)"/>
+        <xsl:value-of select="'\catcode`' || $c || '=\active\protected\def' || $c || '{\iffontchar\font' || (8304 + .) || ' \char' || (8304 + .) || ' \else\textsuperscript{' || . || '}\fi}&#10;'"/>
+      </xsl:for-each>
     </xsl:if>
     <xsl:if test="exists(//tei:text//(tei:del | tei:hi[f:styles(.) = 'soul']))">\usepackage[normalem]{ulem}&#10;</xsl:if>
     <xsl:text>\usepackage{setspace,needspace,alphalph,perpage}&#10;</xsl:text>

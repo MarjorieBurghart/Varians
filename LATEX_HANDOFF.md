@@ -237,5 +237,10 @@ Hors d'un apparat, ni `<subst>` ni `<del>` ne paraissent dans le texte
 « trois ] quatre del. ». TEI4Print les interdira à cet endroit. Un `<del>` dans
 un mot (`re<del>g</del>x`) est traité comme un `<subst>`. Dans une leçon, un
 `<del>` seul : « rex ] lex dux del. B ». Réglage : `mot-rature`. Dans une note de
-l'éditeur, un `<del>` reste barré. Pas encore décidé : `<add hand>` (rien n'est
-imprimé).
+l'éditeur, un `<del>` reste barré.
+
+La main (`@hand` sur `<add>`, `<subst>`, `<del>` ou la leçon) : « lex corr. ex
+dux B² », réglage `forme-main` (`exposant`, `mot` : « B m. 2 »). Le numéro est
+`handNote/@n`, sinon les chiffres qui finissent l'identifiant (`#m2`) ; sans
+numéro, l'identifiant est imprimé. Plusieurs témoins : « B C (m. 2) ». Hors d'un
+apparat, sans sigle : « rex ] corr. ex dux m. 2 ».

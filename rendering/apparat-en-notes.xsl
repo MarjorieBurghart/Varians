@@ -43,6 +43,7 @@
   exclude-result-prefixes="#all">
 
   <xsl:include href="apparat-commun.xsl"/>
+  <xsl:variable name="forme-main" as="xs:string" select="'exposant'"/>
   <xsl:output method="xml" encoding="UTF-8"/>
   <xsl:mode on-no-match="shallow-copy"/>
   <!-- Le contenu d'une note d'apparat : texte et mise en forme simple. -->
@@ -96,7 +97,7 @@
   <!-- <del> du scribe : « dux del. ». -->
   <xsl:template match="tei:del[f:rature(.)]" mode="note">
     <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
-    <xsl:if test="not(f:retire(.)) or f:lecon-de(.) is $montrer">
+    <xsl:if test="not(f:retire(.)) or . is $montrer or f:lecon-de(.) is $montrer">
       <xsl:apply-templates mode="note"/><xsl:text> </xsl:text><hi rend="italic"><xsl:value-of select="$f:del"/></hi>
     </xsl:if>
   </xsl:template>
@@ -162,12 +163,12 @@
           <xsl:apply-templates select="?lecon//tei:note" mode="note"/>
         </xsl:when>
         <xsl:otherwise>
-          <xsl:apply-templates select="?lecon/node()" mode="note"><xsl:with-param name="montrer" tunnel="yes" select="?lecon"/></xsl:apply-templates>
+          <xsl:apply-templates select="(?lecon[self::tei:del], ?lecon[not(self::tei:del)]/node())" mode="note"><xsl:with-param name="montrer" tunnel="yes" select="?lecon"/></xsl:apply-templates>
           <xsl:if test="?genre = 'add'"><xsl:text> </xsl:text><hi rend="italic"><xsl:value-of select="$f:add"/></hi></xsl:if>
         </xsl:otherwise>
       </xsl:choose>
       <xsl:if test="?sigles != ''"><xsl:text> </xsl:text><hi rend="italic"><xsl:value-of select="?sigles"/></hi></xsl:if>
-      <xsl:if test="?suppression"><xsl:value-of select="if (?sigles = '') then ' ' else ', '"/><hi rend="italic"><xsl:value-of select="if (?lecon/self::tei:del) then $f:del else $f:delevi"/></hi></xsl:if>
+      <xsl:if test="?suppression"><xsl:value-of select="if (?sigles = '') then ' ' else ', '"/><hi rend="italic"><xsl:value-of select="$f:delevi"/></hi></xsl:if>
     </xsl:for-each>
   </xsl:template>
 

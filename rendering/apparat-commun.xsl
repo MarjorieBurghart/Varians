@@ -45,6 +45,8 @@
     entrée, « rex ] corr. ex dux », ou « trois ] quatre del. », sans sigle. Un
     <del> dans un mot (« re<del>g</del>x ») est traité comme un <subst>. Dans
     une leçon, un <del> seul : « rex dux del. B ».
+  - La main (@hand d'un <add>, d'un <subst>, d'un <del> ou de la leçon) : en
+    exposant du sigle, « rex ] lex corr. ex dux B² » (f:sigles).
   - Origine d'une leçon sans témoin (f:mention, f:sigles) : @source, « rex ]
     Migne, … » ; @resp d'un <lem>, « rex ] scripsi, … » si c'est l'éditeur.
 
@@ -74,6 +76,8 @@
   <!-- Langue des textes (fr, en, de…) et adresse des catalogues i18n
        (« file:…/i18n/ »). -->
   <xsl:param name="langue" as="xs:string" select="'fr'"/>
+  <!-- Chaque feuille déclare $forme-main, la main d'une correction : exposant
+       (B²) ou mot (B m. 2). -->
   <xsl:param name="catalogues" as="xs:string" select="''"/>
 
   <xsl:variable name="f:catalogue" as="element()*"
@@ -373,8 +377,35 @@
     <xsl:param name="lecon" as="element()?"/>
     <xsl:variable name="sigles" select="f:wit($lecon)"/>
     <xsl:variable name="mention" select="if (empty($sigles) and exists($lecon)) then f:mention($lecon) else ''"/>
+    <xsl:variable name="mains" select="$lecon ! f:mains(.)"/>
+    <xsl:variable name="numero" select="if (count($sigles) = 1 and count($mains) = 1 and $forme-main != 'mot') then f:numero-de-main($mains) else ''"/>
     <xsl:sequence select="if (exists($sigles)) then string-join($sigles ! f:sigle(.), ' ')
+                            || (if (empty($mains)) then ''
+                                else if ($numero != '') then translate($numero, '0123456789', '⁰¹²³⁴⁵⁶⁷⁸⁹')
+                                else if (count($sigles) = 1) then ' ' || f:nom-des-mains($mains)
+                                else ' (' || f:nom-des-mains($mains) || ')')
                           else if ($mention = ('', $f:editeur)) then f:libelle('publication.editor_siglum') else $mention"/>
+  </xsl:function>
+
+  <!-- Les mains d'une leçon, ou d'une correction hors d'un apparat. Celle du
+       <del> d'un <subst> ne compte pas : c'est l'<add> qui corrige. -->
+  <xsl:function name="f:mains" as="xs:string*">
+    <xsl:param name="e" as="element()"/>
+    <xsl:variable name="lecon" select="$e[self::tei:lem or self::tei:rdg]"/>
+    <xsl:sequence select="distinct-values(($e/@hand, $e/descendant::*[self::tei:add or self::tei:subst or self::tei:del[not(parent::tei:subst)]]
+      [empty($lecon) or f:lecon-de(.) is $lecon]/@hand) ! tokenize(.))"/>
+  </xsl:function>
+  <!-- Le numéro d'une main : @n de sa fiche, sinon la fin de l'identifiant (« m2 »). -->
+  <xsl:function name="f:numero-de-main" as="xs:string">
+    <xsl:param name="main" as="xs:string"/>
+    <xsl:variable name="n" select="string(f:fiche($main)/@n)"/>
+    <xsl:sequence select="if (matches($n, '^[0-9]+$')) then $n else if (matches($main, '[0-9]$')) then replace($main, '^.*?0*([0-9]+)$', '$1') else ''"/>
+  </xsl:function>
+  <!-- « m. 2 », ou l'identifiant d'une main sans numéro. -->
+  <xsl:function name="f:nom-des-mains" as="xs:string">
+    <xsl:param name="mains" as="xs:string*"/>
+    <xsl:sequence select="string-join(for $m in $mains return
+      if (f:numero-de-main($m) != '') then 'm. ' || f:numero-de-main($m) else replace($m, '^.*#', ''), ', ')"/>
   </xsl:function>
 
   <!-- D'où vient une leçon sans témoin : ses sources (@source), sinon son
@@ -494,8 +525,8 @@
       'variantes': [ map {
           'lecon': $s,
           'genre': 'lecon',
-          'sigles': '',
-          'suppression': true() } ] }"/>
+          'sigles': if ($s/self::tei:del) then f:nom-des-mains(f:mains($s)) else '',
+          'suppression': exists($s/self::tei:surplus) } ] }"/>
   </xsl:function>
   <!-- L'entrée d'un <subst> hors de tout apparat : « rex ] corr. ex dux ». Le
        lemme est le mot entier. -->
@@ -511,7 +542,7 @@
       'variantes': [ map {
           'lecon': $s,
           'genre': 'corr',
-          'sigles': '',
+          'sigles': f:nom-des-mains(f:mains($s)),
           'suppression': false() } ] }"/>
   </xsl:function>
   <!-- L'entrée d'un <sic>/<corr> hors de tout apparat : « rex ] correxi, res »,
