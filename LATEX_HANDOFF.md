@@ -230,5 +230,12 @@ du mot est corrigée, les deux mots sont entiers : « regem corr. ex regis B ».
 Dans le `<lem>`, le texte donne `<add>`, et ses témoins deviennent une variante.
 Si le
 premier état est illisible (`<del><gap reason="illegible"/></del>`) : « lex e
-corr. B ». Réglages : `mot-correction-scribe`, `mot-correction-illisible`. Pas encore décidé : `<add hand>` (rien n'est
-imprimé), et `<subst>` ou `<del>` hors d'un apparat (`<del>` reste barré).
+corr. B ». Réglages : `mot-correction-scribe`, `mot-correction-illisible`.
+
+Hors d'un apparat, ni `<subst>` ni `<del>` ne paraissent dans le texte
+(décision de l'autrice) : une entrée sans sigle, « rex ] corr. ex dux » ou
+« trois ] quatre del. ». TEI4Print les interdira à cet endroit. Un `<del>` dans
+un mot (`re<del>g</del>x`) est traité comme un `<subst>`. Dans une leçon, un
+`<del>` seul : « rex ] lex dux del. B ». Réglage : `mot-rature`. Dans une note de
+l'éditeur, un `<del>` reste barré. Pas encore décidé : `<add hand>` (rien n'est
+imprimé).

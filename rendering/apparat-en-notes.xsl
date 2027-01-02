@@ -59,14 +59,28 @@
 
   <!-- Le texte établi. -->
   <xsl:template match="tei:text//text()">
-    <xsl:value-of select="f:texte-etabli(.)"/>
+    <!-- La note d'un <subst> dans un mot suit la fin du mot. -->
+    <xsl:variable name="subst" select="f:subst-seul-a-finir(.)"/>
+    <xsl:variable name="coupe" select="if ($subst) then string-length(f:lettres-de-fin(.)) else 0"/>
+    <xsl:value-of select="substring(f:texte-etabli(.), 1, $coupe)"/>
+    <xsl:if test="$subst"><xsl:call-template name="note-subst"><xsl:with-param name="subst" select="$subst"/></xsl:call-template></xsl:if>
+    <xsl:value-of select="substring(f:texte-etabli(.), $coupe + 1)"/>
   </xsl:template>
 
-  <xsl:template match="tei:text//tei:subst[f:subst-de-lecon(.)]">
-    <xsl:apply-templates select="tei:del//tei:pb | tei:add/node()"/>
+  <xsl:template match="tei:text//tei:subst[f:subst-de-scribe(.)] | tei:text//tei:del[f:rature-de-mot(.)]">
+    <xsl:apply-templates select="f:avant-correction(.)//tei:pb | tei:add/node()"/>
+    <xsl:if test="f:subst-seul(.) and empty(f:fin-de-mot(.))">
+      <xsl:call-template name="note-subst"><xsl:with-param name="subst" select="."/></xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <xsl:template name="note-subst">
+    <xsl:param name="subst" as="element()"/>
+    <note place="foot" type="apparatus">
+      <xsl:call-template name="entree"><xsl:with-param name="apparat" select="f:apparat-subst($subst)"/></xsl:call-template>
+    </note>
   </xsl:template>
   <!-- <surplus> : voir apparat-commun.xsl. Ses folios restent. -->
-  <xsl:template match="tei:text//tei:surplus">
+  <xsl:template match="tei:text//tei:surplus | tei:text//tei:del[f:rature(.)]">
     <xsl:choose>
       <xsl:when test="f:retire(.)">
         <xsl:if test="f:retire-seul(.)">
@@ -78,6 +92,13 @@
       </xsl:when>
       <xsl:otherwise><xsl:apply-templates/></xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+  <!-- <del> du scribe : « dux del. ». -->
+  <xsl:template match="tei:del[f:rature(.)]" mode="note">
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:if test="not(f:retire(.)) or f:lecon-de(.) is $montrer">
+      <xsl:apply-templates mode="note"/><xsl:text> </xsl:text><hi rend="italic"><xsl:value-of select="$f:del"/></hi>
+    </xsl:if>
   </xsl:template>
   <xsl:template match="tei:surplus" mode="note">
     <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
@@ -122,6 +143,7 @@
     <xsl:variable name="retenue" select="$apparat?retenue"/>
     <xsl:if test="$apparat?lemme">
       <xsl:choose>
+        <xsl:when test="exists($apparat?mot)"><xsl:value-of select="$apparat?mot"/></xsl:when>
         <xsl:when test="exists($retenue)">
           <!-- La note du lemme a son appel dans le texte : pas ici. -->
           <xsl:apply-templates select="$retenue/node()" mode="note"><xsl:with-param name="lemme" tunnel="yes" select="true()"/></xsl:apply-templates>
@@ -134,6 +156,7 @@
     <xsl:for-each select="$apparat?variantes?*">
       <xsl:if test="position() gt 1"><xsl:text> ; </xsl:text></xsl:if>
       <xsl:choose>
+        <xsl:when test="?genre = 'corr'"><xsl:call-template name="corr-ex"><xsl:with-param name="subst" select="?lecon"/></xsl:call-template></xsl:when>
         <xsl:when test="?genre = 'om'">
           <hi rend="italic"><xsl:value-of select="$f:om"/></hi>
           <xsl:apply-templates select="?lecon//tei:note" mode="note"/>
@@ -144,7 +167,7 @@
         </xsl:otherwise>
       </xsl:choose>
       <xsl:if test="?sigles != ''"><xsl:text> </xsl:text><hi rend="italic"><xsl:value-of select="?sigles"/></hi></xsl:if>
-      <xsl:if test="?suppression"><xsl:value-of select="if (?sigles = '') then ' ' else ', '"/><hi rend="italic"><xsl:value-of select="$f:delevi"/></hi></xsl:if>
+      <xsl:if test="?suppression"><xsl:value-of select="if (?sigles = '') then ' ' else ', '"/><hi rend="italic"><xsl:value-of select="if (?lecon/self::tei:del) then $f:del else $f:delevi"/></hi></xsl:if>
     </xsl:for-each>
   </xsl:template>
 
@@ -261,7 +284,7 @@
     <xsl:value-of select="substring(f:texte-net(.), $coupe + 1)"/>
   </xsl:template>
   <!-- <subst> : voir apparat-commun.xsl. -->
-  <xsl:template match="tei:subst[f:subst-de-lecon(.)]" mode="note">
+  <xsl:template match="tei:subst[f:subst-de-scribe(.)] | tei:del[f:rature-de-mot(.)]" mode="note">
     <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
     <xsl:apply-templates select="tei:add/node()" mode="note"/>
     <xsl:if test="f:corr-ex-en-ligne(., $montrer) and empty(f:fin-de-mot(.))">
@@ -269,11 +292,11 @@
     </xsl:if>
   </xsl:template>
   <xsl:template name="corr-ex">
-    <xsl:param name="subst" as="element(tei:subst)"/>
-    <xsl:text> </xsl:text><hi rend="italic"><xsl:value-of select="if (f:illisible($subst)) then $f:e-corr else $f:corr-ex"/></hi>
+    <xsl:param name="subst" as="element()"/>
+    <xsl:if test="exists(f:lecon-de($subst))"><xsl:text> </xsl:text></xsl:if><hi rend="italic"><xsl:value-of select="if (f:illisible($subst)) then $f:e-corr else $f:corr-ex"/></hi>
     <xsl:if test="not(f:illisible($subst))">
       <xsl:text> </xsl:text><xsl:value-of select="f:debut-de-mot($subst)"/>
-      <xsl:apply-templates select="$subst/tei:del/node()" mode="note"/>
+      <xsl:apply-templates select="f:avant-correction($subst)/node()" mode="note"/>
       <xsl:value-of select="f:lettres-de-fin(f:fin-de-mot($subst))"/>
     </xsl:if>
   </xsl:template>

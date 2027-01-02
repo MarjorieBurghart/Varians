@@ -212,6 +212,8 @@ GROUPS = (
                help="Une faute corrigée dans le texte : rex ] correxi, res. Vide : aucun mot."),
         Option("mot-faute", "text", "sic pro", "Mots pour une faute corrigée dans une leçon",
                help="Par exemple : res ] ress sic pro res A"),
+        Option("mot-rature", "text", "del.", "Mot pour un passage supprimé par le scribe",
+               help="Par exemple : trois ] quatre del."),
         Option("mot-correction-scribe", "text", "corr. ex", "Mots pour une correction faite par le scribe",
                help="Par exemple : rex ] lex corr. ex dux B"),
         Option("mot-correction-illisible", "text", "e corr.", "Mots pour une correction du scribe sur un mot illisible",

@@ -99,15 +99,15 @@
   <xsl:function name="f:appels-de-section" as="element()*">
     <xsl:param name="section" as="element()"/>
     <xsl:sequence select="$section/descendant::*[self::tei:app or self::tei:note
-                                                 or (self::tei:ref and f:ref-en-note(.)) or f:retire-seul(.) or f:corrige-seul(.)]
+                                                 or (self::tei:ref and f:ref-en-note(.)) or f:retire-seul(.) or f:corrige-seul(.) or f:subst-seul(.)]
       [f:section(.) is $section][f:dans-texte-etabli(.)][not(ancestor::tei:note)]"/>
   </xsl:function>
 
-  <!-- Une entrée de l'apparat : un <app>, ou, hors de tout <app>, un <surplus>
-       ou un <choice> avec <sic> et <corr>. -->
+  <!-- Une entrée de l'apparat : un <app>, ou, hors de tout <app>, un <surplus>,
+       un <choice> avec <sic> et <corr>, un <subst> ou un <del>. -->
   <xsl:function name="f:critique" as="xs:boolean">
     <xsl:param name="n" as="element()"/>
-    <xsl:sequence select="exists($n/(self::tei:app | self::tei:surplus | self::tei:choice))"/>
+    <xsl:sequence select="exists($n/(self::tei:app | self::tei:surplus | self::tei:choice | self::tei:subst | self::tei:del))"/>
   </xsl:function>
 
   <!-- Le repère d'un appel : un chiffre pour l'apparat, une lettre pour une
@@ -494,7 +494,10 @@
           <xsl:when test="self::tei:choice">
             <xsl:call-template name="contenu-apparat"><xsl:with-param name="apparat" select="f:apparat-correction(.)"/></xsl:call-template>
           </xsl:when>
-          <xsl:when test="self::tei:surplus">
+          <xsl:when test="f:subst-seul(.)">
+            <xsl:call-template name="contenu-apparat"><xsl:with-param name="apparat" select="f:apparat-subst(.)"/></xsl:call-template>
+          </xsl:when>
+          <xsl:when test="self::tei:surplus or self::tei:del">
             <xsl:call-template name="contenu-apparat"><xsl:with-param name="apparat" select="f:apparat-surplus(.)"/></xsl:call-template>
           </xsl:when>
           <xsl:when test="self::tei:ref and f:lien(@target)">
@@ -516,6 +519,7 @@
     <xsl:if test="$apparat?lemme">
       <span class="lecon-retenue">
         <xsl:choose>
+          <xsl:when test="exists($apparat?mot)"><xsl:value-of select="$apparat?mot"/></xsl:when>
           <xsl:when test="exists($apparat?retenue)"><xsl:apply-templates select="$apparat?retenue/node()" mode="lecture"><xsl:with-param name="dans-apparat" tunnel="yes" select="true()"/><xsl:with-param name="lemme" tunnel="yes" select="true()"/></xsl:apply-templates></xsl:when>
           <xsl:otherwise><i class="editeur"><xsl:value-of select="$f:non-disponible"/></i></xsl:otherwise>
         </xsl:choose>
@@ -529,13 +533,14 @@
       <xsl:if test="position() gt 1"><span class="separateur"> ; </span></xsl:if>
       <span class="variantes">
         <xsl:choose>
+          <xsl:when test="?genre = 'corr'"><xsl:call-template name="corr-ex"><xsl:with-param name="subst" select="?lecon"/></xsl:call-template></xsl:when>
           <xsl:when test="?genre = 'om'"><i class="editeur"><xsl:value-of select="$f:om"/></i><xsl:apply-templates select="?lecon//tei:note" mode="lecture"><xsl:with-param name="dans-apparat" tunnel="yes" select="true()"/><xsl:with-param name="lemme" tunnel="yes" select="false()"/></xsl:apply-templates></xsl:when>
           <xsl:otherwise><xsl:apply-templates select="?lecon/node()" mode="lecture"><xsl:with-param name="montrer" tunnel="yes" select="?lecon"/><xsl:with-param name="dans-apparat" tunnel="yes" select="true()"/><xsl:with-param name="lemme" tunnel="yes" select="false()"/></xsl:apply-templates></xsl:otherwise>
         </xsl:choose>
       </span>
       <xsl:if test="?genre = 'add'"><xsl:text> </xsl:text><i class="editeur"><xsl:value-of select="$f:add"/></i></xsl:if>
       <xsl:if test="?sigles != ''"><xsl:text> </xsl:text><i class="temoin"><xsl:value-of select="?sigles"/></i></xsl:if>
-      <xsl:if test="?suppression"><xsl:value-of select="if (?sigles = '') then ' ' else ', '"/><i class="editeur"><xsl:value-of select="$f:delevi"/></i></xsl:if>
+      <xsl:if test="?suppression"><xsl:value-of select="if (?sigles = '') then ' ' else ', '"/><i class="editeur"><xsl:value-of select="if (?lecon/self::tei:del) then $f:del else $f:delevi"/></i></xsl:if>
     </xsl:for-each>
   </xsl:template>
 
@@ -553,7 +558,7 @@
     <xsl:value-of select="substring(f:texte-net(.), $coupe + 1)"/>
   </xsl:template>
   <!-- <subst> : voir apparat-commun.xsl. -->
-  <xsl:template match="tei:subst[f:subst-de-lecon(.)]" mode="lecture">
+  <xsl:template match="tei:subst[f:subst-de-scribe(.)] | tei:del[f:rature-de-mot(.)]" mode="lecture">
     <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
     <xsl:apply-templates select="tei:add/node()" mode="lecture"/>
     <xsl:if test="f:corr-ex-en-ligne(., $montrer) and empty(f:fin-de-mot(.))">
@@ -561,21 +566,27 @@
     </xsl:if>
   </xsl:template>
   <xsl:template name="corr-ex">
-    <xsl:param name="subst" as="element(tei:subst)"/>
-    <xsl:text> </xsl:text><i class="editeur"><xsl:value-of select="if (f:illisible($subst)) then $f:e-corr else $f:corr-ex"/></i>
+    <xsl:param name="subst" as="element()"/>
+    <xsl:if test="exists(f:lecon-de($subst))"><xsl:text> </xsl:text></xsl:if><i class="editeur"><xsl:value-of select="if (f:illisible($subst)) then $f:e-corr else $f:corr-ex"/></i>
     <xsl:if test="not(f:illisible($subst))">
       <xsl:text> </xsl:text><xsl:value-of select="f:debut-de-mot($subst)"/>
-      <xsl:apply-templates select="$subst/tei:del/node()" mode="lecture"/>
+      <xsl:apply-templates select="f:avant-correction($subst)/node()" mode="lecture"/>
       <xsl:value-of select="f:lettres-de-fin(f:fin-de-mot($subst))"/>
     </xsl:if>
   </xsl:template>
-  <xsl:template match="tei:subst[f:subst-de-lecon(.)]" mode="base">
+  <xsl:template match="tei:subst[f:subst-de-scribe(.)] | tei:del[f:rature-de-mot(.)]" mode="base">
     <xsl:sequence select="f:reperes-caches(., tei:add[1], true())"/>
-    <xsl:apply-templates select="tei:del//tei:pb | tei:add/node()" mode="base"/>
+    <xsl:apply-templates select="f:avant-correction(.)//tei:pb | tei:add/node()" mode="base"/>
     <xsl:sequence select="f:reperes-caches(., tei:add[1], false())"/>
+    <xsl:if test="f:subst-seul(.) and empty(f:fin-de-mot(.))"><xsl:call-template name="appel-de-note"/></xsl:if>
   </xsl:template>
   <xsl:template match="text()" mode="base">
-    <xsl:value-of select="f:texte-etabli(.)"/>
+    <!-- L'appel d'un <subst> dans un mot suit la fin du mot. -->
+    <xsl:variable name="subst" select="f:subst-seul-a-finir(.)"/>
+    <xsl:variable name="coupe" select="if ($subst) then string-length(f:lettres-de-fin(.)) else 0"/>
+    <xsl:value-of select="substring(f:texte-etabli(.), 1, $coupe)"/>
+    <xsl:for-each select="$subst"><xsl:call-template name="appel-de-note"/></xsl:for-each>
+    <xsl:value-of select="substring(f:texte-etabli(.), $coupe + 1)"/>
   </xsl:template>
   <!-- Le texte d'une leçon retenue hors <lem>, et tout ce qu'elle contient :
        marqué, sans les blancs au bord de la leçon (V0.9.3.1). -->
@@ -712,7 +723,7 @@
   </xsl:template>
   <!-- <surplus> : voir apparat-commun.xsl. « montrer » : la leçon retenue, quand
        elle est imprimée en entier, comme variante. Ses folios restent. -->
-  <xsl:template match="tei:surplus" mode="base">
+  <xsl:template match="tei:surplus | tei:del[f:rature(.)]" mode="base">
     <xsl:choose>
       <xsl:when test="f:retire(.)">
         <xsl:sequence select="f:reperes-caches(., (), false())"/>
@@ -725,6 +736,13 @@
   <xsl:template match="tei:surplus" mode="lecture">
     <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
     <xsl:if test="not(f:retire(.)) or f:lecon-de(.) is $montrer"><xsl:apply-templates mode="lecture"/></xsl:if>
+  </xsl:template>
+  <!-- <del> du scribe : « dux del. ». -->
+  <xsl:template match="tei:del[f:rature(.)]" mode="lecture">
+    <xsl:param name="montrer" tunnel="yes" as="element()?" select="()"/>
+    <xsl:if test="not(f:retire(.)) or f:lecon-de(.) is $montrer">
+      <xsl:apply-templates mode="lecture"/><xsl:text> </xsl:text><i class="editeur"><xsl:value-of select="$f:del"/></i>
+    </xsl:if>
   </xsl:template>
   <xsl:template match="tei:del" mode="base lecture">
     <span class="rature"><xsl:apply-templates mode="#current"/></span>
